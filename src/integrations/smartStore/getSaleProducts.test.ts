@@ -24,12 +24,12 @@ describe('getSaleProducts', () => {
     const createSaleProduct = (sellerManagementCode?: string): SaleProduct => ({
       channelProducts: [
         {
+          sellerManagementCode,
           name: '상품',
           originProductNo: 1,
           salePrice: 10000,
           stockQuantity: 10,
           deliveryFee: 3000,
-          sellerManagementCode,
         },
       ],
     });

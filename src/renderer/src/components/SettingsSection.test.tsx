@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import SettingsSection from './SettingsSection';
-import { customRender } from '../customRender';
+import customRender from '../customRender';
 
 test('제목과 설명을 보여준다', async () => {
   const screen = await customRender(

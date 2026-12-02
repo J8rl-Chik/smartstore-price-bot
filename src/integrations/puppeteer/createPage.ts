@@ -37,6 +37,7 @@ const createPage = async (
 ): Promise<BrowserPage> => {
   try {
     const browser = await puppeteer.launch({
+      userDataDir,
       headless: false,
       /**
        * Puppeteer와 Chrome의 원격 디버깅(CDP) 통신을 localhost 포트 대신 프로세스 파이프로 연결한다.
@@ -44,8 +45,7 @@ const createPage = async (
        * 파이프는 Chrome을 띄운 이 프로세스만 가지므로 다른 프로그램이 접속할 수 없다.
        */
       pipe: true,
-      userDataDir,
-      executablePath: `C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe`,
+      executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
       /**
        * 지정하지 않으면 뷰포트가 800x600으로 고정돼 실제 창 크기와 어긋난다.
        * null로 두면 창 크기를 그대로 따라간다.

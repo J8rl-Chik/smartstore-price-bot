@@ -3,7 +3,7 @@ import styled, { css } from 'styled-components';
 import DeliveryFeeInfo from './DeliveryFeeInfo';
 import StatusBadge from './StatusBadge';
 import formatTotalPrice from '../domain/formatTotalPrice';
-import { parseToProductTableRow } from '../domain/parseToProductTableRow';
+import parseToProductTableRow from '../domain/parseToProductTableRow';
 import type { TargetProductWithUpdate } from '../../../domain/product/_type';
 
 interface ProductTableRowProps {

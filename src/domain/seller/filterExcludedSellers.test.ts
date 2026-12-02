@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { filterExcludedSellers } from './filterExcludedSellers.js';
+import filterExcludedSellers from './filterExcludedSellers.js';
 import type { Seller } from './_type.js';
 
 const sellers: Seller[] = [

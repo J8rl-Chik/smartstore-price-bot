@@ -13,19 +13,19 @@ vi.mock(import('../integrations/smartStore/updatePrice'), () => ({
 }));
 
 vi.mock(import('../domain/seller/filterExcludedSellers'), () => ({
-  filterExcludedSellers: (...args: unknown[]) => mockFilterExcludedSellers(...args),
+  default: (...args: unknown[]) => mockFilterExcludedSellers(...args),
 }));
 
 vi.mock(import('../domain/price/addVirtualPrice'), () => ({
-  addVirtualPrice: (...args: unknown[]) => mockAddVirtualPrice(...args),
+  default: (...args: unknown[]) => mockAddVirtualPrice(...args),
 }));
 
 vi.mock(import('../domain/price/calculateTargetPrice'), () => ({
-  calculateTargetPrice: (...args: unknown[]) => mockCalculateTargetPrice(...args),
+  default: (...args: unknown[]) => mockCalculateTargetPrice(...args),
 }));
 
 vi.mock(import('../domain/delivery/buildPriceWithDeliveryFee'), () => ({
-  buildPriceWithDeliveryFee: (...args: unknown[]) => mockBuildPriceWithDeliveryFee(...args),
+  default: (...args: unknown[]) => mockBuildPriceWithDeliveryFee(...args),
 }));
 
 const mockGetSellersInPuppeteer = vi.fn();

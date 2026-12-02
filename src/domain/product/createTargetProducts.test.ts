@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createTargetProducts } from './createTargetProducts.js';
+import createTargetProducts from './createTargetProducts.js';
 import { DELIVERY_FEE_TYPE } from '../delivery/_constant.js';
 import type { ProductRow, SaleProduct } from './_type.js';
 
@@ -18,10 +18,10 @@ const createSaleProduct = (name: string, originProductNo = 12345): SaleProduct =
 
 const createProductRow = (name: string, productPrice = 0): ProductRow => ({
   name,
+  productPrice,
   catalogURL: 'https://example.com',
   feeType: DELIVERY_FEE_TYPE.FREE,
   freeDeliveryPrice: 30000,
-  productPrice,
   baseFee: 0,
   virtualPrice: null,
   excludedSellerNames: ['제외 판매처'],

@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import SettingsToggle from './SettingsToggle';
-import { customRender } from '../customRender';
+import customRender from '../customRender';
 
 test('꺼져 있으면 체크 해제 상태와 꺼짐을 보여준다', async () => {
   const screen = await customRender(<SettingsToggle isChecked={false} onChange={vi.fn()} />);

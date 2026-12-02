@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import Header from './Header';
-import { customRender } from '../customRender';
+import customRender from '../customRender';
 import type { Page } from '../domain/_type';
 
 const mockOnChangePage = vi.fn<(page: Page) => void>();

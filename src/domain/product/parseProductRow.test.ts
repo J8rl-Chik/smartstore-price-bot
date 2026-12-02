@@ -37,133 +37,94 @@ const createProductRow = ({
 };
 
 describe('parseCell', () => {
-  it('변환에 성공하면 결과를 반환하고 에러 메시지를 추가하지 않는다', () => {
-    const errorMessages: string[] = [];
-
-    expect(parseCell(errorMessages, 'virtualPrice', () => 1_000)).toBe(1_000);
-    expect(errorMessages).toEqual([]);
+  it('변환에 성공하면 결과를 value로, errorMessage는 null로 반환한다', () => {
+    expect(parseCell('virtualPrice', () => 1_000)).toEqual({ value: 1_000, errorMessage: null });
   });
 
-  it('변환에 실패하면 undefined를 반환하고 칸 이름과 에러 메시지를 추가한다', () => {
-    const errorMessages: string[] = [];
-
+  it('변환에 실패하면 value는 undefined, errorMessage는 칸 이름을 붙인 에러 메시지로 반환한다', () => {
     expect(
-      parseCell(errorMessages, 'productPrice', () => {
+      parseCell('productPrice', () => {
         throw new Error('변환 실패');
       }),
-    ).toBeUndefined();
-    expect(errorMessages).toEqual(['productPrice: 변환 실패']);
+    ).toEqual({ value: undefined, errorMessage: 'productPrice: 변환 실패' });
   });
 
-  it('Error가 아닌 값을 던지면 문자열로 바꿔 에러 메시지를 추가한다', () => {
-    const errorMessages: string[] = [];
-
-    parseCell(errorMessages, 'baseFee', () => {
+  it('Error가 아닌 값을 던지면 문자열로 바꿔 에러 메시지를 만든다', () => {
+    const { errorMessage } = parseCell('baseFee', () => {
       throw '변환 실패';
     });
 
-    expect(errorMessages).toEqual(['baseFee: 변환 실패']);
-  });
-
-  it('이미 있는 에러 메시지 뒤에 이어서 추가한다', () => {
-    const errorMessages = ['feeType: 기존 에러'];
-
-    parseCell(errorMessages, 'baseFee', () => {
-      throw new Error('변환 실패');
-    });
-
-    expect(errorMessages).toEqual(['feeType: 기존 에러', 'baseFee: 변환 실패']);
+    expect(errorMessage).toBe('baseFee: 변환 실패');
   });
 });
 
 describe('parsePriceByFeeType', () => {
-  it('배송 유형이 undefined면 가격 칸을 읽지 않고 빈 객체를 반환한다', () => {
-    const errorMessages: string[] = [];
+  it('배송 유형이 undefined면 가격 칸을 읽지 않고 빈 가격과 빈 에러 메시지를 반환한다', () => {
     const row = createProductRow({ freeDeliveryPrice: '가격미정', productPrice: '가격미정' });
     const feeType = undefined;
 
     /**
      * 배송 유형은 parsePriceByFeeType 호출 이전에 검증해서 실패하면 undefined가 되고,
-     * 그 에러 메시지는 이미 errorMessages에 추가된 상태다. 그래서 여기서는 새 에러 메시지를 추가하지 않는다.
+     * 그 에러 메시지는 parseProductRow가 따로 모은다. 그래서 여기서는 에러 메시지를 만들지 않는다.
      */
-    expect(parsePriceByFeeType(errorMessages, feeType, row)).toEqual({});
-    expect(errorMessages).toEqual([]);
+    expect(parsePriceByFeeType(feeType, row)).toEqual({ price: {}, errorMessages: [] });
   });
 
   it('무료배송이면 무료배송가 칸만 읽고 상품가는 무료배송가로, 배송비는 0으로 둔다', () => {
-    const errorMessages: string[] = [];
     const row = createProductRow({
       freeDeliveryPrice: '₩10,000',
       productPrice: '가격미정',
       baseFee: '가격미정',
     });
 
-    expect(parsePriceByFeeType(errorMessages, '무료', row)).toEqual({
-      freeDeliveryPrice: 10_000,
-      productPrice: 10_000,
-      baseFee: 0,
+    expect(parsePriceByFeeType('무료', row)).toEqual({
+      price: { freeDeliveryPrice: 10_000, productPrice: 10_000, baseFee: 0 },
+      errorMessages: [],
     });
-    expect(errorMessages).toEqual([]);
   });
 
   it('유료배송이면 상품가와 배송비 칸만 읽고 무료배송가는 둘을 더한 값으로 둔다', () => {
-    const errorMessages: string[] = [];
     const row = createProductRow({
       freeDeliveryPrice: '가격미정',
       productPrice: '₩15,000',
       baseFee: '₩3,000',
     });
 
-    expect(parsePriceByFeeType(errorMessages, '유료', row)).toEqual({
-      freeDeliveryPrice: 18_000,
-      productPrice: 15_000,
-      baseFee: 3_000,
+    expect(parsePriceByFeeType('유료', row)).toEqual({
+      price: { freeDeliveryPrice: 18_000, productPrice: 15_000, baseFee: 3_000 },
+      errorMessages: [],
     });
-    expect(errorMessages).toEqual([]);
   });
 
   it('수량별 배송도 유료배송처럼 무료배송가를 상품가와 배송비를 더한 값으로 둔다', () => {
-    const errorMessages: string[] = [];
     const row = createProductRow({
       freeDeliveryPrice: '가격미정',
       productPrice: '₩15,000',
       baseFee: '₩2,500',
     });
 
-    expect(parsePriceByFeeType(errorMessages, '수량별', row)).toEqual({
-      freeDeliveryPrice: 17_500,
-      productPrice: 15_000,
-      baseFee: 2_500,
+    expect(parsePriceByFeeType('수량별', row)).toEqual({
+      price: { freeDeliveryPrice: 17_500, productPrice: 15_000, baseFee: 2_500 },
+      errorMessages: [],
     });
-    expect(errorMessages).toEqual([]);
   });
 
-  it('무료배송에서 무료배송가 변환에 실패하면 무료배송가와 상품가를 비우고 에러 메시지를 추가한다', () => {
-    const errorMessages: string[] = [];
+  it('무료배송에서 무료배송가 변환에 실패하면 무료배송가와 상품가를 비우고 에러 메시지를 반환한다', () => {
     const row = createProductRow({ freeDeliveryPrice: '가격미정' });
 
-    expect(parsePriceByFeeType(errorMessages, '무료', row)).toEqual({
-      freeDeliveryPrice: undefined,
-      productPrice: undefined,
-      baseFee: 0,
+    expect(parsePriceByFeeType('무료', row)).toEqual({
+      price: { freeDeliveryPrice: undefined, productPrice: undefined, baseFee: 0 },
+      errorMessages: [`freeDeliveryPrice: ${ERROR_MESSAGE.PRICE_NOT_NUMBER} (krw: 가격미정)`],
     });
-    expect(errorMessages).toEqual([
-      `freeDeliveryPrice: ${ERROR_MESSAGE.PRICE_NOT_NUMBER} (krw: 가격미정)`,
-    ]);
   });
 
-  it('유료배송에서 상품가 변환에 실패하면 무료배송가를 계산하지 않고 에러 메시지를 추가한다', () => {
-    const errorMessages: string[] = [];
+  it('유료배송에서 상품가 변환에 실패하면 무료배송가를 계산하지 않고 에러 메시지를 반환한다', () => {
     const row = createProductRow({ productPrice: '가격미정', baseFee: '₩3,000' });
 
-    expect(parsePriceByFeeType(errorMessages, '유료', row)).toEqual({
-      freeDeliveryPrice: undefined,
-      productPrice: undefined,
-      baseFee: 3_000,
+    expect(parsePriceByFeeType('유료', row)).toEqual({
+      price: { freeDeliveryPrice: undefined, productPrice: undefined, baseFee: 3_000 },
+      errorMessages: [`productPrice: ${ERROR_MESSAGE.PRICE_NOT_NUMBER} (krw: 가격미정)`],
     });
-    expect(errorMessages).toEqual([
-      `productPrice: ${ERROR_MESSAGE.PRICE_NOT_NUMBER} (krw: 가격미정)`,
-    ]);
   });
 });
 

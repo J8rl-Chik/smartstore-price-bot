@@ -3,6 +3,7 @@ import globals from 'globals';
 import { defineConfig } from 'eslint/config';
 import tseslint from '@electron-toolkit/eslint-config-ts';
 import eslintConfigPrettier from '@electron-toolkit/eslint-config-prettier';
+import eslintPluginImport from 'eslint-plugin-import';
 import eslintPluginReact from 'eslint-plugin-react';
 import eslintPluginReactHooks from 'eslint-plugin-react-hooks';
 import eslintPluginReactRefresh from 'eslint-plugin-react-refresh';
@@ -94,11 +95,70 @@ export default defineConfig([
   eslintConfigPrettier,
 
   {
+    plugins: { import: eslintPluginImport },
     rules: {
       'prettier/prettier': [
         'error',
         {
           endOfLine: 'auto',
+        },
+      ],
+      /**
+       * Airbnb 6.1: 문자열은 작은따옴표로 쓴다. 보간이 없는 템플릿 리터럴도 작은따옴표로 바꾼다.
+       * Prettier는 백틱을 바꾸지 않아서 ESLint로 검사한다. 작은따옴표가 든 문자열은 큰따옴표를 허용한다.
+       * eslint-config-prettier가 끄는 규칙이라 그 뒤인 여기에서 켠다.
+       */
+      quotes: ['error', 'single', { avoidEscape: true }],
+      // Airbnb 7.1: 함수 선언 대신 함수 표현식(화살표 함수 포함)을 쓴다. 선언은 호이스팅돼 정의 전에 호출할 수 있기 때문이다.
+      'func-style': ['error', 'expression'],
+      /**
+       * Airbnb 7.12, 7.13: 매개변수를 다시 할당하거나 속성을 바꾸지 않는다. props는 eslint-config-airbnb-base와 같다.
+       * airbnb-base의 예외 이름 목록(ignorePropertyModificationsFor: acc, req 등)은 이 프로젝트에서 쓰지 않아 뺐다.
+       * arr.push()처럼 메서드로 바꾸는 것은 이 규칙이 잡지 않는다.
+       */
+      'no-param-reassign': ['error', { props: true }],
+      /**
+       * Airbnb 8.1: 익명 콜백은 화살표 함수로 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
+       * eslint-config-prettier가 prettier/prettier와 함께 쓰면 --fix가 충돌할 수 있다고 끄는 규칙이라 그 뒤인 여기에서 켠다.
+       */
+      'prefer-arrow-callback': ['error', { allowNamedFunctions: false, allowUnboundThis: true }],
+      /**
+       * Airbnb 8.2: 값을 반환하기만 하는 화살표 함수는 중괄호와 return을 생략한다. 옵션은 eslint-config-airbnb-base와 같다.
+       * eslint-config-prettier가 prettier/prettier와 함께 쓰면 --fix가 충돌할 수 있다고 끄는 규칙이라 그 뒤인 여기에서 켠다.
+       */
+      'arrow-body-style': ['error', 'as-needed', { requireReturnForObjectLiteral: false }],
+      // Airbnb 10.5: let처럼 바뀔 수 있는 바인딩은 export하지 않는다.
+      'import/no-mutable-exports': 'error',
+      // Airbnb 10.7: import는 다른 문장보다 위에 둔다.
+      'import/first': 'error',
+      // Airbnb 10.9: import 경로에 webpack 로더 문법(style!css!...)을 쓰지 않는다.
+      'import/no-webpack-loader-syntax': 'error',
+      /**
+       * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
+       * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
+       */
+      'no-restricted-syntax': [
+        'error',
+        {
+          /**
+           * Airbnb 3.5: 단축 속성은 객체 맨 앞에 모은다. 일반 속성(메서드 포함) 뒤에 온 단축 속성을 잡는다.
+           * 스프레드는 속성이 아니라서 { ...x, a, b: 1 }처럼 스프레드 뒤에 모은 것은 통과한다.
+           */
+          selector: 'ObjectExpression > Property[shorthand=false] ~ Property[shorthand=true]',
+          message: '단축 속성은 객체 맨 앞에 모으세요. (Airbnb 3.5)',
+        },
+        {
+          // Airbnb 4.6: [...x].map은 중간 배열을 한 번 더 만들므로 Array.from(iterable, fn)을 쓴다.
+          selector:
+            "CallExpression[callee.property.name='map'][callee.object.type='ArrayExpression'][callee.object.elements.length=1][callee.object.elements.0.type='SpreadElement']",
+          message: '[...iterable].map(fn) 대신 Array.from(iterable, fn)을 사용하세요. (Airbnb 4.6)',
+        },
+        {
+          // Airbnb 4.6: Array.from(x).map도 같은 이유로 Array.from(iterable, fn)을 쓴다.
+          selector:
+            "CallExpression[callee.property.name='map'][callee.object.callee.object.name='Array'][callee.object.callee.property.name='from'][callee.object.arguments.length=1]",
+          message:
+            'Array.from(iterable).map(fn) 대신 Array.from(iterable, fn)을 사용하세요. (Airbnb 4.6)',
         },
       ],
     },

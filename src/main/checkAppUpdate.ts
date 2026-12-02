@@ -28,7 +28,7 @@ const checkAppUpdate = async (): Promise<void> => {
    * 확인 실패: 새 버전 정보(latest.yml)를 받아 오지 못한 경우다.
    * 예) 네트워크 끊김, GitHub 응답 오류·요청 제한, Release에 latest.yml이 없음, 앱의 app-update.yml을 읽지 못함
    */
-  const [checkError, result] = await tryCatch(autoUpdater.checkForUpdates());
+  const { error: checkError, value: result } = await tryCatch(autoUpdater.checkForUpdates());
 
   if (checkError) {
     return;
@@ -46,7 +46,7 @@ const checkAppUpdate = async (): Promise<void> => {
    * 다운로드 실패: 새 버전이 있지만 설치 파일을 다 받지 못한 경우다.
    * 예) 내려받는 중 네트워크 끊김, 설치 파일의 sha512가 latest.yml과 다름, 임시 폴더에 쓰지 못함
    */
-  const [downloadError] = await tryCatch(result.downloadPromise);
+  const { error: downloadError } = await tryCatch(result.downloadPromise);
 
   // 새 버전이 있다는 걸 알았는데 받지 못했으므로, 앱을 다시 시작하면 다시 받는다는 것을 알린다.
   if (downloadError) {

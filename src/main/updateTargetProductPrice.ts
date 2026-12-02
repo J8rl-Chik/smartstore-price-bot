@@ -1,10 +1,10 @@
 import type { Page } from 'puppeteer';
 import getSellersInPuppeteer from '../integrations/puppeteer/getSellersInPuppeteer';
 import updatePrice from '../integrations/smartStore/updatePrice';
-import { buildPriceWithDeliveryFee } from '../domain/delivery/buildPriceWithDeliveryFee';
-import { addVirtualPrice } from '../domain/price/addVirtualPrice';
-import { calculateTargetPrice } from '../domain/price/calculateTargetPrice';
-import { filterExcludedSellers } from '../domain/seller/filterExcludedSellers';
+import buildPriceWithDeliveryFee from '../domain/delivery/buildPriceWithDeliveryFee';
+import addVirtualPrice from '../domain/price/addVirtualPrice';
+import calculateTargetPrice from '../domain/price/calculateTargetPrice';
+import filterExcludedSellers from '../domain/seller/filterExcludedSellers';
 import { ERROR_MESSAGE } from '../domain/error/errorMessage';
 import type { TargetProduct, TargetProductUpdate } from '../domain/product/_type';
 import type { CommerceApiCredentials } from '../domain/settings/_type';
@@ -52,9 +52,9 @@ const updateTargetProductPrice = async (
     );
 
     return {
+      baseFee,
       status: 'complete',
       price: salePrice,
-      baseFee,
       time: Date.now(),
     };
   }
@@ -64,14 +64,14 @@ const updateTargetProductPrice = async (
    * 스토어 값에는 배송비 유형이 없어 금액만 비교한다.
    */
   if (targetProduct.store.salePrice === salePrice && targetProduct.store.deliveryFee === baseFee) {
-    return { status: 'complete', price: salePrice, baseFee, time: Date.now() };
+    return { baseFee, status: 'complete', price: salePrice, time: Date.now() };
   }
 
   const result = await updatePrice({
     commerceApiCredentials,
-    productNo: targetProduct.originProductNo,
     deliveryFee,
     salePrice,
+    productNo: targetProduct.originProductNo,
   });
 
   return {

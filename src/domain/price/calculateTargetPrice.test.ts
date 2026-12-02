@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { calculateTargetPrice } from './calculateTargetPrice.js';
+import calculateTargetPrice from './calculateTargetPrice.js';
 
 it('freeDeliveryPrice + 10 이상인 최저가보다 10원 낮은 가격을 반환한다', () => {
   expect(calculateTargetPrice([9000, 11000, 15000], 10000)).toBe(10990);

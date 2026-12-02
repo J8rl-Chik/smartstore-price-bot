@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { validateCatalogURL } from './validateCatalogURL.js';
+import validateCatalogURL from './validateCatalogURL.js';
 import { ERROR_MESSAGE } from '../error/errorMessage.js';
 
 it('네이버 쇼핑 카탈로그 주소면 그대로 반환한다', () => {

@@ -16,7 +16,7 @@ const catalogPathPattern = /^\/catalog\/\d+\/?$/;
  * 시트의 카탈로그 주소가 네이버 쇼핑 카탈로그(https://search.shopping.naver.com/catalog/<번호>)인지 확인한다.
  * 이 주소는 네이버에 로그인된 브라우저로 열기 때문에, 다른 사이트나 로컬 파일(file://)을 열지 않도록 막는다.
  */
-export const validateCatalogURL = (catalogURL: string): string => {
+const validateCatalogURL = (catalogURL: string): string => {
   if (!URL.canParse(catalogURL)) {
     throw new Error(`${ERROR_MESSAGE.CATALOG_URL_INVALID} (catalogURL: ${catalogURL})`);
   }
@@ -29,3 +29,5 @@ export const validateCatalogURL = (catalogURL: string): string => {
 
   return catalogURL;
 };
+
+export default validateCatalogURL;

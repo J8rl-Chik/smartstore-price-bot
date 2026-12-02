@@ -43,7 +43,7 @@ const naverAccount = { naverId: 'test-id', naverPassword: 'test-password' };
 
 it('열린 페이지가 없으면 새 페이지를 열어 로그인한 뒤 반환한다', async () => {
   const page = createFakePage();
-  mockCreatePage.mockResolvedValue({ browser: {}, page });
+  mockCreatePage.mockResolvedValue({ page, browser: {} });
   const { getLoggedInPage } = await importBrowserSession();
 
   await expect(getLoggedInPage(naverAccount)).resolves.toBe(page);
@@ -73,7 +73,7 @@ it('브라우저는 앱 창과 겹치지 않도록 정해 둔 왼쪽 절반 위�
 
 it('다시 호출되면 다시 로그인하지 않고 이전에 로그인한 페이지를 반환한다', async () => {
   const page = createFakePage();
-  mockCreatePage.mockResolvedValue({ browser: {}, page });
+  mockCreatePage.mockResolvedValue({ page, browser: {} });
   const { getLoggedInPage } = await importBrowserSession();
 
   await getLoggedInPage(naverAccount);

@@ -44,7 +44,7 @@ const handleIpc = <E extends keyof IpcInvoke>(
   });
 };
 
-export const registerIpcHandlers = (): void => {
+const registerIpcHandlers = (): void => {
   // stopUpdate가 startUpdate의 예약을 취소할 수 있도록 scheduler를 한 번만 만들어 함께 넘긴다.
   const scheduler = createUpdateScheduler();
 
@@ -57,3 +57,5 @@ export const registerIpcHandlers = (): void => {
   handleIpc(SET_OPEN_AT_LOGIN_CHANNEL, async (isEnabled) => setOpenAtLogin(isEnabled));
   handleIpc(IS_OPENED_AT_LOGIN_CHANNEL, async () => isOpenedAtLogin());
 };
+
+export default registerIpcHandlers;

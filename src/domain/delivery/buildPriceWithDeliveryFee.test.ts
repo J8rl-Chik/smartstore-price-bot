@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { buildPriceWithDeliveryFee } from './buildPriceWithDeliveryFee.js';
+import buildPriceWithDeliveryFee from './buildPriceWithDeliveryFee.js';
 import type { Delivery } from './_type.js';
 import { ERROR_MESSAGE } from '../error/errorMessage.js';
 

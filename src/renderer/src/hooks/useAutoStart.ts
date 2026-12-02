@@ -22,7 +22,7 @@ const useAutoStart = (): AutoStart => {
     let isActive = true;
 
     const scheduleAutoStart = async (): Promise<void> => {
-      const [error, isOpenedAtLogin] = await tryCatch(window.api.isOpenedAtLogin());
+      const { error, value: isOpenedAtLogin } = await tryCatch(window.api.isOpenedAtLogin());
       const settings = readSettings();
 
       if (!isActive || error || !isOpenedAtLogin || !hasRequiredSettings(settings)) {
