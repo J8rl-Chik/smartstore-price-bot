@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { findDuplicateProductNames } from './findDuplicateProductNames.js';
+import findDuplicateProductNames from './findDuplicateProductNames.js';
 import { DELIVERY_FEE_TYPE } from '../delivery/_constant.js';
 import type { ProductRow } from './_type.js';
 

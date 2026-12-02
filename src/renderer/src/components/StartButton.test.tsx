@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import StartButton from './StartButton';
-import { customRender } from '../customRender';
+import customRender from '../customRender';
 
 test('버튼을 클릭하면 onClick이 호출된다', async () => {
   const handleClick = vi.fn();

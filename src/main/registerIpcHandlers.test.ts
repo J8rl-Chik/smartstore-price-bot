@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { registerIpcHandlers } from './registerIpcHandlers';
+import registerIpcHandlers from './registerIpcHandlers';
 import { ERROR_MESSAGE } from '../domain/error/errorMessage';
 
 const mockHandle = vi.fn();

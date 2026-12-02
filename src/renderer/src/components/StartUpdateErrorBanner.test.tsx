@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import StartUpdateErrorBanner from './StartUpdateErrorBanner';
-import { customRender } from '../customRender';
+import customRender from '../customRender';
 
 test('전달받은 실패 이유를 alert로 보여준다', async () => {
   const screen = await customRender(

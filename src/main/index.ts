@@ -1,7 +1,7 @@
 import { app, shell, BrowserWindow, session } from 'electron';
 import { join } from 'path';
 import { electronApp, optimizer, is } from '@electron-toolkit/utils';
-import { registerIpcHandlers } from './registerIpcHandlers';
+import registerIpcHandlers from './registerIpcHandlers';
 import { installExtension, REACT_DEVELOPER_TOOLS } from 'electron-devtools-installer';
 import { closeBrowser } from './browserSession';
 import { autoUpdater } from 'electron-updater';

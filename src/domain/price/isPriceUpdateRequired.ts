@@ -1,6 +1,6 @@
 import type { Seller } from '../seller/_type.js';
 
-export const isPriceUpdateRequired = (
+const isPriceUpdateRequired = (
   currentMyStore: Pick<Seller, 'price' | 'deliveryFeeType'> | undefined,
   targetPrice: number,
   feeType: string,
@@ -12,3 +12,5 @@ export const isPriceUpdateRequired = (
 
   return targetPrice !== currentMyStore.price || feeType !== currentMyStore.deliveryFeeType;
 };
+
+export default isPriceUpdateRequired;

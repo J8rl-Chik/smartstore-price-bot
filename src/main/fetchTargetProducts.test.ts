@@ -29,11 +29,11 @@ vi.mock(import('../domain/product/parseProductRow'), () => ({
 }));
 
 vi.mock(import('../domain/product/findDuplicateProductNames'), () => ({
-  findDuplicateProductNames: (...args: unknown[]) => mockFindDuplicateProductNames(...args),
+  default: (...args: unknown[]) => mockFindDuplicateProductNames(...args),
 }));
 
 vi.mock(import('../domain/product/createTargetProducts'), () => ({
-  createTargetProducts: (...args: unknown[]) => mockCreateTargetProducts(...args),
+  default: (...args: unknown[]) => mockCreateTargetProducts(...args),
 }));
 
 vi.mock(import('../utils/shuffleArray'), () => ({

@@ -1,6 +1,6 @@
 import type { ProductRow } from './_type.js';
 
-export const findDuplicateProductNames = (productRows: ProductRow[]): string[] => {
+const findDuplicateProductNames = (productRows: ProductRow[]): string[] => {
   const checks = new Set<string>();
   const duplicates = new Set<string>();
 
@@ -14,3 +14,5 @@ export const findDuplicateProductNames = (productRows: ProductRow[]): string[] =
 
   return [...duplicates];
 };
+
+export default findDuplicateProductNames;

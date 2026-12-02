@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isPriceUpdateRequired } from './isPriceUpdateRequired.js';
+import isPriceUpdateRequired from './isPriceUpdateRequired.js';
 
 it('판매처들 중 현재 내 판매처가 없으면 갱신 필요(true)를 반환한다', () => {
   const sellers = [{ name: '다른 판매처', price: 9000, deliveryFeeType: '무료' as const }];

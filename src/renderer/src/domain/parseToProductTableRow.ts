@@ -9,7 +9,7 @@ import type { TProductTableRow } from './_type';
  * 수정가는 수정에 성공(complete)했을 때만 있고, 수정 시간은 수정을 시도하기 전(wait)에는 없다.
  * 실패 이유는 수정에 실패(error)했을 때만 main이 보낸 메시지를 그대로 담는다.
  */
-export const parseToProductTableRow = ({
+const parseToProductTableRow = ({
   name,
   store,
   sheet,
@@ -54,3 +54,5 @@ export const parseToProductTableRow = ({
       };
   }
 };
+
+export default parseToProductTableRow;

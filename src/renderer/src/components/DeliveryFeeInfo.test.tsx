@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import DeliveryFeeInfo from './DeliveryFeeInfo';
-import { customRender } from '../customRender';
+import customRender from '../customRender';
 
 test('배송비가 있으면 제품가와 배송비를 보여준다', async () => {
   const screen = await customRender(<DeliveryFeeInfo price={32000} deliveryFee={3000} />);

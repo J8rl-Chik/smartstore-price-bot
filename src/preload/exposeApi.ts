@@ -49,7 +49,7 @@ const api: IpcInvoke & IpcListener = {
  * 이 프로젝트는 contextIsolation을 끄지 않으므로 window 전역에 직접 할당하는 분기는 두지 않는다.
  * 꺼져 있으면 exposeInMainWorld가 예외를 던지고 콘솔에 로깅된다.
  */
-export const exposeApi = (): void => {
+const exposeApi = (): void => {
   try {
     /**
      * renderer에서 window.api 로 커스텀 API 사용 가능
@@ -60,3 +60,5 @@ export const exposeApi = (): void => {
     console.error(error);
   }
 };
+
+export default exposeApi;

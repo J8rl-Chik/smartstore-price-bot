@@ -2,7 +2,7 @@ import type { Delivery, PriceWithDeliveryFee } from './_type.js';
 import { DELIVERY_FEE_TYPE } from './_constant.js';
 import { ERROR_MESSAGE } from '../error/errorMessage.js';
 
-export const buildPriceWithDeliveryFee = (
+const buildPriceWithDeliveryFee = (
   delivery: Delivery,
   targetPrice: number,
 ): PriceWithDeliveryFee => {
@@ -39,3 +39,5 @@ export const buildPriceWithDeliveryFee = (
     `${ERROR_MESSAGE.UNKNOWN_DELIVERY_FEE_TYPE} (feeType: ${(delivery as Delivery).feeType})`,
   );
 };
+
+export default buildPriceWithDeliveryFee;

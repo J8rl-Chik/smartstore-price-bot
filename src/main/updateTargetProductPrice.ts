@@ -1,10 +1,10 @@
 import type { Page } from 'puppeteer';
 import getSellersInPuppeteer from '../integrations/puppeteer/getSellersInPuppeteer';
 import updatePrice from '../integrations/smartStore/updatePrice';
-import { buildPriceWithDeliveryFee } from '../domain/delivery/buildPriceWithDeliveryFee';
-import { addVirtualPrice } from '../domain/price/addVirtualPrice';
-import { calculateTargetPrice } from '../domain/price/calculateTargetPrice';
-import { filterExcludedSellers } from '../domain/seller/filterExcludedSellers';
+import buildPriceWithDeliveryFee from '../domain/delivery/buildPriceWithDeliveryFee';
+import addVirtualPrice from '../domain/price/addVirtualPrice';
+import calculateTargetPrice from '../domain/price/calculateTargetPrice';
+import filterExcludedSellers from '../domain/seller/filterExcludedSellers';
 import { ERROR_MESSAGE } from '../domain/error/errorMessage';
 import type { TargetProduct, TargetProductUpdate } from '../domain/product/_type';
 import type { CommerceApiCredentials } from '../domain/settings/_type';

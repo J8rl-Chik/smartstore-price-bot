@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import InvalidProductRowBanner from './InvalidProductRowBanner';
-import { customRender } from '../customRender';
+import customRender from '../customRender';
 
 const invalidProductRows = [
   { name: '무선 충전기', errorMessages: ['productPrice: 숫자가 아닙니다.'] },

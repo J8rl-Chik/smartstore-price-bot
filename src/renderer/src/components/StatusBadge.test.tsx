@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import StatusBadge from './StatusBadge';
-import { customRender } from '../customRender';
+import customRender from '../customRender';
 
 test('wait이면 대기로 보여준다', async () => {
   const screen = await customRender(<StatusBadge status="wait" />);

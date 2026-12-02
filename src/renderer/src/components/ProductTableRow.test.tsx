@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import ProductTableRow from './ProductTableRow';
-import { customRender } from '../customRender';
+import customRender from '../customRender';
 import { DELIVERY_FEE_TYPE } from '../../../domain/delivery/_constant';
 import type { TargetProductUpdate, TargetProductWithUpdate } from '../../../domain/product/_type';
 
