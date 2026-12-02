@@ -112,6 +112,12 @@ export default defineConfig([
       // Airbnb 7.1: 함수 선언 대신 함수 표현식(화살표 함수 포함)을 쓴다. 선언은 호이스팅돼 정의 전에 호출할 수 있기 때문이다.
       'func-style': ['error', 'expression'],
       /**
+       * Airbnb 7.12, 7.13: 매개변수를 다시 할당하거나 속성을 바꾸지 않는다. props는 eslint-config-airbnb-base와 같다.
+       * airbnb-base의 예외 이름 목록(ignorePropertyModificationsFor: acc, req 등)은 이 프로젝트에서 쓰지 않아 뺐다.
+       * arr.push()처럼 메서드로 바꾸는 것은 이 규칙이 잡지 않는다.
+       */
+      'no-param-reassign': ['error', { props: true }],
+      /**
        * Airbnb 8.1: 익명 콜백은 화살표 함수로 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
        * eslint-config-prettier가 prettier/prettier와 함께 쓰면 --fix가 충돌할 수 있다고 끄는 규칙이라 그 뒤인 여기에서 켠다.
        */
