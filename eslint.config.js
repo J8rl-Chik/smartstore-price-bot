@@ -3,6 +3,7 @@ import globals from 'globals';
 import { defineConfig } from 'eslint/config';
 import tseslint from '@electron-toolkit/eslint-config-ts';
 import eslintConfigPrettier from '@electron-toolkit/eslint-config-prettier';
+import eslintPluginImport from 'eslint-plugin-import';
 import eslintPluginReact from 'eslint-plugin-react';
 import eslintPluginReactHooks from 'eslint-plugin-react-hooks';
 import eslintPluginReactRefresh from 'eslint-plugin-react-refresh';
@@ -94,6 +95,7 @@ export default defineConfig([
   eslintConfigPrettier,
 
   {
+    plugins: { import: eslintPluginImport },
     rules: {
       'prettier/prettier': [
         'error',
@@ -119,6 +121,12 @@ export default defineConfig([
        * eslint-config-prettier가 prettier/prettier와 함께 쓰면 --fix가 충돌할 수 있다고 끄는 규칙이라 그 뒤인 여기에서 켠다.
        */
       'arrow-body-style': ['error', 'as-needed', { requireReturnForObjectLiteral: false }],
+      // Airbnb 10.5: let처럼 바뀔 수 있는 바인딩은 export하지 않는다.
+      'import/no-mutable-exports': 'error',
+      // Airbnb 10.7: import는 다른 문장보다 위에 둔다.
+      'import/first': 'error',
+      // Airbnb 10.9: import 경로에 webpack 로더 문법(style!css!...)을 쓰지 않는다.
+      'import/no-webpack-loader-syntax': 'error',
       /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
