@@ -100,9 +100,9 @@ const start = async (): Promise<void> => {
 
             const result = await updatePrice({
               commerceApiCredentials,
-              productNo: getOriginProductNo(saleProduct),
               deliveryFee,
               salePrice,
+              productNo: getOriginProductNo(saleProduct),
             });
 
             if (Object.hasOwn(result, 'message')) {

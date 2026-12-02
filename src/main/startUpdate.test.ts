@@ -98,8 +98,8 @@ const mockFetchedTargetProducts = (
 ): void => {
   mockFetchTargetProducts.mockResolvedValue({
     targetProducts,
-    duplicateProductNames: [],
     invalidProductRows,
+    duplicateProductNames: [],
   });
 };
 

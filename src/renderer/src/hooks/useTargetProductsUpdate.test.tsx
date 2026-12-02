@@ -142,8 +142,8 @@ test('main이 보낸 상태의 변환에 실패한 시트 행을 invalidProductR
 
   await act(() => {
     emitUpdateState({
-      targetProducts: [firstProduct],
       invalidProductRows,
+      targetProducts: [firstProduct],
       currentIndex: null,
       isPreparing: false,
       isRunning: true,

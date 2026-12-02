@@ -70,7 +70,7 @@ it('판매 상품과 시트 행을 가공해 합친 목록과 중복된 상품�
   mockExcludeNewlyRegisteredProducts.mockReturnValue(filteredSaleProducts);
   mockShuffleArray.mockReturnValue(shuffledSaleProducts);
   mockGetProductRows.mockResolvedValue(rawProductRows);
-  mockParseProductRow.mockReturnValueOnce({ status: 'ok', productRow }).mockReturnValueOnce({
+  mockParseProductRow.mockReturnValueOnce({ productRow, status: 'ok' }).mockReturnValueOnce({
     status: 'error',
     productRow: { name: '상품B' },
     errorMessages: ['productPrice: 에러'],

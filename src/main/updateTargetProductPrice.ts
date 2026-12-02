@@ -52,9 +52,9 @@ const updateTargetProductPrice = async (
     );
 
     return {
+      baseFee,
       status: 'complete',
       price: salePrice,
-      baseFee,
       time: Date.now(),
     };
   }
@@ -64,14 +64,14 @@ const updateTargetProductPrice = async (
    * 스토어 값에는 배송비 유형이 없어 금액만 비교한다.
    */
   if (targetProduct.store.salePrice === salePrice && targetProduct.store.deliveryFee === baseFee) {
-    return { status: 'complete', price: salePrice, baseFee, time: Date.now() };
+    return { baseFee, status: 'complete', price: salePrice, time: Date.now() };
   }
 
   const result = await updatePrice({
     commerceApiCredentials,
-    productNo: targetProduct.originProductNo,
     deliveryFee,
     salePrice,
+    productNo: targetProduct.originProductNo,
   });
 
   return {

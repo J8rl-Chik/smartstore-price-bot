@@ -26,7 +26,7 @@ const parseAutoStartDelay = (input: string): ParsedAutoStartDelay => {
     return { isValid: false, errorMessage: ERROR_MESSAGE.AUTO_START_DELAY_OUT_OF_RANGE };
   }
 
-  return { isValid: true, autoStartDelayMinutes };
+  return { autoStartDelayMinutes, isValid: true };
 };
 
 export default parseAutoStartDelay;

@@ -99,6 +99,7 @@ export const parseProductRow = (rowValues: RowValues): ProductRowParseResult => 
   const price = parsePriceByFeeType(errorMessages, feeType, rowValues);
 
   const productRow = {
+    feeType,
     name: rowValues[COLUMN.name],
     catalogURL: rowValues[COLUMN.catalogURL],
     virtualPrice: parseCell(errorMessages, 'virtualPrice', () =>
@@ -107,12 +108,11 @@ export const parseProductRow = (rowValues: RowValues): ProductRowParseResult => 
     excludedSellerNames: parseCell(errorMessages, 'excludedSellerNames', () =>
       parseExcludedSellerNames(rowValues[COLUMN.excludedSellerNames]),
     ),
-    feeType,
     ...price,
   };
 
   if (errorMessages.length > 0) {
-    return { status: 'error', productRow, errorMessages };
+    return { productRow, errorMessages, status: 'error' };
   }
 
   // 실패한 칸이 없으면 모든 값이 채워져 있다.

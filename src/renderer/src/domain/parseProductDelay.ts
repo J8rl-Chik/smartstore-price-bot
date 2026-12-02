@@ -16,7 +16,7 @@ const parseProductDelay = (input: string): ParsedProductDelay => {
     return { isValid: false, errorMessage: ERROR_MESSAGE.PRODUCT_DELAY_TOO_SHORT };
   }
 
-  return { isValid: true, productDelaySeconds };
+  return { productDelaySeconds, isValid: true };
 };
 
 export default parseProductDelay;

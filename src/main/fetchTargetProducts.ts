@@ -34,7 +34,7 @@ const fetchTargetProducts = async (
   const invalidProductRows = productRowResults
     .filter((result) => result.status === 'error')
     .filter(({ productRow }) => saleProductNames.has(productRow.name))
-    .map(({ productRow, errorMessages }) => ({ name: productRow.name, errorMessages }));
+    .map(({ productRow, errorMessages }) => ({ errorMessages, name: productRow.name }));
 
   const duplicateProductNames = findDuplicateProductNames(validProductRows);
   const targetProducts = createTargetProducts(shuffledSaleProducts, validProductRows);

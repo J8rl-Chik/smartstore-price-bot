@@ -82,8 +82,11 @@ const updatePrice = async ({
       headers,
       method: 'PUT',
       body: JSON.stringify({
+        smartstoreChannelProduct,
+        windowChannelProduct,
         originProduct: {
           ...sanitizedProduct,
+          salePrice,
           deliveryInfo: {
             ...sanitizedProduct.deliveryInfo,
             // deliveryFee,
@@ -93,10 +96,7 @@ const updatePrice = async ({
               differentialFeeByArea: '3000',
             },
           },
-          salePrice,
         },
-        smartstoreChannelProduct,
-        windowChannelProduct,
       }),
     });
     const result = (await response.json()) as UpdatePriceResult;

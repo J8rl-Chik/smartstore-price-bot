@@ -66,11 +66,11 @@ const createStartUpdate = (scheduler: UpdateScheduler): StartUpdateHandler => {
 
       // 상품 전체를 wait로 두고, 아직 처리 중인 상품은 없는 순회 시작 상태를 보낸다.
       sendState({
+        invalidProductRows,
         targetProducts: targetProducts.map((targetProduct) => ({
           ...targetProduct,
           update: { status: 'wait' },
         })),
-        invalidProductRows,
         currentIndex: null,
         isPreparing: false,
         isRunning: true,
@@ -137,7 +137,7 @@ const createStartUpdate = (scheduler: UpdateScheduler): StartUpdateHandler => {
 
       // 끝난 상태를 보내다 창이 닫혀 실패해도 다음 순회가 막히지 않도록 상태보다 잠금부터 푼다.
       scheduler.unlockUpdate();
-      sendState({ currentIndex: null, isPreparing: false, isRunning: false, errorMessage });
+      sendState({ errorMessage, currentIndex: null, isPreparing: false, isRunning: false });
 
       /**
        * errorMessage가 null이면 순회를 끝냈거나, 수정할 상품이 없었거나, 사용자가 브라우저를 닫아 멈춘 것이다.

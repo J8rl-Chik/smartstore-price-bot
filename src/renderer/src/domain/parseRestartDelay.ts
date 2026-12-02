@@ -25,7 +25,7 @@ const parseRestartDelay = (input: string): ParsedRestartDelay => {
     return { isValid: false, errorMessage: ERROR_MESSAGE.RESTART_DELAY_TOO_SHORT };
   }
 
-  return { isValid: true, restartDelayMinutes };
+  return { restartDelayMinutes, isValid: true };
 };
 
 export default parseRestartDelay;
