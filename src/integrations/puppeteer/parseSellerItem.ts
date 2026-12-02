@@ -24,7 +24,7 @@ interface DeliveryFeeAndType {
  * page.evaluate로 브라우저 안에서 실행되고 함수 본문만 직렬화돼 전달되므로, 바깥 변수나 import를 쓰지 않는다.
  */
 export const collectSellerItemTexts = (selector: string): SellerItemTexts[] =>
-  Array.from(document.querySelectorAll(selector)).map((sellerItem) => ({
+  Array.from(document.querySelectorAll(selector), (sellerItem) => ({
     name: sellerItem.querySelector('span[class^="product_name__"]')?.textContent ?? null,
     price: sellerItem.querySelector('strong[class^="product_num__"]')?.textContent ?? null,
     discountPrice:
