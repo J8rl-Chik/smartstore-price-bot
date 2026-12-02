@@ -118,7 +118,7 @@ app.whenReady().then(async () => {
  */
 app.on('window-all-closed', async () => {
   if (process.platform !== 'darwin') {
-    const [error] = await tryCatch(closeBrowser());
+    const { error } = await tryCatch(closeBrowser());
 
     if (error) {
       console.error(error);

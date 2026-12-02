@@ -84,7 +84,7 @@ const createStartUpdate = (scheduler: UpdateScheduler): StartUpdateHandler => {
       for (const [index, targetProduct] of targetProducts.entries()) {
         sendState({ currentIndex: index });
 
-        const [error, update] = await tryCatch(
+        const { error, value: update } = await tryCatch(
           updateTargetProductPrice(
             page,
             targetProduct,
@@ -129,7 +129,7 @@ const createStartUpdate = (scheduler: UpdateScheduler): StartUpdateHandler => {
       errorMessage = error instanceof Error ? error.message : ERROR_MESSAGE.UNKNOWN_ERROR;
     } finally {
       // 다음 순회가 닫히는 중인 브라우저를 받지 않도록, 브라우저를 닫은 뒤에 잠금을 푼다.
-      const [closeError] = await tryCatch(closeBrowser());
+      const { error: closeError } = await tryCatch(closeBrowser());
 
       if (closeError) {
         console.error(closeError);

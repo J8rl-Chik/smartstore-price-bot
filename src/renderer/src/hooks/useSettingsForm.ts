@@ -97,7 +97,7 @@ const useSettingsForm = (): SettingsFormState => {
     let isActive = true;
 
     const loadOpenAtLogin = async (): Promise<void> => {
-      const [error, isEnabled] = await tryCatch(window.api.isOpenAtLoginEnabled());
+      const { error, value: isEnabled } = await tryCatch(window.api.isOpenAtLoginEnabled());
 
       if (isActive && !error) {
         setIsOpenAtLogin(isEnabled);
@@ -187,7 +187,7 @@ const useSettingsForm = (): SettingsFormState => {
     }
 
     // 나머지 설정은 이미 저장했으므로, 시작 프로그램 등록에 실패해도 그 사실만 알린다.
-    const [openAtLoginError] = await tryCatch(window.api.setOpenAtLogin(isOpenAtLogin));
+    const { error: openAtLoginError } = await tryCatch(window.api.setOpenAtLogin(isOpenAtLogin));
 
     if (openAtLoginError) {
       setSaveErrorMessage(ERROR_MESSAGE.OPEN_AT_LOGIN_FAILED);

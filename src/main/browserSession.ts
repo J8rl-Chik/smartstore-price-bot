@@ -34,7 +34,7 @@ export const getLoggedInPage = async (naverAccount: NaverAccount): Promise<Page>
       join(app.getPath('userData'), 'chrome-profile'),
       BROWSER_WINDOW_BOUNDS,
     );
-    const [error] = await tryCatch(loginNaver(page, naverAccount));
+    const { error } = await tryCatch(loginNaver(page, naverAccount));
 
     if (error) {
       await browser.close();
