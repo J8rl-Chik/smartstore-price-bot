@@ -120,18 +120,27 @@ export default defineConfig([
        */
       'arrow-body-style': ['error', 'as-needed', { requireReturnForObjectLiteral: false }],
       /**
-       * Airbnb 4.6: 반복 가능한 값을 배열로 바꾸며 매핑할 때는 Array.from(iterable, fn)을 쓴다.
-       * [...x].map, Array.from(x).map은 중간 배열을 한 번 더 만든다. 해당 ESLint 규칙이 없어 선택자로 막는다.
+       * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
        */
       'no-restricted-syntax': [
         'error',
         {
+          /**
+           * Airbnb 3.5: 단축 속성은 객체 맨 앞에 모은다. 일반 속성(메서드 포함) 뒤에 온 단축 속성을 잡는다.
+           * 스프레드는 속성이 아니라서 { ...x, a, b: 1 }처럼 스프레드 뒤에 모은 것은 통과한다.
+           */
+          selector: 'ObjectExpression > Property[shorthand=false] ~ Property[shorthand=true]',
+          message: '단축 속성은 객체 맨 앞에 모으세요. (Airbnb 3.5)',
+        },
+        {
+          // Airbnb 4.6: [...x].map은 중간 배열을 한 번 더 만들므로 Array.from(iterable, fn)을 쓴다.
           selector:
             "CallExpression[callee.property.name='map'][callee.object.type='ArrayExpression'][callee.object.elements.length=1][callee.object.elements.0.type='SpreadElement']",
           message: '[...iterable].map(fn) 대신 Array.from(iterable, fn)을 사용하세요. (Airbnb 4.6)',
         },
         {
+          // Airbnb 4.6: Array.from(x).map도 같은 이유로 Array.from(iterable, fn)을 쓴다.
           selector:
             "CallExpression[callee.property.name='map'][callee.object.callee.object.name='Array'][callee.object.callee.property.name='from'][callee.object.arguments.length=1]",
           message:
