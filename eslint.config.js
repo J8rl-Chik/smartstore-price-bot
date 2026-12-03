@@ -141,6 +141,14 @@ export default defineConfig([
        */
       '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
       /**
+       * Airbnb 14.5: 변수, 클래스, 함수는 정의한 뒤에 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
+       * TS 타입·enum을 구분하는 typescript-eslint 규칙을 쓴다. 코어 규칙과 함께 켜지 않는다.
+       */
+      '@typescript-eslint/no-use-before-define': [
+        'error',
+        { functions: true, classes: true, variables: true },
+      ],
+      /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
        */
