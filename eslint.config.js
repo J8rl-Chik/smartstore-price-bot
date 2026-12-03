@@ -336,6 +336,18 @@ export default defineConfig([
        */
       '@stylistic/no-trailing-spaces': ['error', { skipBlankLines: false, ignoreComments: false }],
 
+      // Airbnb 22.2: new String(x)은 원시 문자열이 아니라 객체를 만든다.
+      'no-new-wrappers': 'error',
+
+      /**
+       * Airbnb 22.2: x + ''처럼 변환 의도가 드러나지 않는 문자열 변환을 막고 String(x)을 쓴다.
+       * 숫자·불리언 변환과 템플릿 리터럴은 22.2 범위가 아니라서 끈다.
+       */
+      'no-implicit-coercion': [
+        'error',
+        { boolean: false, number: false, string: true, disallowTemplateShorthand: false },
+      ],
+
       /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
@@ -380,6 +392,14 @@ export default defineConfig([
           // Airbnb 11.1: README 예시의 인덱스 for도 막는다. airbnb-base에는 없는 선택자다.
           selector: 'ForStatement',
           message: '인덱스 for 대신 map, filter, reduce 같은 고차 함수를 사용하세요. (Airbnb 11.1)',
+        },
+        {
+          /**
+           * Airbnb 22.2: 인자 없는 toString()은 문자열을 보장하지 않으므로 String()을 쓴다.
+           * 타입을 볼 수 없어 대상과 상관없이 잡는다. Buffer 디코딩은 toString('utf-8')처럼 인코딩을 적는다.
+           */
+          selector: "CallExpression[callee.property.name='toString'][arguments.length=0]",
+          message: 'toString() 대신 String()을 쓰세요. (Airbnb 22.2)',
         },
       ],
     },
