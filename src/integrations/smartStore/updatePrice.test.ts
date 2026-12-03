@@ -72,6 +72,7 @@ it('상품 조회는 GET, 가격 수정은 PUT으로 같은 상품 URL에 인증
     string,
     { method: string; headers: Record<string, string> },
   ];
+
   const [putURL, putOption] = mockFetch.mock.calls[1] as [
     string,
     { method: string; headers: Record<string, string> },

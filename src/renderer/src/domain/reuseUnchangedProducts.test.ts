@@ -56,6 +56,7 @@ it('내용이 바뀐 상품만 새로 받은 객체를 쓴다', () => {
     originProductNo: 2,
     update: { status: 'complete', price: 41900, baseFee: 0, time: 1700000000000 },
   });
+
   const nextState = createUpdateState([structuredClone(firstProduct), updatedSecondProduct]);
 
   const { targetProducts } = reuseUnchangedProducts(prevState, nextState);

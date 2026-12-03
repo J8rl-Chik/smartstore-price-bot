@@ -14,6 +14,7 @@ vi.mock('electron', () => ({
     get isPackaged() {
       return isPackaged;
     },
+
     getLoginItemSettings: (...args: unknown[]) => mockGetLoginItemSettings(...args),
     setLoginItemSettings: (...args: unknown[]) => mockSetLoginItemSettings(...args),
   },

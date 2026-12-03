@@ -444,6 +444,7 @@ it('원인 에러를 cause로 감싼 에러가 나면 가장 바깥 에러의 �
   const error = new Error('네이버 상품 가격을 수정하지 못했습니다.', {
     cause: new Error('네이버 접근 토큰을 발급받지 못했습니다.'),
   });
+
   mockLoggedInWith([productA]);
   mockUpdateTargetProductPrice.mockRejectedValueOnce(error);
   vi.spyOn(console, 'error').mockImplementation(() => {});
