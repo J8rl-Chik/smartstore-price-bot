@@ -250,6 +250,20 @@ export default defineConfig([
       ],
 
       /**
+       * Airbnb 19.7: 블록 뒤에는 빈 줄을 두고 다음 문장을 쓴다. airbnb-base는 이 규칙을 꺼 두어 README 예시에 맞춰 직접 켠다.
+       * README의 const obj = { ... } 예시를 잡으려고 여러 줄 const/let도 넣는다. 줄바꿈된 함수 호출로 끝나는 const도 함께 잡힌다.
+       * 객체·배열의 메서드 멤버 사이 빈 줄은 문장이 아니라서 이 규칙이 보지 않는다.
+       */
+      '@stylistic/padding-line-between-statements': [
+        'error',
+        {
+          blankLine: 'always',
+          prev: ['block-like', 'multiline-const', 'multiline-let'],
+          next: '*',
+        },
+      ],
+
+      /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
        */
