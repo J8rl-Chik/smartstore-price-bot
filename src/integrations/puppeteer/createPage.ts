@@ -39,6 +39,7 @@ const createPage = async (
     const browser = await puppeteer.launch({
       userDataDir,
       headless: false,
+
       /**
        * Puppeteer와 Chrome의 원격 디버깅(CDP) 통신을 localhost 포트 대신 프로세스 파이프로 연결한다.
        * 포트로 열면 같은 PC의 다른 프로그램도 접속해 로그인된 브라우저를 조종하고 네이버 쿠키를 읽을 수 있다.
@@ -46,6 +47,7 @@ const createPage = async (
        */
       pipe: true,
       executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+
       /**
        * 지정하지 않으면 뷰포트가 800x600으로 고정돼 실제 창 크기와 어긋난다.
        * null로 두면 창 크기를 그대로 따라간다.
@@ -58,6 +60,7 @@ const createPage = async (
     if (!blankPage) {
       throw new Error('브라우저 기본 페이지가 없습니다.');
     }
+
     // newPage()로 새로 연 페이지에만 stealth가 온전히 걸리므로, 첫 페이지는 닫는다.
     const page = await browser.newPage();
 

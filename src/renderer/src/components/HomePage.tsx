@@ -10,6 +10,7 @@ import type { TargetProductsUpdate } from '../hooks/useTargetProductsUpdate';
 interface HomePageProps extends Omit<TargetProductsUpdate, 'startUpdate' | 'stopUpdate'> {
   // 사용자 설정의 필수 값이 모두 있는지. 없으면 시작을 막고 안내한다.
   hasSettings: boolean;
+
   // Windows 시작 프로그램으로 켜져 자동 시작을 예약한 시각(Date.now() 기준 ms). 예약이 없으면 null
   autoStartAt: number | null;
   onStartUpdate: () => void;

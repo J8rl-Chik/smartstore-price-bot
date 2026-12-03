@@ -21,6 +21,7 @@ const fetchTargetProducts = async (
     getSaleProducts(commerceApiCredentials),
     getProductRows(googleSheetConfig),
   ]);
+
   const shuffledSaleProducts = shuffleArray(excludeNewlyRegisteredProducts(saleProducts));
   const productRowResults = rawProductRows.map(parseProductRow);
 

@@ -147,6 +147,7 @@ it('주소(url)와 관계없이 renderer와 같은 origin에서 보낸 요청은
   mockCreateStopUpdate.mockReturnValue(mockStopUpdate);
 
   registerIpcHandlers();
+
   // about:blank로 연 자식 창은 url이 빈 문자열이고 origin은 부모 프레임의 origin이다.
   await findRegisteredCallback('stopUpdate')({
     sender: {},

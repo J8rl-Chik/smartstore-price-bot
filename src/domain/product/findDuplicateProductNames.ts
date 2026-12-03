@@ -1,18 +1,11 @@
 import type { ProductRow } from './_type.js';
 
+// 두 번째로 나온 순서대로, 이름마다 한 번씩 돌려준다.
 const findDuplicateProductNames = (productRows: ProductRow[]): string[] => {
-  const checks = new Set<string>();
-  const duplicates = new Set<string>();
+  const names = productRows.map(({ name }) => name);
+  const duplicates = names.filter((name, index) => names.indexOf(name) !== index);
 
-  for (const { name } of productRows) {
-    if (checks.has(name)) {
-      duplicates.add(name);
-    } else {
-      checks.add(name);
-    }
-  }
-
-  return [...duplicates];
+  return [...new Set(duplicates)];
 };
 
 export default findDuplicateProductNames;

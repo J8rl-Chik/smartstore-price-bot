@@ -37,11 +37,14 @@ interface SettingsFormErrorMessages {
 interface SettingsFormState {
   form: SettingsForm;
   secretInputs: SecretInputs;
+
   // Windows 시작 시 자동 실행 토글. 저장하기 전까지는 화면에서만 바뀐다.
   isOpenAtLogin: boolean;
   errorMessages: SettingsFormErrorMessages;
+
   // 암호화나 시작 프로그램 등록에 실패한 이유. 없으면 null
   saveErrorMessage: string | null;
+
   // 설정을 저장했는지. 입력을 바꾸거나 다시 저장을 시작하면 false로 돌아간다.
   isSaved: boolean;
   changeSettingsForm: <Field extends keyof SettingsForm>(
@@ -130,6 +133,7 @@ const useSettingsForm = (): SettingsFormState => {
   const saveSettingsForm = async (): Promise<void> => {
     const parsedRestartDelay = parseRestartDelay(form.restartDelayMinutes);
     const parsedProductDelay = parseProductDelay(form.productDelaySeconds);
+
     /**
      * 자동 실행을 끈 상태에서는 입력칸이 보이지 않으므로 검사하지 않고, 저장해 둔 값을 유지한다.
      * 다시 켜면 그 값으로 시작한다.
@@ -163,6 +167,7 @@ const useSettingsForm = (): SettingsFormState => {
           encryptSecretInput(secretInputs.clientSecret, form.encryptedClientSecret),
           encryptSecretInput(secretInputs.serviceAccountKey, form.encryptedServiceAccountKey),
         ]);
+
       const encryptedSecrets = {
         encryptedNaverPassword,
         encryptedClientSecret,

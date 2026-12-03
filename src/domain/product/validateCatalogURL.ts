@@ -1,6 +1,7 @@
 import { ERROR_MESSAGE } from '../error/errorMessage.js';
 
 const catalogHost = 'search.shopping.naver.com';
+
 /**
  * 카탈로그 번호 경로만 받는다. 뒤에 붙는 ?query= 같은 검색어는 pathname에 들어가지 않아 그대로 허용된다.
  * ^          경로의 처음부터 검사한다. (앞에 다른 경로가 붙은 /search/catalog/1 같은 값을 막는다)

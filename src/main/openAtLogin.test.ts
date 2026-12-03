@@ -3,6 +3,9 @@ import { isOpenAtLoginEnabled, isOpenedAtLogin, setOpenAtLogin } from './openAtL
 
 const mockGetLoginItemSettings = vi.fn();
 const mockSetLoginItemSettings = vi.fn();
+
+// 테스트마다 실행 인자를 바꾸므로, 원래 값을 보관했다가 되돌린다.
+const originalArgv = process.argv;
 let isPackaged = true;
 
 vi.mock('electron', () => ({
@@ -11,13 +14,11 @@ vi.mock('electron', () => ({
     get isPackaged() {
       return isPackaged;
     },
+
     getLoginItemSettings: (...args: unknown[]) => mockGetLoginItemSettings(...args),
     setLoginItemSettings: (...args: unknown[]) => mockSetLoginItemSettings(...args),
   },
 }));
-
-// 테스트마다 실행 인자를 바꾸므로, 원래 값을 보관했다가 되돌린다.
-const originalArgv = process.argv;
 
 beforeEach(() => {
   isPackaged = true;

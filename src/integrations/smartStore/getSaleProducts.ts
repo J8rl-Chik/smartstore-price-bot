@@ -26,6 +26,7 @@ const getSaleProducts = async (
         size: 500,
       }),
     });
+
     const result = (await response.json()) as SaleProductsResult;
 
     checkSmartStoreApiSucceeded(result);

@@ -65,7 +65,9 @@ test('헤더 행과 상품 행으로 구성된다', async () => {
   const screen = await customRender(
     <ProductTable targetProducts={targetProducts} currentProductId={null} isPreparing={false} />,
   );
-  const thead = screen.getByRole('rowgroup').nth(0); // rowgroup은 thead, tbody 순서로 2개다.
+
+  // rowgroup은 thead, tbody 순서로 2개다.
+  const thead = screen.getByRole('rowgroup').nth(0);
   const tbody = screen.getByRole('rowgroup').nth(1);
 
   expect(thead.getByRole('row').elements()).toHaveLength(1);
@@ -99,11 +101,17 @@ test('currentProductId가 null이면 강조하는 행이 없다', async () => {
   const screen = await customRender(
     <ProductTable targetProducts={targetProducts} currentProductId={null} isPreparing={false} />,
   );
+
   const tbody = screen.getByRole('rowgroup').nth(1);
 
-  for (const row of tbody.getByRole('row').all()) {
-    await expect.element(row).not.toHaveStyle({ backgroundColor: updatingRowBackground });
-  }
+  await Promise.all(
+    tbody
+      .getByRole('row')
+      .all()
+      .map((row) =>
+        expect.element(row).not.toHaveStyle({ backgroundColor: updatingRowBackground }),
+      ),
+  );
 });
 
 test('상품이 없으면 헤더 행만 보여준다', async () => {
@@ -143,6 +151,7 @@ test('준비 중이면 표가 부모의 남은 높이를 채워 스켈레톤 셀
       <ProductTable targetProducts={[]} currentProductId={null} isPreparing />
     </div>,
   );
+
   const skeletonCell = screen.getByRole('status', { name: '상품 목록을 불러오는 중' }).element();
 
   // 스켈레톤 셀의 최소 높이(상자 240px + 위아래 여백 32px)
@@ -165,6 +174,7 @@ const getColumnWidthRatio = async (testId: string): Promise<number> => {
   const screen = await customRender(
     <ProductTable targetProducts={targetProducts} currentProductId={null} isPreparing={false} />,
   );
+
   const table = screen.getByRole('table', { name: '상품 목록' }).element();
   const column = screen.getByTestId(testId).element();
 

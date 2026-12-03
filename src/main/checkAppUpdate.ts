@@ -21,6 +21,7 @@ const checkAppUpdate = async (): Promise<void> => {
    * (electron-updater v27의 autoInstallEvent = "manual"과 같은 설정이다. 지금 버전(6.x)에는 autoInstallEvent가 없다)
    */
   autoUpdater.autoInstallOnAppQuit = false;
+
   // 사용자는 앱을 끄려고 닫은 것이므로 설치가 끝난 뒤 앱을 다시 실행하지 않는다.
   autoUpdater.autoRunAppAfterInstall = false;
 

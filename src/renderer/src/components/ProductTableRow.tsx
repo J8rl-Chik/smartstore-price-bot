@@ -8,6 +8,7 @@ import type { TargetProductWithUpdate } from '../../../domain/product/_type';
 
 interface ProductTableRowProps {
   targetProduct: TargetProductWithUpdate;
+
   // 순회 중 지금 가격을 수정하고 있는 상품인지. 목록에서 위치를 찾기 쉽게 행을 강조한다.
   isUpdating: boolean;
 }

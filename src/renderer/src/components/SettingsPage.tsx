@@ -240,7 +240,7 @@ const SettingsPage = (): React.JSX.Element => {
           )}
         </SettingsSection>
       </SectionGrid>
-      {saveErrorMessage && <SaveErrorMessage>{saveErrorMessage}</SaveErrorMessage>}
+      {saveErrorMessage !== null && <SaveErrorMessage>{saveErrorMessage}</SaveErrorMessage>}
       <SaveRow>
         {isSaved && <SavedMessage role="status">저장했습니다.</SavedMessage>}
         <SaveButton type="button" onClick={() => void saveSettingsForm()}>

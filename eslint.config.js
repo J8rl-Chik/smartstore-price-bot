@@ -8,6 +8,80 @@ import eslintPluginReact from 'eslint-plugin-react';
 import eslintPluginReactHooks from 'eslint-plugin-react-hooks';
 import eslintPluginReactRefresh from 'eslint-plugin-react-refresh';
 import pluginSecurity from 'eslint-plugin-security';
+import stylistic from '@stylistic/eslint-plugin';
+
+// /* eslint-disable */ 같은 지시문 주석. 블록 주석으로만 쓸 수 있다.
+const directiveCommentPattern = /^\s*(eslint|global|globals|exported)\b/;
+
+/**
+ * Airbnb 18.2: 한 줄 주석을 블록 주석으로 쓰지 못하게 막는다. 주석은 AST 노드가 아니라 선택자로 잡을 수 없어 직접 만든다.
+ * JSX 안은 //를 쓸 수 없고 지시문은 블록으로만 쓸 수 있어 제외한다. *로 시작하는 한 줄 JSDoc은 허용한다.
+ */
+const noSingleLineBlockComment = {
+  meta: {
+    type: 'suggestion',
+    messages: { useLineComment: '한 줄 주석은 /* */ 대신 //를 쓰세요. (Airbnb 18.2)' },
+  },
+  create: (context) => ({
+    Program: () => {
+      const { sourceCode } = context;
+
+      sourceCode
+        .getAllComments()
+        .filter((comment) => comment.type === 'Block')
+        .filter((comment) => comment.loc.start.line === comment.loc.end.line)
+        .filter((comment) => !comment.value.startsWith('*'))
+        .filter((comment) => !directiveCommentPattern.test(comment.value))
+        .filter(
+          (comment) =>
+            !['JSXExpressionContainer', 'JSXEmptyExpression'].includes(
+              sourceCode.getNodeByRangeIndex(comment.range[0])?.type ?? '',
+            ),
+        )
+        .forEach((comment) => context.report({ loc: comment.loc, messageId: 'useLineComment' }));
+    },
+  }),
+};
+
+// 본문이 { } 블록인 함수. 메서드, getter/setter, 블록 본문 화살표 함수가 해당한다.
+const isBlockBodyFunction = (node) =>
+  ['FunctionExpression', 'ArrowFunctionExpression'].includes(node?.type) &&
+  node.body.type === 'BlockStatement';
+
+/**
+ * Airbnb 19.7: 객체·배열에서 블록으로 끝나는 함수 멤버 뒤에는 빈 줄을 둔다.
+ * 멤버는 문장이 아니라서 padding-line-between-statements가 보지 않고, 맞는 규칙이 없어 직접 만든다.
+ * 다음 멤버 앞에 주석이 있으면 주석 시작 줄을 기준으로 본다.
+ */
+const blankLineAfterBlockMember = {
+  meta: {
+    type: 'layout',
+    messages: { blankLine: '블록으로 끝나는 멤버 뒤에는 빈 줄을 두세요. (Airbnb 19.7)' },
+  },
+  create: (context) => {
+    const checkMembers = (members) =>
+      members.forEach((member, index) => {
+        const next = members[index + 1];
+        const value = member?.type === 'Property' ? member.value : member;
+
+        if (next === undefined || next === null || !isBlockBodyFunction(value)) {
+          return;
+        }
+
+        const [firstComment] = context.sourceCode.getCommentsBefore(next);
+        const nextStartLine = (firstComment ?? next).loc.start.line;
+
+        if (nextStartLine - member.loc.end.line === 1) {
+          context.report({ node: next, messageId: 'blankLine' });
+        }
+      });
+
+    return {
+      ObjectExpression: (node) => checkMembers(node.properties),
+      ArrayExpression: (node) => checkMembers(node.elements),
+    };
+  },
+};
 
 export default defineConfig([
   {
@@ -19,8 +93,10 @@ export default defineConfig([
 
   pluginSecurity.configs.recommended,
 
-  // 1. 검사 제외 대상 (무시할 폴더들)
-  // 외부 라이브러리(node_modules)나 빌드 결과물(dist, out) 폴더는 소스 코드가 아니므로 감시하지 않습니다.
+  /**
+   * 1. 검사 제외 대상 (무시할 폴더들)
+   * 외부 라이브러리(node_modules)나 빌드 결과물(dist, out) 폴더는 소스 코드가 아니므로 감시하지 않습니다.
+   */
   {
     ignores: [
       '**/node_modules',
@@ -33,17 +109,23 @@ export default defineConfig([
     ],
   },
 
-  // 2. TypeScript 권장 규칙 적용
-  // Electron 툴킷에서 제공하는 타입스크립트용 기본 표준 규칙들을 가져와 적용합니다.
+  /**
+   * 2. TypeScript 권장 규칙 적용
+   * Electron 툴킷에서 제공하는 타입스크립트용 기본 표준 규칙들을 가져와 적용합니다.
+   */
   tseslint.configs.recommended,
 
-  // 3. React 기본 권장 규칙 적용
-  // 리액트 컴포넌트를 올바르게 작성했는지 검사하는 가장 대중적인 규칙들을 켭니다.
+  /**
+   * 3. React 기본 권장 규칙 적용
+   * 리액트 컴포넌트를 올바르게 작성했는지 검사하는 가장 대중적인 규칙들을 켭니다.
+   */
   eslintPluginReact.configs.flat.recommended,
 
-  // 4. React 새 런타임 규칙 적용
-  // React 17 버전부터는 파일 상단에 'import React from "react"'를 생략해도 되는데,
-  // 이를 에러로 잡지 않고 정상으로 인식하게 해주는 설정입니다.
+  /**
+   * 4. React 새 런타임 규칙 적용
+   * React 17 버전부터는 파일 상단에 'import React from "react"'를 생략해도 되는데,
+   * 이를 에러로 잡지 않고 정상으로 인식하게 해주는 설정입니다.
+   */
   eslintPluginReact.configs.flat['jsx-runtime'],
 
   // 5. React 버전 자동 감지
@@ -63,25 +145,33 @@ export default defineConfig([
 
     // 사용할 추가 플러그인들 등록
     plugins: {
-      'react-hooks': eslintPluginReactHooks, // 리액트 훅(useState, useEffect 등)의 사용 규칙을 검사
-      'react-refresh': eslintPluginReactRefresh, // 맨 처음 배운 '핫 리로딩(HMR)'이 정상 동작하도록 코드를 감시
+      // 리액트 훅(useState, useEffect 등)의 사용 규칙을 검사
+      'react-hooks': eslintPluginReactHooks,
+
+      // 맨 처음 배운 '핫 리로딩(HMR)'이 정상 동작하도록 코드를 감시
+      'react-refresh': eslintPluginReactRefresh,
     },
 
     // 상세 규칙 커스텀 (구체적으로 어떻게 잡을 것인가)
     rules: {
       // 리액트 훅의 규칙(예: 루프나 조건문 안에서 훅을 쓰면 안 됨)을 엄격하게 적용합니다.
       ...eslintPluginReactHooks.configs.recommended.rules,
+
       // Vite 환경에서 리액트 컴포넌트가 정상적으로 핫 리로딩되도록 보장하는 규칙을 적용합니다.
       ...eslintPluginReactRefresh.configs.vite.rules,
+
       // HTML 문자열을 이스케이프 없이 넣는 dangerouslySetInnerHTML을 막는다. 꼭 필요하면 그 줄에서만 끈다.
       'react/no-danger': 'error',
+
       // href 등에 javascript: URL을 넣어 스크립트를 실행하지 못하게 막는다.
       'react/jsx-no-script-url': 'error',
     },
   },
 
-  // 6-1. 테스트 파일은 반환 타입 명시 규칙 제외
-  // 테스트 콜백(it/test 등)까지 매번 반환 타입을 적으면 번거로우므로 .test.ts(x) 파일만 예외로 끈다.
+  /**
+   * 6-1. 테스트 파일은 반환 타입 명시 규칙 제외
+   * 테스트 콜백(it/test 등)까지 매번 반환 타입을 적으면 번거로우므로 .test.ts(x) 파일만 예외로 끈다.
+   */
   {
     files: ['**/*.test.ts', '**/*.test.tsx'],
     rules: {
@@ -89,13 +179,24 @@ export default defineConfig([
     },
   },
 
-  // 7. Prettier와의 충돌 방지 설정 (★마지막에 두는 것이 중요!)
-  // 코드 감시관(ESLint)과 코드 정렬원(Prettier)이 서로 싸우지 않도록 만듭니다.
-  // Prettier가 정렬해 줄 띄어쓰기나 괄호 관련 문법 규칙들은 ESLint가 간섭하지 않고 눈감아주게 만듭니다.
+  /**
+   * 7. Prettier와의 충돌 방지 설정 (★마지막에 두는 것이 중요!)
+   * 코드 감시관(ESLint)과 코드 정렬원(Prettier)이 서로 싸우지 않도록 만듭니다.
+   * Prettier가 정렬해 줄 띄어쓰기나 괄호 관련 문법 규칙들은 ESLint가 간섭하지 않고 눈감아주게 만듭니다.
+   */
   eslintConfigPrettier,
 
   {
-    plugins: { import: eslintPluginImport },
+    plugins: {
+      import: eslintPluginImport,
+      '@stylistic': stylistic,
+      local: {
+        rules: {
+          'no-single-line-block-comment': noSingleLineBlockComment,
+          'blank-line-after-block-member': blankLineAfterBlockMember,
+        },
+      },
+    },
     rules: {
       'prettier/prettier': [
         'error',
@@ -103,36 +204,138 @@ export default defineConfig([
           endOfLine: 'auto',
         },
       ],
+
       /**
        * Airbnb 6.1: 문자열은 작은따옴표로 쓴다. 보간이 없는 템플릿 리터럴도 작은따옴표로 바꾼다.
        * Prettier는 백틱을 바꾸지 않아서 ESLint로 검사한다. 작은따옴표가 든 문자열은 큰따옴표를 허용한다.
        * eslint-config-prettier가 끄는 규칙이라 그 뒤인 여기에서 켠다.
        */
       quotes: ['error', 'single', { avoidEscape: true }],
+
       // Airbnb 7.1: 함수 선언 대신 함수 표현식(화살표 함수 포함)을 쓴다. 선언은 호이스팅돼 정의 전에 호출할 수 있기 때문이다.
       'func-style': ['error', 'expression'],
+
       /**
        * Airbnb 7.12, 7.13: 매개변수를 다시 할당하거나 속성을 바꾸지 않는다. props는 eslint-config-airbnb-base와 같다.
        * airbnb-base의 예외 이름 목록(ignorePropertyModificationsFor: acc, req 등)은 이 프로젝트에서 쓰지 않아 뺐다.
        * arr.push()처럼 메서드로 바꾸는 것은 이 규칙이 잡지 않는다.
        */
       'no-param-reassign': ['error', { props: true }],
+
       /**
        * Airbnb 8.1: 익명 콜백은 화살표 함수로 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
        * eslint-config-prettier가 prettier/prettier와 함께 쓰면 --fix가 충돌할 수 있다고 끄는 규칙이라 그 뒤인 여기에서 켠다.
        */
       'prefer-arrow-callback': ['error', { allowNamedFunctions: false, allowUnboundThis: true }],
+
       /**
        * Airbnb 8.2: 값을 반환하기만 하는 화살표 함수는 중괄호와 return을 생략한다. 옵션은 eslint-config-airbnb-base와 같다.
        * eslint-config-prettier가 prettier/prettier와 함께 쓰면 --fix가 충돌할 수 있다고 끄는 규칙이라 그 뒤인 여기에서 켠다.
        */
       'arrow-body-style': ['error', 'as-needed', { requireReturnForObjectLiteral: false }],
+
       // Airbnb 10.5: let처럼 바뀔 수 있는 바인딩은 export하지 않는다.
       'import/no-mutable-exports': 'error',
+
       // Airbnb 10.7: import는 다른 문장보다 위에 둔다.
       'import/first': 'error',
+
       // Airbnb 10.9: import 경로에 webpack 로더 문법(style!css!...)을 쓰지 않는다.
       'import/no-webpack-loader-syntax': 'error',
+
+      // Airbnb 12.1: 속성 이름이 정해져 있으면 obj['key'] 대신 점 표기법을 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
+      'dot-notation': ['error', { allowKeywords: true }],
+
+      /**
+       * Airbnb 13.8: 안 쓰는 변수를 두지 않는다. 나머지(...rest)로 키를 빼는 구조 분해의 형제 변수는 허용한다.
+       * typescript-eslint recommended가 켠 규칙에 airbnb-base의 ignoreRestSiblings만 더한다.
+       */
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
+
+      /**
+       * Airbnb 14.5: 변수, 클래스, 함수는 정의한 뒤에 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
+       * TS 타입·enum을 구분하는 typescript-eslint 규칙을 쓴다. 코어 규칙과 함께 켜지 않는다.
+       */
+      '@typescript-eslint/no-use-before-define': [
+        'error',
+        { functions: true, classes: true, variables: true },
+      ],
+
+      /**
+       * Airbnb 18.1: 여러 줄 주석은 줄마다 *를 붙인 블록 주석으로 쓴다. 이어 쓴 //와 * 없는 블록 주석을 잡는다.
+       * eslint-disable-next-line 같은 지시문은 다음 줄에만 걸려 //로 써야 하므로 묶음에서 빼고 센다.
+       */
+      'multiline-comment-style': ['error', 'starred-block'],
+
+      // Airbnb 18.2: 한 줄 주석은 //로 쓴다.
+      'local/no-single-line-block-comment': 'error',
+
+      // Airbnb 18.2: 주석은 줄 끝에 붙이지 않고 대상 위 줄에 둔다.
+      'no-inline-comments': 'error',
+
+      /**
+       * Airbnb 18.2: 주석 앞에는 빈 줄을 둔다. 블록, 객체, 배열, 클래스의 첫 줄이면 빈 줄 없이 쓸 수 있다.
+       * 코어 규칙은 interface, type, enum 본문 첫 줄을 블록 시작으로 보지 않아 @stylistic 규칙을 쓴다.
+       * eslint-disable 같은 지시문 주석은 기본 무시 패턴(applyDefaultIgnorePatterns)으로 빠진다.
+       */
+      '@stylistic/lines-around-comment': [
+        'error',
+        {
+          beforeLineComment: true,
+          beforeBlockComment: true,
+          allowBlockStart: true,
+          allowObjectStart: true,
+          allowArrayStart: true,
+          allowClassStart: true,
+          allowInterfaceStart: true,
+          allowTypeStart: true,
+          allowEnumStart: true,
+          allowModuleStart: true,
+        },
+      ],
+
+      /**
+       * Airbnb 19.7: 블록 뒤에는 빈 줄을 두고 다음 문장을 쓴다. airbnb-base는 이 규칙을 꺼 두어 README 예시에 맞춰 직접 켠다.
+       * README의 const obj = { ... } 예시를 잡으려고 여러 줄 const/let도 넣는다. 줄바꿈된 함수 호출로 끝나는 const도 함께 잡힌다.
+       * 객체·배열의 메서드 멤버 사이 빈 줄은 문장이 아니라서 이 규칙이 보지 않아 아래 local 규칙이 맡는다.
+       */
+      '@stylistic/padding-line-between-statements': [
+        'error',
+        {
+          blankLine: 'always',
+          prev: ['block-like', 'multiline-const', 'multiline-let'],
+          next: '*',
+        },
+      ],
+
+      // Airbnb 19.7: 객체·배열의 블록 함수 멤버 뒤 빈 줄. 위 규칙이 보지 않는 멤버 사이를 맡는다.
+      'local/blank-line-after-block-member': 'error',
+
+      /**
+       * Airbnb 19.13: 한 줄은 100자를 넘기지 않는다. 옵션은 eslint-config-airbnb-base와 같다.
+       * 긴 문자열·URL은 쪼개지 않으므로 제외하고, 주석은 검사한다. Prettier printWidth(100)와 맞춘다.
+       * 코어 max-len은 deprecated라 @stylistic 규칙을 쓴다. eslint-config-prettier가 끄는 규칙이라 그 뒤인 여기에서 켠다.
+       */
+      '@stylistic/max-len': [
+        'error',
+        {
+          code: 100,
+          tabWidth: 2,
+          ignoreUrls: true,
+          ignoreComments: false,
+          ignoreRegExpLiterals: true,
+          ignoreStrings: true,
+          ignoreTemplateLiterals: true,
+        },
+      ],
+
+      /**
+       * Airbnb 19.19: 줄 끝에 공백을 남기지 않는다. 옵션은 eslint-config-airbnb-base와 같다.
+       * Prettier는 블록 주석 안의 줄 끝 공백을 지우지 않아 ESLint로 검사한다.
+       * 코어 규칙은 deprecated라 @stylistic 규칙을 쓴다. eslint-config-prettier가 끄는 규칙이라 그 뒤인 여기에서 켠다.
+       */
+      '@stylistic/no-trailing-spaces': ['error', { skipBlankLines: false, ignoreComments: false }],
+
       /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
@@ -159,6 +362,53 @@ export default defineConfig([
             "CallExpression[callee.property.name='map'][callee.object.callee.object.name='Array'][callee.object.callee.property.name='from'][callee.object.arguments.length=1]",
           message:
             'Array.from(iterable).map(fn) 대신 Array.from(iterable, fn)을 사용하세요. (Airbnb 4.6)',
+        },
+        {
+          // Airbnb 11.1: for-in은 프로토타입 체인까지 돌므로 Object.keys/values/entries로 배열을 만들어 고차 함수로 돈다.
+          selector: 'ForInStatement',
+          message: 'for-in 대신 Object.keys/values/entries와 고차 함수를 사용하세요. (Airbnb 11.1)',
+        },
+        {
+          /**
+           * Airbnb 11.1: for-of 대신 고차 함수를 쓴다. for await...of도 같은 노드라 함께 잡힌다.
+           * 순서대로 await하거나 break해야 하는 루프는 그 줄에서만 끄고 이유를 적는다.
+           */
+          selector: 'ForOfStatement',
+          message: 'for-of 대신 map, filter, reduce 같은 고차 함수를 사용하세요. (Airbnb 11.1)',
+        },
+        {
+          // Airbnb 11.1: README 예시의 인덱스 for도 막는다. airbnb-base에는 없는 선택자다.
+          selector: 'ForStatement',
+          message: '인덱스 for 대신 map, filter, reduce 같은 고차 함수를 사용하세요. (Airbnb 11.1)',
+        },
+      ],
+    },
+  },
+
+  /**
+   * 타입 정보가 필요한 규칙. projectService가 파일마다 가장 가까운 tsconfig를 찾아 타입을 계산한다.
+   * 어떤 tsconfig에도 포함되지 않은 TS 파일은 lint가 실패하므로, 새 폴더나 설정 파일을 만들면 tsconfig include에 넣는다.
+   */
+  {
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      /**
+       * Airbnb 15.3: 불리언만 짧게 쓰고 문자열과 숫자는 명시적으로 비교한다. (if (name) → if (name !== ''))
+       * 객체는 null이 아니면 항상 참이라 짧게 써도 헷갈리지 않아 허용한다. boolean | undefined도 불리언 단축으로 본다.
+       */
+      '@typescript-eslint/strict-boolean-expressions': [
+        'error',
+        {
+          allowString: false,
+          allowNumber: false,
+          allowNullableObject: true,
+          allowNullableBoolean: true,
         },
       ],
     },

@@ -53,7 +53,6 @@ const getProduct = async (
  * stockQuantity: 그대로 보내면 재고 오차가 발생할 수 있음
  */
 const sanitizeProductForUpdate = (product: OriginProduct): OriginProduct => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { detailContent, stockQuantity, ...sanitizedProduct } = product;
 
   return sanitizedProduct;
@@ -77,6 +76,7 @@ const updatePrice = async ({
       productURL,
       headers,
     );
+
     const sanitizedProduct = sanitizeProductForUpdate(originProduct);
     const response = await fetch(productURL, {
       headers,
@@ -89,7 +89,6 @@ const updatePrice = async ({
           salePrice,
           deliveryInfo: {
             ...sanitizedProduct.deliveryInfo,
-            // deliveryFee,
             deliveryFee: {
               ...sanitizedProduct.deliveryInfo?.deliveryFee,
               ...deliveryFee,
@@ -99,6 +98,7 @@ const updatePrice = async ({
         },
       }),
     });
+
     const result = (await response.json()) as UpdatePriceResult;
 
     checkSmartStoreApiSucceeded(result);

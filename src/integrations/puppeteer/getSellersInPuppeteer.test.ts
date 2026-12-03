@@ -218,6 +218,7 @@ describe('getSellersInPuppeteer', () => {
       cause: parseError,
     });
   });
+
   // 호출하는 쪽은 findErrorInCause로 cause를 따라가 UnexpectedCatalogPageError를 구분한다.
   it('카탈로그 검증 에러(UnexpectedCatalogPageError)도 cause에 담아 감싸서 던진다', async () => {
     const mockPage = createMockPage();

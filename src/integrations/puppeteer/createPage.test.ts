@@ -50,12 +50,12 @@ describe('createPage', () => {
     mockLaunch.mockReset();
   });
 
-  /*
-    5버전 부터 clearMocks: true라 각 테스트 전에 mock 호출 기록이 초기화된다.
-    stealth 설정(StealthPlugin(), puppeteer.use())은 모듈 최상위(import 시점)에
-    딱 한 번만 실행되므로, 그 첫 clearMocks가 실행되기 전인 beforeAll에서 검증한다.
-    it() 안에 두면 검증 직전에 이미 호출 기록이 지워져 항상 실패한다.
-  */
+  /**
+   * 5버전 부터 clearMocks: true라 각 테스트 전에 mock 호출 기록이 초기화된다.
+   * stealth 설정(StealthPlugin(), puppeteer.use())은 모듈 최상위(import 시점)에
+   * 딱 한 번만 실행되므로, 그 첫 clearMocks가 실행되기 전인 beforeAll에서 검증한다.
+   * it() 안에 두면 검증 직전에 이미 호출 기록이 지워져 항상 실패한다.
+   */
   beforeAll(() => {
     expect(mockStealthPlugin).toHaveBeenCalled();
     expect(mockUse).toHaveBeenCalledWith(mockStealth);
