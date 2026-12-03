@@ -18,7 +18,8 @@ export default defineConfig({
 
       /**
        * dependencies에 있는 패키지는 번들에 넣지 않고 node_modules에서 불러온다. (externalizeDeps 기본 동작)
-       * 패키징할 때 electron-builder가 dependencies만 node_modules로 함께 넣으므로, 외부로 둔 패키지는 반드시 dependencies에 있어야 한다.
+       * 패키징할 때 electron-builder가 dependencies만 node_modules로 함께 넣으므로,
+       * 외부로 둔 패키지는 반드시 dependencies에 있어야 한다.
        */
     },
   },
