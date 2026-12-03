@@ -3,7 +3,7 @@ import { APP_ORIGIN } from './appOrigin';
 
 // 개발 모드에서 HMR을 쓰도록 electron-vite가 넣어 주는 개발 서버 주소. 배포 빌드거나 주소가 없으면 null.
 const getDevServerURL = (): string | null => {
-  const devServerURL = process.env['ELECTRON_RENDERER_URL'];
+  const devServerURL = process.env.ELECTRON_RENDERER_URL;
 
   return is.dev && devServerURL ? devServerURL : null;
 };
