@@ -133,6 +133,8 @@ export default defineConfig([
       'import/first': 'error',
       // Airbnb 10.9: import 경로에 webpack 로더 문법(style!css!...)을 쓰지 않는다.
       'import/no-webpack-loader-syntax': 'error',
+      // Airbnb 12.1: 속성 이름이 정해져 있으면 obj['key'] 대신 점 표기법을 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
+      'dot-notation': ['error', { allowKeywords: true }],
       /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
