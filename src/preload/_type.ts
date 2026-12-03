@@ -1,10 +1,12 @@
 import type { UpdateState } from '../domain/product/_type';
 import type { Settings } from '../domain/settings/_type';
 
-// main <-> renderer가 양방향(invoke/handle)으로 주고받는 IPC 채널을 함수 형태로 정의한다.
-// 매개변수는 요청 인자, 반환값(Promise)은 응답 타입이다.
-// 매개변수는 렌더러가 실제로 보내는 값만 담는다. IpcMainInvokeEvent는
-// ipcMain.handle이 자동으로 넘겨주는 값이라 렌더러가 보내는 인자가 아니다.
+/**
+ * main <-> renderer가 양방향(invoke/handle)으로 주고받는 IPC 채널을 함수 형태로 정의한다.
+ * 매개변수는 요청 인자, 반환값(Promise)은 응답 타입이다.
+ * 매개변수는 렌더러가 실제로 보내는 값만 담는다. IpcMainInvokeEvent는
+ * ipcMain.handle이 자동으로 넘겨주는 값이라 렌더러가 보내는 인자가 아니다.
+ */
 export interface IpcInvoke {
   /**
    * 상품 목록 조회, 로그인, 가격 수정 순회를 시작한다. 진행 상태와 실패 이유는 onUpdateState 구독으로 받는다.
