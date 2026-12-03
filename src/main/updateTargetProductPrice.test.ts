@@ -4,6 +4,13 @@ import updateTargetProductPrice from './updateTargetProductPrice';
 import { ERROR_MESSAGE } from '../domain/error/errorMessage';
 import type { TargetProduct, TargetProductUpdate } from '../domain/product/_type';
 
+const mockGetSellersInPuppeteer = vi.fn();
+const mockUpdatePrice = vi.fn();
+const mockFilterExcludedSellers = vi.fn();
+const mockAddVirtualPrice = vi.fn();
+const mockCalculateTargetPrice = vi.fn();
+const mockBuildPriceWithDeliveryFee = vi.fn();
+
 vi.mock(import('../integrations/puppeteer/getSellersInPuppeteer'), () => ({
   default: (...args: unknown[]) => mockGetSellersInPuppeteer(...args),
 }));
@@ -27,13 +34,6 @@ vi.mock(import('../domain/price/calculateTargetPrice'), () => ({
 vi.mock(import('../domain/delivery/buildPriceWithDeliveryFee'), () => ({
   default: (...args: unknown[]) => mockBuildPriceWithDeliveryFee(...args),
 }));
-
-const mockGetSellersInPuppeteer = vi.fn();
-const mockUpdatePrice = vi.fn();
-const mockFilterExcludedSellers = vi.fn();
-const mockAddVirtualPrice = vi.fn();
-const mockCalculateTargetPrice = vi.fn();
-const mockBuildPriceWithDeliveryFee = vi.fn();
 
 const updateTime = 1700000000000;
 
