@@ -196,4 +196,33 @@ export default defineConfig([
       ],
     },
   },
+
+  /**
+   * 타입 정보가 필요한 규칙. projectService가 파일마다 가장 가까운 tsconfig를 찾아 타입을 계산한다.
+   * 어떤 tsconfig에도 포함되지 않은 TS 파일은 lint가 실패하므로, 새 폴더나 설정 파일을 만들면 tsconfig include에 넣는다.
+   */
+  {
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      /**
+       * Airbnb 15.3: 불리언만 짧게 쓰고 문자열과 숫자는 명시적으로 비교한다. (if (name) → if (name !== ''))
+       * 객체는 null이 아니면 항상 참이라 짧게 써도 헷갈리지 않아 허용한다. boolean | undefined도 불리언 단축으로 본다.
+       */
+      '@typescript-eslint/strict-boolean-expressions': [
+        'error',
+        {
+          allowString: false,
+          allowNumber: false,
+          allowNullableObject: true,
+          allowNullableBoolean: true,
+        },
+      ],
+    },
+  },
 ]);
