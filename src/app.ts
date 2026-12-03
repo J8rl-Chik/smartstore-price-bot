@@ -62,6 +62,11 @@ const start = async (): Promise<void> => {
     const { browser, page } = await createLoggedInPage();
     let productCount = 0;
 
+    /**
+     * 접속 제한을 피하려면 상품을 하나씩 기다려야 해서 고차 함수 대신 for...of를 쓴다.
+     * (Airbnb 11.1 예외)
+     */
+    // eslint-disable-next-line no-restricted-syntax -- Airbnb 11.1 예외
     for (const saleProduct of saleProducts) {
       const productName = getProductName(saleProduct);
       const productRow = productRows.find(({ name }) => name === productName);

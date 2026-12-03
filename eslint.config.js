@@ -160,6 +160,24 @@ export default defineConfig([
           message:
             'Array.from(iterable).map(fn) 대신 Array.from(iterable, fn)을 사용하세요. (Airbnb 4.6)',
         },
+        {
+          // Airbnb 11.1: for-in은 프로토타입 체인까지 돌므로 Object.keys/values/entries로 배열을 만들어 고차 함수로 돈다.
+          selector: 'ForInStatement',
+          message: 'for-in 대신 Object.keys/values/entries와 고차 함수를 사용하세요. (Airbnb 11.1)',
+        },
+        {
+          /**
+           * Airbnb 11.1: for-of 대신 고차 함수를 쓴다. for await...of도 같은 노드라 함께 잡힌다.
+           * 순서대로 await하거나 break해야 하는 루프는 그 줄에서만 끄고 이유를 적는다.
+           */
+          selector: 'ForOfStatement',
+          message: 'for-of 대신 map, filter, reduce 같은 고차 함수를 사용하세요. (Airbnb 11.1)',
+        },
+        {
+          // Airbnb 11.1: README 예시의 인덱스 for도 막는다. airbnb-base에는 없는 선택자다.
+          selector: 'ForStatement',
+          message: '인덱스 for 대신 map, filter, reduce 같은 고차 함수를 사용하세요. (Airbnb 11.1)',
+        },
       ],
     },
   },

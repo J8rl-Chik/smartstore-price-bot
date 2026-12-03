@@ -80,7 +80,10 @@ const createStartUpdate = (scheduler: UpdateScheduler): StartUpdateHandler => {
        * 상품 하나의 실패는 그 상품만 error로 반영하고 계속하며,
        * 네이버 쇼핑 접속 제한(UnexpectedCatalogPageError)처럼 다음 상품도 실패할 치명적 실패는
        * error로 반영한 뒤 던져서, 순회 전 실패처럼 catch에서 errorMessage로 정한다.
+       * 접속 제한을 피하려면 상품을 하나씩 기다려야 하고 브라우저를 닫으면 break해야 해서,
+       * 고차 함수 대신 for...of를 쓴다. (Airbnb 11.1 예외)
        */
+      // eslint-disable-next-line no-restricted-syntax -- Airbnb 11.1 예외
       for (const [index, targetProduct] of targetProducts.entries()) {
         sendState({ currentIndex: index });
 
