@@ -42,6 +42,7 @@ beforeEach(() => {
   localStorage.clear();
   saveSettings(settings);
   mockStartUpdate.mockReset().mockResolvedValue(undefined);
+
   // 기본은 Windows 시작 프로그램으로 켜진 상태로 둔다.
   mockIsOpenedAtLogin.mockReset().mockResolvedValue(true);
 });

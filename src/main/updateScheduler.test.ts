@@ -51,6 +51,7 @@ describe('재실행을 예약하면', () => {
 
   it('간격이 지나면 순회를 막지 않는 상태로 restart를 호출한다', () => {
     const scheduler = createUpdateScheduler();
+
     // restart 안에서 다시 시작하는 순회가 막히지 않는지 보려고, 호출된 순간의 값을 기록한다.
     let isBlockedOnRestart: boolean | null = null;
     restart.mockImplementation(() => {

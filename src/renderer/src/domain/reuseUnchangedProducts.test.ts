@@ -39,6 +39,7 @@ const secondProduct = createTargetProduct({ name: '블루투스 스피커 미니
 
 it('내용이 같은 상품은 새로 받은 객체 대신 이전 객체를 그대로 쓴다', () => {
   const prevState = createUpdateState([firstProduct, secondProduct]);
+
   // IPC로 받은 것처럼 내용은 같고 참조만 다른 객체를 만든다.
   const nextState = structuredClone(prevState);
 

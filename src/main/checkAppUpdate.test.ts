@@ -13,6 +13,7 @@ const mockAutoUpdater = {
 
 vi.mock('electron', () => ({
   app: { name: 'smartstore-price-bot' },
+
   // new Notification(options)로 만든 뒤 show()를 부르므로, 생성 인자와 show 호출을 함께 기록한다.
   Notification: class {
     constructor(options: unknown) {

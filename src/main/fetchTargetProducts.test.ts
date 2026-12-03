@@ -82,8 +82,10 @@ it('판매 상품과 시트 행을 가공해 합친 목록과 중복된 상품�
 
   expect(mockExcludeNewlyRegisteredProducts).toHaveBeenCalledWith(rawSaleProducts);
   expect(mockShuffleArray).toHaveBeenCalledWith(filteredSaleProducts);
+
   // map이 넘기는 인덱스·배열 인자는 관심사가 아니라 첫 번째 인자(행)만 비교한다.
   expect(mockParseProductRow.mock.calls.map(([rowValues]) => rowValues)).toEqual(rawProductRows);
+
   // 변환에 실패한 행(상품B)은 빼고 성공한 행만 넘긴다.
   expect(mockFindDuplicateProductNames).toHaveBeenCalledWith([productRow]);
   expect(mockCreateTargetProducts).toHaveBeenCalledWith(shuffledSaleProducts, [productRow]);

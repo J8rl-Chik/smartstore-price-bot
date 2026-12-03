@@ -24,6 +24,7 @@ window.api = {
 beforeEach(() => {
   localStorage.clear();
   mockEncryptSecret.mockReset();
+
   // 설정 화면이 뜰 때 시작 프로그램 등록 여부를 읽으므로, 등록돼 있지 않은 상태로 시작한다.
   mockIsOpenAtLoginEnabled.mockReset().mockResolvedValue(false);
   mockSetOpenAtLogin.mockReset().mockResolvedValue(undefined);

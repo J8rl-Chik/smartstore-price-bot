@@ -65,7 +65,9 @@ test('헤더 행과 상품 행으로 구성된다', async () => {
   const screen = await customRender(
     <ProductTable targetProducts={targetProducts} currentProductId={null} isPreparing={false} />,
   );
-  const thead = screen.getByRole('rowgroup').nth(0); // rowgroup은 thead, tbody 순서로 2개다.
+
+  // rowgroup은 thead, tbody 순서로 2개다.
+  const thead = screen.getByRole('rowgroup').nth(0);
   const tbody = screen.getByRole('rowgroup').nth(1);
 
   expect(thead.getByRole('row').elements()).toHaveLength(1);
