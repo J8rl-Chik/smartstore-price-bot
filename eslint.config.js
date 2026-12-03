@@ -43,6 +43,46 @@ const noSingleLineBlockComment = {
   }),
 };
 
+// 본문이 { } 블록인 함수. 메서드, getter/setter, 블록 본문 화살표 함수가 해당한다.
+const isBlockBodyFunction = (node) =>
+  ['FunctionExpression', 'ArrowFunctionExpression'].includes(node?.type) &&
+  node.body.type === 'BlockStatement';
+
+/**
+ * Airbnb 19.7: 객체·배열에서 블록으로 끝나는 함수 멤버 뒤에는 빈 줄을 둔다.
+ * 멤버는 문장이 아니라서 padding-line-between-statements가 보지 않고, 맞는 규칙이 없어 직접 만든다.
+ * 다음 멤버 앞에 주석이 있으면 주석 시작 줄을 기준으로 본다.
+ */
+const blankLineAfterBlockMember = {
+  meta: {
+    type: 'layout',
+    messages: { blankLine: '블록으로 끝나는 멤버 뒤에는 빈 줄을 두세요. (Airbnb 19.7)' },
+  },
+  create: (context) => {
+    const checkMembers = (members) =>
+      members.forEach((member, index) => {
+        const next = members[index + 1];
+        const value = member?.type === 'Property' ? member.value : member;
+
+        if (next === undefined || next === null || !isBlockBodyFunction(value)) {
+          return;
+        }
+
+        const [firstComment] = context.sourceCode.getCommentsBefore(next);
+        const nextStartLine = (firstComment ?? next).loc.start.line;
+
+        if (nextStartLine - member.loc.end.line === 1) {
+          context.report({ node: next, messageId: 'blankLine' });
+        }
+      });
+
+    return {
+      ObjectExpression: (node) => checkMembers(node.properties),
+      ArrayExpression: (node) => checkMembers(node.elements),
+    };
+  },
+};
+
 export default defineConfig([
   {
     files: ['**/*.{js,mjs,cjs}'],
@@ -150,7 +190,12 @@ export default defineConfig([
     plugins: {
       import: eslintPluginImport,
       '@stylistic': stylistic,
-      local: { rules: { 'no-single-line-block-comment': noSingleLineBlockComment } },
+      local: {
+        rules: {
+          'no-single-line-block-comment': noSingleLineBlockComment,
+          'blank-line-after-block-member': blankLineAfterBlockMember,
+        },
+      },
     },
     rules: {
       'prettier/prettier': [
@@ -252,7 +297,7 @@ export default defineConfig([
       /**
        * Airbnb 19.7: 블록 뒤에는 빈 줄을 두고 다음 문장을 쓴다. airbnb-base는 이 규칙을 꺼 두어 README 예시에 맞춰 직접 켠다.
        * README의 const obj = { ... } 예시를 잡으려고 여러 줄 const/let도 넣는다. 줄바꿈된 함수 호출로 끝나는 const도 함께 잡힌다.
-       * 객체·배열의 메서드 멤버 사이 빈 줄은 문장이 아니라서 이 규칙이 보지 않는다.
+       * 객체·배열의 메서드 멤버 사이 빈 줄은 문장이 아니라서 이 규칙이 보지 않아 아래 local 규칙이 맡는다.
        */
       '@stylistic/padding-line-between-statements': [
         'error',
@@ -262,6 +307,9 @@ export default defineConfig([
           next: '*',
         },
       ],
+
+      // Airbnb 19.7: 객체·배열의 블록 함수 멤버 뒤 빈 줄. 위 규칙이 보지 않는 멤버 사이를 맡는다.
+      'local/blank-line-after-block-member': 'error',
 
       /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
