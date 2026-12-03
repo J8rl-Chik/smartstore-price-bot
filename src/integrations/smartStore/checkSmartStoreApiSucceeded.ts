@@ -10,7 +10,7 @@ export interface SmartStoreApiResult {
  * 이를 놓치면 실패한 요청이 성공한 것처럼 처리될 수 있어 즉시 실패시킨다.
  */
 const checkSmartStoreApiSucceeded = (result: SmartStoreApiResult): void => {
-  if (result.message) {
+  if (result.message !== undefined && result.message !== '') {
     throw new Error(`${ERROR_MESSAGE.SMART_STORE_API_FAILED} (message: ${result.message})`);
   }
 };

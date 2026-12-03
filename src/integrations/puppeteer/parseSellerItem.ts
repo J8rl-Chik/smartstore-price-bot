@@ -36,7 +36,7 @@ export const collectSellerItemTexts = (selector: string): SellerItemTexts[] =>
 const getRequiredText = (texts: SellerItemTexts, field: keyof SellerItemTexts): string => {
   const text = texts[field];
 
-  if (!text) {
+  if (text === null || text === '') {
     throw new Error(`판매처 항목에서 "${field}"에 해당하는 요소를 찾지 못했습니다.`);
   }
 
@@ -45,7 +45,7 @@ const getRequiredText = (texts: SellerItemTexts, field: keyof SellerItemTexts): 
 
 // 할인가가 없는 판매처도 많아서, 이 값이 없는 건 에러가 아니라 정상 상황이다.
 const getDiscountPrice = (texts: SellerItemTexts): number | null => {
-  if (!texts.discountPrice) {
+  if (texts.discountPrice === null || texts.discountPrice === '') {
     return null;
   }
 

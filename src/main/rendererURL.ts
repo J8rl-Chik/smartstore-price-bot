@@ -5,7 +5,7 @@ import { APP_ORIGIN } from './appOrigin';
 const getDevServerURL = (): string | null => {
   const devServerURL = process.env.ELECTRON_RENDERER_URL;
 
-  return is.dev && devServerURL ? devServerURL : null;
+  return is.dev && devServerURL !== undefined && devServerURL !== '' ? devServerURL : null;
 };
 
 /**
@@ -21,5 +21,5 @@ export const getRendererURL = (): string => getDevServerURL() ?? `${APP_ORIGIN}/
 export const getRendererOrigin = (): string => {
   const devServerURL = getDevServerURL();
 
-  return devServerURL ? new URL(devServerURL).origin : APP_ORIGIN;
+  return devServerURL !== null ? new URL(devServerURL).origin : APP_ORIGIN;
 };

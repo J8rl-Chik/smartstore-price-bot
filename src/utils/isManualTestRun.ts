@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 const isManualTestRun = (importMetaURL: string): boolean => {
   const entryPointPath = process.argv[1];
 
-  if (!entryPointPath) {
+  if (entryPointPath === undefined || entryPointPath === '') {
     return false;
   }
 

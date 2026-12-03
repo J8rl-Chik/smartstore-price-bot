@@ -38,7 +38,9 @@ const SettingsField = ({
   <SettingsFieldContainer>
     {label}
     {children}
-    {errorMessage && <FieldErrorMessage>{errorMessage}</FieldErrorMessage>}
+    {errorMessage !== undefined && errorMessage !== null && (
+      <FieldErrorMessage>{errorMessage}</FieldErrorMessage>
+    )}
   </SettingsFieldContainer>
 );
 
