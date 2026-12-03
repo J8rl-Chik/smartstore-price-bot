@@ -71,18 +71,24 @@ export default defineConfig([
 
     // 사용할 추가 플러그인들 등록
     plugins: {
-      'react-hooks': eslintPluginReactHooks, // 리액트 훅(useState, useEffect 등)의 사용 규칙을 검사
-      'react-refresh': eslintPluginReactRefresh, // 맨 처음 배운 '핫 리로딩(HMR)'이 정상 동작하도록 코드를 감시
+      // 리액트 훅(useState, useEffect 등)의 사용 규칙을 검사
+      'react-hooks': eslintPluginReactHooks,
+
+      // 맨 처음 배운 '핫 리로딩(HMR)'이 정상 동작하도록 코드를 감시
+      'react-refresh': eslintPluginReactRefresh,
     },
 
     // 상세 규칙 커스텀 (구체적으로 어떻게 잡을 것인가)
     rules: {
       // 리액트 훅의 규칙(예: 루프나 조건문 안에서 훅을 쓰면 안 됨)을 엄격하게 적용합니다.
       ...eslintPluginReactHooks.configs.recommended.rules,
+
       // Vite 환경에서 리액트 컴포넌트가 정상적으로 핫 리로딩되도록 보장하는 규칙을 적용합니다.
       ...eslintPluginReactRefresh.configs.vite.rules,
+
       // HTML 문자열을 이스케이프 없이 넣는 dangerouslySetInnerHTML을 막는다. 꼭 필요하면 그 줄에서만 끈다.
       'react/no-danger': 'error',
+
       // href 등에 javascript: URL을 넣어 스크립트를 실행하지 못하게 막는다.
       'react/jsx-no-script-url': 'error',
     },
@@ -115,43 +121,54 @@ export default defineConfig([
           endOfLine: 'auto',
         },
       ],
+
       /**
        * Airbnb 6.1: 문자열은 작은따옴표로 쓴다. 보간이 없는 템플릿 리터럴도 작은따옴표로 바꾼다.
        * Prettier는 백틱을 바꾸지 않아서 ESLint로 검사한다. 작은따옴표가 든 문자열은 큰따옴표를 허용한다.
        * eslint-config-prettier가 끄는 규칙이라 그 뒤인 여기에서 켠다.
        */
       quotes: ['error', 'single', { avoidEscape: true }],
+
       // Airbnb 7.1: 함수 선언 대신 함수 표현식(화살표 함수 포함)을 쓴다. 선언은 호이스팅돼 정의 전에 호출할 수 있기 때문이다.
       'func-style': ['error', 'expression'],
+
       /**
        * Airbnb 7.12, 7.13: 매개변수를 다시 할당하거나 속성을 바꾸지 않는다. props는 eslint-config-airbnb-base와 같다.
        * airbnb-base의 예외 이름 목록(ignorePropertyModificationsFor: acc, req 등)은 이 프로젝트에서 쓰지 않아 뺐다.
        * arr.push()처럼 메서드로 바꾸는 것은 이 규칙이 잡지 않는다.
        */
       'no-param-reassign': ['error', { props: true }],
+
       /**
        * Airbnb 8.1: 익명 콜백은 화살표 함수로 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
        * eslint-config-prettier가 prettier/prettier와 함께 쓰면 --fix가 충돌할 수 있다고 끄는 규칙이라 그 뒤인 여기에서 켠다.
        */
       'prefer-arrow-callback': ['error', { allowNamedFunctions: false, allowUnboundThis: true }],
+
       /**
        * Airbnb 8.2: 값을 반환하기만 하는 화살표 함수는 중괄호와 return을 생략한다. 옵션은 eslint-config-airbnb-base와 같다.
        * eslint-config-prettier가 prettier/prettier와 함께 쓰면 --fix가 충돌할 수 있다고 끄는 규칙이라 그 뒤인 여기에서 켠다.
        */
       'arrow-body-style': ['error', 'as-needed', { requireReturnForObjectLiteral: false }],
+
       // Airbnb 10.5: let처럼 바뀔 수 있는 바인딩은 export하지 않는다.
       'import/no-mutable-exports': 'error',
+
       // Airbnb 10.7: import는 다른 문장보다 위에 둔다.
       'import/first': 'error',
+
       // Airbnb 10.9: import 경로에 webpack 로더 문법(style!css!...)을 쓰지 않는다.
       'import/no-webpack-loader-syntax': 'error',
+
       // Airbnb 12.1: 속성 이름이 정해져 있으면 obj['key'] 대신 점 표기법을 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
       'dot-notation': ['error', { allowKeywords: true }],
+
       /**
        * Airbnb 13.8: 안 쓰는 변수를 두지 않는다. 나머지(...rest)로 키를 빼는 구조 분해의 형제 변수는 허용한다.
        * typescript-eslint recommended가 켠 규칙에 airbnb-base의 ignoreRestSiblings만 더한다.
        */
       '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
+
       /**
        * Airbnb 14.5: 변수, 클래스, 함수는 정의한 뒤에 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
        * TS 타입·enum을 구분하는 typescript-eslint 규칙을 쓴다. 코어 규칙과 함께 켜지 않는다.
@@ -160,11 +177,13 @@ export default defineConfig([
         'error',
         { functions: true, classes: true, variables: true },
       ],
+
       /**
        * Airbnb 18.1: 여러 줄 주석은 줄마다 *를 붙인 블록 주석으로 쓴다. 이어 쓴 //와 * 없는 블록 주석을 잡는다.
        * eslint-disable-next-line 같은 지시문은 다음 줄에만 걸려 //로 써야 하므로 묶음에서 빼고 센다.
        */
       'multiline-comment-style': ['error', 'starred-block'],
+
       /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.

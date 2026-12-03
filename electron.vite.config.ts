@@ -15,6 +15,7 @@ export default defineConfig({
           format: 'cjs',
         },
       },
+
       /**
        * dependencies에 있는 패키지는 번들에 넣지 않고 node_modules에서 불러온다. (externalizeDeps 기본 동작)
        * 패키징할 때 electron-builder가 dependencies만 node_modules로 함께 넣으므로, 외부로 둔 패키지는 반드시 dependencies에 있어야 한다.
@@ -54,6 +55,7 @@ export default defineConfig({
          */
       },
     },
+
     /**
      * 플러그인 설정: 이 프로젝트의 화면을 'React(리액트)'로 그리겠다는 선언입니다.
      * 이 플러그인 덕분에 리액트 컴포넌트(.jsx, .tsx)와 핫 리로딩(HMR)이 완벽하게 지원됩니다.
