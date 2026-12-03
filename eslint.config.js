@@ -8,6 +8,40 @@ import eslintPluginReact from 'eslint-plugin-react';
 import eslintPluginReactHooks from 'eslint-plugin-react-hooks';
 import eslintPluginReactRefresh from 'eslint-plugin-react-refresh';
 import pluginSecurity from 'eslint-plugin-security';
+import stylistic from '@stylistic/eslint-plugin';
+
+// /* eslint-disable */ 같은 지시문 주석. 블록 주석으로만 쓸 수 있다.
+const directiveCommentPattern = /^\s*(eslint|global|globals|exported)\b/;
+
+/**
+ * Airbnb 18.2: 한 줄 주석을 블록 주석으로 쓰지 못하게 막는다. 주석은 AST 노드가 아니라 선택자로 잡을 수 없어 직접 만든다.
+ * JSX 안은 //를 쓸 수 없고 지시문은 블록으로만 쓸 수 있어 제외한다. *로 시작하는 한 줄 JSDoc은 허용한다.
+ */
+const noSingleLineBlockComment = {
+  meta: {
+    type: 'suggestion',
+    messages: { useLineComment: '한 줄 주석은 /* */ 대신 //를 쓰세요. (Airbnb 18.2)' },
+  },
+  create: (context) => ({
+    Program: () => {
+      const { sourceCode } = context;
+
+      sourceCode
+        .getAllComments()
+        .filter((comment) => comment.type === 'Block')
+        .filter((comment) => comment.loc.start.line === comment.loc.end.line)
+        .filter((comment) => !comment.value.startsWith('*'))
+        .filter((comment) => !directiveCommentPattern.test(comment.value))
+        .filter(
+          (comment) =>
+            !['JSXExpressionContainer', 'JSXEmptyExpression'].includes(
+              sourceCode.getNodeByRangeIndex(comment.range[0])?.type ?? '',
+            ),
+        )
+        .forEach((comment) => context.report({ loc: comment.loc, messageId: 'useLineComment' }));
+    },
+  }),
+};
 
 export default defineConfig([
   {
@@ -113,7 +147,11 @@ export default defineConfig([
   eslintConfigPrettier,
 
   {
-    plugins: { import: eslintPluginImport },
+    plugins: {
+      import: eslintPluginImport,
+      '@stylistic': stylistic,
+      local: { rules: { 'no-single-line-block-comment': noSingleLineBlockComment } },
+    },
     rules: {
       'prettier/prettier': [
         'error',
@@ -183,6 +221,33 @@ export default defineConfig([
        * eslint-disable-next-line 같은 지시문은 다음 줄에만 걸려 //로 써야 하므로 묶음에서 빼고 센다.
        */
       'multiline-comment-style': ['error', 'starred-block'],
+
+      // Airbnb 18.2: 한 줄 주석은 //로 쓴다.
+      'local/no-single-line-block-comment': 'error',
+
+      // Airbnb 18.2: 주석은 줄 끝에 붙이지 않고 대상 위 줄에 둔다.
+      'no-inline-comments': 'error',
+
+      /**
+       * Airbnb 18.2: 주석 앞에는 빈 줄을 둔다. 블록, 객체, 배열, 클래스의 첫 줄이면 빈 줄 없이 쓸 수 있다.
+       * 코어 규칙은 interface, type, enum 본문 첫 줄을 블록 시작으로 보지 않아 @stylistic 규칙을 쓴다.
+       * eslint-disable 같은 지시문 주석은 기본 무시 패턴(applyDefaultIgnorePatterns)으로 빠진다.
+       */
+      '@stylistic/lines-around-comment': [
+        'error',
+        {
+          beforeLineComment: true,
+          beforeBlockComment: true,
+          allowBlockStart: true,
+          allowObjectStart: true,
+          allowArrayStart: true,
+          allowClassStart: true,
+          allowInterfaceStart: true,
+          allowTypeStart: true,
+          allowEnumStart: true,
+          allowModuleStart: true,
+        },
+      ],
 
       /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
