@@ -161,6 +161,11 @@ export default defineConfig([
         { functions: true, classes: true, variables: true },
       ],
       /**
+       * Airbnb 18.1: 여러 줄 주석은 줄마다 *를 붙인 블록 주석으로 쓴다. 이어 쓴 //와 * 없는 블록 주석을 잡는다.
+       * eslint-disable-next-line 같은 지시문은 다음 줄에만 걸려 //로 써야 하므로 묶음에서 빼고 센다.
+       */
+      'multiline-comment-style': ['error', 'starred-block'],
+      /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
        */
