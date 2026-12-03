@@ -101,9 +101,14 @@ test('currentProductId가 null이면 강조하는 행이 없다', async () => {
   );
   const tbody = screen.getByRole('rowgroup').nth(1);
 
-  for (const row of tbody.getByRole('row').all()) {
-    await expect.element(row).not.toHaveStyle({ backgroundColor: updatingRowBackground });
-  }
+  await Promise.all(
+    tbody
+      .getByRole('row')
+      .all()
+      .map((row) =>
+        expect.element(row).not.toHaveStyle({ backgroundColor: updatingRowBackground }),
+      ),
+  );
 });
 
 test('상품이 없으면 헤더 행만 보여준다', async () => {
