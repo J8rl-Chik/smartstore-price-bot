@@ -330,6 +330,13 @@ export default defineConfig([
       ],
 
       /**
+       * Airbnb 19.19: 줄 끝에 공백을 남기지 않는다. 옵션은 eslint-config-airbnb-base와 같다.
+       * Prettier는 블록 주석 안의 줄 끝 공백을 지우지 않아 ESLint로 검사한다.
+       * 코어 규칙은 deprecated라 @stylistic 규칙을 쓴다. eslint-config-prettier가 끄는 규칙이라 그 뒤인 여기에서 켠다.
+       */
+      '@stylistic/no-trailing-spaces': ['error', { skipBlankLines: false, ignoreComments: false }],
+
+      /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
        */
