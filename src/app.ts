@@ -24,7 +24,7 @@ import isPriceUpdateRequired from './domain/price/isPriceUpdateRequired.js';
 import buildPriceWithDeliveryFee from './domain/delivery/buildPriceWithDeliveryFee.js';
 import { UnexpectedCatalogPageError } from './integrations/puppeteer/validateCatalogPage.js';
 
-// TODO: 분리할 필요있는지 확인, 에러 발생시 프로그램 종료되는지 확인.
+// FIXME: 에러가 나면 프로그램이 종료되는지 확인되지 않았다. createPage와 분리할 필요가 있는지도 확인한다.
 const createLoggedInPage = async (): ReturnType<typeof createPage> => {
   const { browser, page } = await createPage();
 
