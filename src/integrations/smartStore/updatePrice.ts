@@ -88,7 +88,6 @@ const updatePrice = async ({
           salePrice,
           deliveryInfo: {
             ...sanitizedProduct.deliveryInfo,
-            // deliveryFee,
             deliveryFee: {
               ...sanitizedProduct.deliveryInfo?.deliveryFee,
               ...deliveryFee,
