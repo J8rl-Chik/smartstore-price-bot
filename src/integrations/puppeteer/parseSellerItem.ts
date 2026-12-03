@@ -79,6 +79,7 @@ const parseSellerItem = (texts: SellerItemTexts): Seller[] => {
       deliveryFee: delivery.fee,
       deliveryFeeType: delivery.type,
     };
+
     const discountPrice = getDiscountPrice(texts);
 
     if (discountPrice !== null) {

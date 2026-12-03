@@ -76,6 +76,7 @@ const updatePrice = async ({
       productURL,
       headers,
     );
+
     const sanitizedProduct = sanitizeProductForUpdate(originProduct);
     const response = await fetch(productURL, {
       headers,
@@ -97,6 +98,7 @@ const updatePrice = async ({
         },
       }),
     });
+
     const result = (await response.json()) as UpdatePriceResult;
 
     checkSmartStoreApiSucceeded(result);

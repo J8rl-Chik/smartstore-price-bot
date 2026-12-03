@@ -51,6 +51,7 @@ const createStartUpdate = (scheduler: UpdateScheduler): StartUpdateHandler => {
     try {
       const { naverAccount, commerceApiCredentials, googleSheetConfig } =
         await createUpdateConfig(settings);
+
       const { targetProducts, invalidProductRows } = await fetchTargetProducts(
         commerceApiCredentials,
         googleSheetConfig,

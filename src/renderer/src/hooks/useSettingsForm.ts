@@ -167,6 +167,7 @@ const useSettingsForm = (): SettingsFormState => {
           encryptSecretInput(secretInputs.clientSecret, form.encryptedClientSecret),
           encryptSecretInput(secretInputs.serviceAccountKey, form.encryptedServiceAccountKey),
         ]);
+
       const encryptedSecrets = {
         encryptedNaverPassword,
         encryptedClientSecret,

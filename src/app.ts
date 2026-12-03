@@ -43,6 +43,7 @@ const start = async (): Promise<void> => {
     clientId: validateEnv('CLIENT_ID'),
     clientSecret: validateEnv('CLIENT_SECRET'),
   };
+
   const googleSheetConfig = {
     sheetId: validateEnv('SHEET_ID'),
     sheetName: validateEnv('SHEET_NAME'),
@@ -60,6 +61,7 @@ const start = async (): Promise<void> => {
     const productRows = (await getProductRows(googleSheetConfig))
       .map(parseProductRow)
       .flatMap((result) => (result.status === 'ok' ? [result.productRow] : []));
+
     const { browser, page } = await createLoggedInPage();
     let productCount = 0;
 
@@ -91,6 +93,7 @@ const start = async (): Promise<void> => {
             ...productRow.excludedSellerNames,
             myStoreName,
           ]).map(({ price }) => price);
+
           const prices = addVirtualPrice(sellerPrices, productRow.virtualPrice);
 
           console.log(prices);

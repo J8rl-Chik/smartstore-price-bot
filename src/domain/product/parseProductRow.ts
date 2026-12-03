@@ -49,6 +49,7 @@ export const parsePriceByFeeType = (
       const freeDeliveryPriceCell = parseCell('freeDeliveryPrice', () =>
         parseToNumberFromKRW(rowValues[COLUMN.freeDeliveryPrice]),
       );
+
       const freeDeliveryPrice = freeDeliveryPriceCell.value;
 
       return {
@@ -62,9 +63,11 @@ export const parsePriceByFeeType = (
       const productPriceCell = parseCell('productPrice', () =>
         parseToNumberFromKRW(rowValues[COLUMN.productPrice]),
       );
+
       const baseFeeCell = parseCell('baseFee', () =>
         parseToNumberFromKRW(rowValues[COLUMN.baseFee]),
       );
+
       const productPrice = productPriceCell.value;
       const baseFee = baseFeeCell.value;
       const freeDeliveryPrice =
@@ -108,14 +111,17 @@ export const parseProductRow = (rowValues: RowValues): ProductRowParseResult => 
   const catalogURLCell = parseCell('catalogURL', () =>
     validateCatalogURL(rowValues[COLUMN.catalogURL]),
   );
+
   const feeTypeCell = parseCell('feeType', () => validateFeeType(rowValues[COLUMN.feeType]));
   const { price, errorMessages: priceErrorMessages } = parsePriceByFeeType(
     feeTypeCell.value,
     rowValues,
   );
+
   const virtualPriceCell = parseCell('virtualPrice', () =>
     parseVirtualPrice(rowValues[COLUMN.virtualPrice]),
   );
+
   const excludedSellerNamesCell = parseCell('excludedSellerNames', () =>
     parseExcludedSellerNames(rowValues[COLUMN.excludedSellerNames]),
   );

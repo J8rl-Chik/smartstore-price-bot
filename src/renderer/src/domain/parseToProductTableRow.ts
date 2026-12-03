@@ -19,6 +19,7 @@ const parseToProductTableRow = ({
     sheet.delivery.feeType === DELIVERY_FEE_TYPE.FREE
       ? { price: sheet.freeDeliveryPrice, deliveryFee: 0 }
       : { price: sheet.productPrice, deliveryFee: sheet.delivery.baseFee };
+
   const currentPrice = { price: store.salePrice, deliveryFee: store.deliveryFee };
 
   switch (update.status) {
