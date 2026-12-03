@@ -15,6 +15,7 @@ export interface TargetProductsUpdate {
   currentProduct: TargetProductWithUpdate | undefined;
   currentOrder: number;
   errorMessage: string | null;
+
   // 재실행을 예약한 시각(Date.now() 기준 ms). 예약이 없으면 null
   nextRunAt: number | null;
   startUpdate: (settings: Settings) => Promise<void>;

@@ -42,6 +42,7 @@ const createTargetProducts = (
         },
       };
     })
+
     // 일치하는 productRow가 없어 null이 된 saleProduct를 뺀다.
     .filter((targetProduct) => targetProduct !== null);
 

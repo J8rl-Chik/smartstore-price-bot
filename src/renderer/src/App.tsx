@@ -21,9 +21,11 @@ const AppContainer = styled.div`
 
 const App = (): React.JSX.Element => {
   const { startUpdate, stopUpdate, ...updateState } = useTargetProductsUpdate();
+
   // 설정 화면에 가 있어도 예약이 유지되도록 화면을 바꿔도 남아 있는 App에서 쓴다.
   const { autoStartAt, cancelAutoStart } = useAutoStart();
   const [currentPage, setCurrentPage] = useState<Page>('home');
+
   // 설정 화면에서 저장한 값이 홈으로 돌아올 때 반영되도록 렌더링할 때마다 읽는다.
   const settings = readSettings();
 
@@ -36,6 +38,7 @@ const App = (): React.JSX.Element => {
             {...updateState}
             hasSettings={hasRequiredSettings(settings)}
             autoStartAt={autoStartAt}
+
             // 자동 시작을 기다리는 중에 직접 시작하면 예약을 지워 두 번 시작하지 않게 한다.
             onStartUpdate={() => {
               cancelAutoStart();

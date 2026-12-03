@@ -38,6 +38,7 @@ const createStartUpdate = (scheduler: UpdateScheduler): StartUpdateHandler => {
 
     // 상태는 순회마다 빈 초기 상태에서 시작하고, 이 순회를 시작한 창에만 보낸다.
     const { sendState, sendUpdate } = createStateSender(sender);
+
     // 목록 조회·로그인은 오래 걸릴 수 있어, 시작하자마자 준비 중인 상태부터 보낸다.
     sendState({ isPreparing: true });
 
@@ -160,6 +161,7 @@ const createStartUpdate = (scheduler: UpdateScheduler): StartUpdateHandler => {
             // 요청한 renderer가 없어 실패를 돌려받을 곳이 없으므로 로그로 남긴다.
             startUpdate(settings, sender).catch((error) => console.error(error));
           },
+
           // 취소하면 예약을 건 순회의 상태에서 nextRunAt만 지워 보낸다.
           () => sendState({ nextRunAt: null }),
         );

@@ -21,16 +21,22 @@ import {
 const api: IpcInvoke & IpcListener = {
   // renderer -> main으로 'startUpdate' 요청을 보내 상품 목록 조회, 로그인, 가격 수정 순회를 시작한다.
   startUpdate: (settings) => ipcRenderer.invoke(START_UPDATE_CHANNEL, settings),
+
   // renderer -> main으로 'stopUpdate' 요청을 보내 예약한 자동 재실행을 취소한다.
   stopUpdate: () => ipcRenderer.invoke(STOP_UPDATE_CHANNEL),
+
   // renderer -> main으로 'encryptSecret' 요청을 보내 비밀값을 암호화한다.
   encryptSecret: (secret) => ipcRenderer.invoke(ENCRYPT_SECRET_CHANNEL, secret),
+
   // renderer -> main으로 'isOpenAtLoginEnabled' 요청을 보내 시작 프로그램 등록 여부를 받는다.
   isOpenAtLoginEnabled: () => ipcRenderer.invoke(IS_OPEN_AT_LOGIN_ENABLED_CHANNEL),
+
   // renderer -> main으로 'setOpenAtLogin' 요청을 보내 시작 프로그램에 등록하거나 해제한다.
   setOpenAtLogin: (isEnabled) => ipcRenderer.invoke(SET_OPEN_AT_LOGIN_CHANNEL, isEnabled),
+
   // renderer -> main으로 'isOpenedAtLogin' 요청을 보내 이번 실행이 시작 프로그램으로 켜졌는지 받는다.
   isOpenedAtLogin: () => ipcRenderer.invoke(IS_OPENED_AT_LOGIN_CHANNEL),
+
   // main -> renderer로 오는 'updateState' 채널을 구독한다. 반환한 함수를 호출하면 구독을 해제한다.
   onUpdateState: (callback) => {
     const listener = (_event: unknown, state: UpdateState): void => callback(state);

@@ -2,6 +2,7 @@ import styled from 'styled-components';
 
 interface SettingsFieldProps {
   label: string;
+
   // 입력 검사 실패 이유. 없으면 표시하지 않는다.
   errorMessage?: string | null;
   children: React.ReactNode;

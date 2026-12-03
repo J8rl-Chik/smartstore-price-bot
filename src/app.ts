@@ -55,6 +55,7 @@ const start = async (): Promise<void> => {
     const saleProducts = shuffleArray(
       excludeNewlyRegisteredProducts(await getSaleProducts(commerceApiCredentials)),
     );
+
     // 변환에 성공한 행만 쓴다.
     const productRows = (await getProductRows(googleSheetConfig))
       .map(parseProductRow)

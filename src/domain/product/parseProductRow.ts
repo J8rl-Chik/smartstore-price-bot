@@ -75,6 +75,7 @@ export const parsePriceByFeeType = (
         errorMessages: collectErrorMessages(productPriceCell, baseFeeCell),
       };
     }
+
     // 새 배송 유형을 추가하고 위에서 처리하지 않으면 satisfies never에서 타입 에러가 난다.
     default:
       throw new Error(

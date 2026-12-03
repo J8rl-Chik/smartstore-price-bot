@@ -13,8 +13,10 @@ export interface UpdateScheduler {
 const createUpdateScheduler = (): UpdateScheduler => {
   // 순회가 도는 중에 startUpdate가 다시 들어오면 같은 page로 순회가 두 개 돌지 않도록 막는다.
   let isUpdateRunning = false;
+
   // 재실행을 기다리는 중에 startUpdate가 들어오면 막고, cancelRestart가 들어오면 취소하도록 타이머를 보관한다.
   let restartTimer: ReturnType<typeof setTimeout> | null = null;
+
   // 취소하면 예약한 쪽이 정한 동작(재실행 시각 지우기)을 한다.
   let onRestartCancel: (() => void) | null = null;
 
