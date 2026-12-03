@@ -15,7 +15,7 @@ beforeEach(() => {
   mockDecryptStringAsync.mockReset();
   mockDecryptStringAsync.mockImplementation(async (encrypted: Buffer) => ({
     shouldReEncrypt: false,
-    result: encrypted.toString(),
+    result: encrypted.toString('utf-8'),
   }));
 });
 
