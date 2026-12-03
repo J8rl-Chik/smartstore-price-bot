@@ -136,6 +136,11 @@ export default defineConfig([
       // Airbnb 12.1: 속성 이름이 정해져 있으면 obj['key'] 대신 점 표기법을 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
       'dot-notation': ['error', { allowKeywords: true }],
       /**
+       * Airbnb 13.8: 안 쓰는 변수를 두지 않는다. 나머지(...rest)로 키를 빼는 구조 분해의 형제 변수는 허용한다.
+       * typescript-eslint recommended가 켠 규칙에 airbnb-base의 ignoreRestSiblings만 더한다.
+       */
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
+      /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
        */
