@@ -23,7 +23,7 @@ const generateAccessToken = async ({
 
     const query = new URLSearchParams({
       client_id: clientId,
-      timestamp: timestamp.toString(),
+      timestamp: String(timestamp),
       grant_type: 'client_credentials',
       client_secret_sign: clientSecretSign,
       type: 'SELF',

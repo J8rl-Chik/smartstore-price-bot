@@ -70,9 +70,10 @@ const initialErrorMessages: SettingsFormErrorMessages = {
 
 const createSettingsForm = (settings: Settings): SettingsForm => ({
   ...settings,
-  restartDelayMinutes: settings.restartDelayMinutes?.toString() ?? '',
-  productDelaySeconds: settings.productDelaySeconds.toString(),
-  autoStartDelayMinutes: settings.autoStartDelayMinutes.toString(),
+  restartDelayMinutes:
+    settings.restartDelayMinutes === null ? '' : String(settings.restartDelayMinutes),
+  productDelaySeconds: String(settings.productDelaySeconds),
+  autoStartDelayMinutes: String(settings.autoStartDelayMinutes),
 });
 
 // 새로 입력한 비밀값만 암호화하고, 입력하지 않았으면 저장해 둔 암호문을 그대로 돌려준다.
