@@ -349,6 +349,12 @@ export default defineConfig([
       ],
 
       /**
+       * Airbnb 23.1: 한 글자 이름 대신 무엇을 담는지 드러나는 이름을 쓴다.
+       * 안 쓰는 매개변수 자리를 표시하는 _와, Electron Rectangle의 x·y처럼 외부가 정한 속성 이름은 허용한다.
+       */
+      'id-length': ['error', { min: 2, properties: 'never', exceptions: ['_'] }],
+
+      /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
        */
