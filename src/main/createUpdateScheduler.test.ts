@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import createUpdateScheduler from './updateScheduler';
+import createUpdateScheduler from './createUpdateScheduler';
 
 it('처음에는 순회를 막지 않는다', () => {
   const scheduler = createUpdateScheduler();

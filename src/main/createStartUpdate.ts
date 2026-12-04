@@ -10,7 +10,7 @@ import { createStateSender } from './state';
 import { closeBrowser, getLoggedInPage, isPageClosed } from './browserSession';
 import { ERROR_MESSAGE } from '../domain/error/errorMessage';
 import type { IpcInvoke } from '../preload/_type';
-import type { UpdateScheduler } from './updateScheduler';
+import type { UpdateScheduler } from './createUpdateScheduler';
 
 // ipcMain.handle에 등록하는 핸들러. 요청한 창(sender)은 renderer가 보낸 인자 뒤에 붙어 온다.
 type StartUpdateHandler = (
