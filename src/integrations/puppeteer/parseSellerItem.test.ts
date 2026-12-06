@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import parseSellerItem, { collectSellerItemTexts } from './parseSellerItem.js';
 import { SELLER_ITEM_SELECTOR } from './getSellersInPuppeteer.js';
-import productSellersHTML from './_sellerItemsHTML.fixture.js';
+import sellerItemsHTML from './_sellerItemsHTML.fixture.js';
 
 describe('parseSellerItem', () => {
   const createSellerItemTexts = ({
@@ -123,7 +123,7 @@ describe('collectSellerItemTexts', () => {
    */
   describe('실제 캡처된 페이지 HTML이면', () => {
     const collectSellers = () => {
-      document.body.innerHTML = productSellersHTML;
+      document.body.innerHTML = sellerItemsHTML;
 
       return collectSellerItemTexts(SELLER_ITEM_SELECTOR).flatMap(parseSellerItem);
     };
