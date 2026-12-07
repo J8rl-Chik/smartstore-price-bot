@@ -8,7 +8,7 @@ import getSellersInPuppeteer, {
 } from './getSellersInPuppeteer.js';
 import { UnexpectedCatalogPageError } from './validateCatalogPage.js';
 import { collectSellerItemTexts, type SellerItemTexts } from './parseSellerItem.js';
-import { DELIVERY_FEE_TYPE } from '../../domain/delivery/_constant.js';
+import DELIVERY_FEE_TYPE from '../../domain/delivery/common/DELIVERY_FEE_TYPE.js';
 import type { Seller } from '../../domain/seller/_type.js';
 import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
 

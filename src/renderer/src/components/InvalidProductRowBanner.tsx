@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import type { InvalidProductRow } from '../../../domain/product/_type';
+import type { InvalidProductRow } from '../../../domain/product/common/types';
 
 interface InvalidProductRowBannerProps {
   // 시트 값이 잘못되어 가격 수정 대상에서 빠진 시트 행

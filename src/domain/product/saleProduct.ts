@@ -1,4 +1,4 @@
-import type { ProductChannel, SaleProduct } from './_type.js';
+import type { ProductChannel, SaleProduct } from './common/types.js';
 import { ERROR_MESSAGE } from '../error/errorMessage.js';
 
 // 현재 단일 채널로만 상품을 판매하므로 channelProducts는 요소가 1개다.

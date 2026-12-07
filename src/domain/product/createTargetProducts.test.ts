@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import createTargetProducts from './createTargetProducts.js';
-import { DELIVERY_FEE_TYPE } from '../delivery/_constant.js';
-import type { ProductRow, SaleProduct } from './_type.js';
+import DELIVERY_FEE_TYPE from '../delivery/common/DELIVERY_FEE_TYPE.js';
+import type { ProductRow, SaleProduct } from './common/types.js';
 
 const createSaleProduct = (name: string, originProductNo = 12345): SaleProduct => ({
   channelProducts: [

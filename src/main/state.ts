@@ -1,5 +1,5 @@
 import type { WebContents } from 'electron';
-import type { TargetProductUpdate, UpdateState } from '../domain/product/_type';
+import type { TargetProductUpdate, UpdateState } from '../domain/product/common/types';
 import { UPDATE_STATE_CHANNEL } from '../preload/ipcChannel';
 
 interface StateSender {

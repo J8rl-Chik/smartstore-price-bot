@@ -2,7 +2,7 @@ import generateAccessToken from './generateAccessToken.js';
 import checkSmartStoreApiSucceeded, {
   type SmartStoreApiResult,
 } from './checkSmartStoreApiSucceeded.js';
-import { DeliveryFee } from '../../domain/delivery/_type.js';
+import { DeliveryFee } from '../../domain/delivery/common/types.js';
 import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
 import type { CommerceApiCredentials } from '../../domain/settings/_type.js';
 

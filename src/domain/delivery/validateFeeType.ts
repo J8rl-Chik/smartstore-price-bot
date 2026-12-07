@@ -1,5 +1,5 @@
-import type { DeliveryFeeType } from './_type.js';
-import { DELIVERY_FEE_TYPE } from './_constant.js';
+import type { DeliveryFeeType } from './common/types.js';
+import DELIVERY_FEE_TYPE from './common/DELIVERY_FEE_TYPE.js';
 import { ERROR_MESSAGE } from '../error/errorMessage.js';
 
 const validateFeeType = (feeType: string): DeliveryFeeType => {

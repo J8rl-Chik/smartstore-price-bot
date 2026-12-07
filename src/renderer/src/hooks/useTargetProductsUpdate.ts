@@ -3,7 +3,7 @@ import type {
   InvalidProductRow,
   TargetProductWithUpdate,
   UpdateState,
-} from '../../../domain/product/_type';
+} from '../../../domain/product/common/types';
 import type { Settings } from '../../../domain/settings/_type';
 import reuseUnchangedProducts from '../domain/reuseUnchangedProducts';
 

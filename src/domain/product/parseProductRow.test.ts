@@ -6,8 +6,8 @@ import {
   parseProductRow,
   parseVirtualPrice,
 } from './parseProductRow.js';
-import { COLUMN } from './_constant.js';
-import type { ColumnKey, RowValues } from './_type.js';
+import COLUMN from './common/COLUMN.js';
+import type { ColumnKey, RowValues } from './common/types.js';
 import { ERROR_MESSAGE } from '../error/errorMessage.js';
 
 // 카탈로그 주소 검사(validateCatalogURL)를 통과하는 네이버 쇼핑 카탈로그 주소.

@@ -1,4 +1,4 @@
-import type { UpdateState } from '../domain/product/_type';
+import type { UpdateState } from '../domain/product/common/types';
 import type { Settings } from '../domain/settings/_type';
 
 /**

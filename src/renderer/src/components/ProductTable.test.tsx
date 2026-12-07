@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import ProductTable from './ProductTable';
 import customRender from '../customRender';
-import { DELIVERY_FEE_TYPE } from '../../../domain/delivery/_constant';
-import type { TargetProductWithUpdate } from '../../../domain/product/_type';
+import DELIVERY_FEE_TYPE from '../../../domain/delivery/common/DELIVERY_FEE_TYPE';
+import type { TargetProductWithUpdate } from '../../../domain/product/common/types';
 
 const createTargetProduct = (
   overrides: Partial<Pick<TargetProductWithUpdate, 'name' | 'originProductNo' | 'update'>> = {},

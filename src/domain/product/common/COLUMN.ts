@@ -1,5 +1,5 @@
 // 구글 시트 "A~L" 범위 12개 컬럼의 인덱스(프로그램 실행에 불필요한 범위는 제외).
-export const COLUMN = {
+const COLUMN = {
   name: 0,
   catalogURL: 1,
   activate: 2,
@@ -10,3 +10,5 @@ export const COLUMN = {
   virtualPrice: 10,
   excludedSellerNames: 11,
 } as const;
+
+export default COLUMN;

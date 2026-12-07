@@ -1,4 +1,4 @@
-import type { SaleProduct } from '../../domain/product/_type.js';
+import type { SaleProduct } from '../../domain/product/common/types.js';
 import generateAccessToken from './generateAccessToken.js';
 import checkSmartStoreApiSucceeded, {
   type SmartStoreApiResult,

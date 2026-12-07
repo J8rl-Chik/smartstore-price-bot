@@ -5,7 +5,7 @@ import type {
   TargetProduct,
   TargetProductWithUpdate,
   UpdateState,
-} from '../../../domain/product/_type';
+} from '../../../domain/product/common/types';
 import type { IpcInvoke, IpcListener } from '../../../preload/_type';
 import type { Settings } from '../../../domain/settings/_type';
 

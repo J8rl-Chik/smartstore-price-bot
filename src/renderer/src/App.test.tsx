@@ -4,7 +4,7 @@ import { render } from 'vitest-browser-react';
 import App from './App';
 import { ERROR_MESSAGE } from '../../domain/error/errorMessage';
 import { saveSettings } from './domain/settingsStorage';
-import type { UpdateState } from '../../domain/product/_type';
+import type { UpdateState } from '../../domain/product/common/types';
 import type { IpcInvoke, IpcListener } from '../../preload/_type';
 import type { Settings } from '../../domain/settings/_type';
 

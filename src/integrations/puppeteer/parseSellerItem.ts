@@ -1,7 +1,7 @@
 import type { Seller } from '../../domain/seller/_type.js';
 import parseToNumberFromKRW from '../../domain/price/parseToNumberFromKRW.js';
-import { DELIVERY_FEE_TYPE } from '../../domain/delivery/_constant.js';
-import { DeliveryFeeType } from '../../domain/delivery/_type.js';
+import DELIVERY_FEE_TYPE from '../../domain/delivery/common/DELIVERY_FEE_TYPE.js';
+import { DeliveryFeeType } from '../../domain/delivery/common/types.js';
 
 /**
  * 판매처 한 항목에서 꺼낸 텍스트. 요소가 없으면 null이다.

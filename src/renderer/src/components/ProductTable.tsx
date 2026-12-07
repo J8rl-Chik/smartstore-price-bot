@@ -1,6 +1,6 @@
 import styled, { keyframes } from 'styled-components';
 import ProductTableRow from './ProductTableRow';
-import type { TargetProductWithUpdate } from '../../../domain/product/_type';
+import type { TargetProductWithUpdate } from '../../../domain/product/common/types';
 
 type TextAlign = 'left' | 'center' | 'right';
 

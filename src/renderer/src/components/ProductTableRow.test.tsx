@@ -1,8 +1,11 @@
 import { expect, test } from 'vitest';
 import ProductTableRow from './ProductTableRow';
 import customRender from '../customRender';
-import { DELIVERY_FEE_TYPE } from '../../../domain/delivery/_constant';
-import type { TargetProductUpdate, TargetProductWithUpdate } from '../../../domain/product/_type';
+import DELIVERY_FEE_TYPE from '../../../domain/delivery/common/DELIVERY_FEE_TYPE';
+import type {
+  TargetProductUpdate,
+  TargetProductWithUpdate,
+} from '../../../domain/product/common/types';
 
 // formatTime이 로컬 시간 기준이라, 로컬 시간 13:34:48의 타임스탬프로 만든다.
 const updateTime = new Date(2026, 0, 1, 13, 34, 48).getTime();

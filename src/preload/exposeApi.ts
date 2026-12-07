@@ -5,7 +5,7 @@
  * 이 파일을 import해도 아무것도 실행되지 않으므로, 테스트는 mock을 준비한 뒤 원하는 시점에 exposeApi()를 호출한다.
  */
 import { contextBridge, ipcRenderer } from 'electron';
-import type { UpdateState } from '../domain/product/_type';
+import type { UpdateState } from '../domain/product/common/types';
 import type { IpcInvoke, IpcListener } from './_type';
 import {
   ENCRYPT_SECRET_CHANNEL,

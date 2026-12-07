@@ -1,6 +1,6 @@
 import { auth, sheets, type sheets_v4 } from '@googleapis/sheets';
-import { COLUMN } from '../../domain/product/_constant.js';
-import type { RowValues } from '../../domain/product/_type.js';
+import COLUMN from '../../domain/product/common/COLUMN.js';
+import type { RowValues } from '../../domain/product/common/types.js';
 import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
 import type { GoogleSheetConfig } from '../../domain/settings/_type.js';
 

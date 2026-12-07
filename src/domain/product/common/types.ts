@@ -1,7 +1,7 @@
-import type { Delivery, DeliveryFeeType } from '../delivery/_type.js';
+import type { Delivery, DeliveryFeeType } from '../../delivery/common/types.js';
 
-// COLUMN은 값이지만 ColumnKey의 typeof로만 쓰므로, 런타임에 _constant.js를 불러오지 않도록 import type으로 가져온다.
-import type { COLUMN } from './_constant.js';
+// COLUMN은 값이지만 ColumnKey의 typeof로만 쓰므로, 런타임에 COLUMN.js를 불러오지 않도록 import type으로 가져온다.
+import type COLUMN from './COLUMN.js';
 
 export interface ProductChannel {
   name: string;

@@ -5,7 +5,7 @@ import {
   getSalePrice,
   getStockQuantity,
 } from './saleProduct.js';
-import type { ProductRow, SaleProduct, TargetProduct } from './_type.js';
+import type { ProductRow, SaleProduct, TargetProduct } from './common/types.js';
 
 /**
  * saleProducts마다 이름이 같은 첫 번째 productRow를 찾아 TargetProduct로 만든다.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import parseToProductTableRow from './parseToProductTableRow';
-import { DELIVERY_FEE_TYPE } from '../../../domain/delivery/_constant';
-import type { TargetProductWithUpdate } from '../../../domain/product/_type';
+import DELIVERY_FEE_TYPE from '../../../domain/delivery/common/DELIVERY_FEE_TYPE';
+import type { TargetProductWithUpdate } from '../../../domain/product/common/types';
 
 const createProduct = (
   overrides: Partial<TargetProductWithUpdate> = {},

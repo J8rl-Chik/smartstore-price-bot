@@ -4,7 +4,7 @@ import createStartUpdate from './createStartUpdate';
 import createUpdateScheduler from './createUpdateScheduler';
 import { UnexpectedCatalogPageError } from '../integrations/puppeteer/validateCatalogPage';
 import { ERROR_MESSAGE } from '../domain/error/errorMessage';
-import type { UpdateState } from '../domain/product/_type';
+import type { UpdateState } from '../domain/product/common/types';
 import type { Settings, UpdateConfig } from '../domain/settings/_type';
 
 const mockGetLoggedInPage = vi.fn();
