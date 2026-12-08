@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import generateAccessToken from './generateAccessToken.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 const mockFetch = vi.fn();
 const mockHashSync = vi.fn();
@@ -16,7 +16,7 @@ vi.mock('bcryptjs', () => ({
 }));
 
 describe('generateAccessToken', () => {
-  const commerceApiCredentials = { clientId: 'test-client-id', clientSecret: 'test-client-secret' };
+  const commerceAPICredentials = { clientId: 'test-client-id', clientSecret: 'test-client-secret' };
 
   beforeEach(() => {
     mockHashSync.mockReturnValue('hashed-signature');
@@ -30,13 +30,13 @@ describe('generateAccessToken', () => {
   it('발급받은 access_token을 반환한다', async () => {
     mockFetch.mockResolvedValue({ json: async () => ({ access_token: 'issued-token' }) });
 
-    await expect(generateAccessToken(commerceApiCredentials)).resolves.toBe('issued-token');
+    await expect(generateAccessToken(commerceAPICredentials)).resolves.toBe('issued-token');
   });
 
   it('네이버 OAuth 엔드포인트에 필수 파라미터를 담아 POST 요청한다', async () => {
     mockFetch.mockResolvedValue({ json: async () => ({ access_token: 'issued-token' }) });
 
-    await generateAccessToken(commerceApiCredentials);
+    await generateAccessToken(commerceAPICredentials);
 
     expect(mockFetch).toHaveBeenCalledTimes(1);
 
@@ -63,8 +63,8 @@ describe('generateAccessToken', () => {
 
     mockFetch.mockRejectedValue(networkError);
 
-    await expect(generateAccessToken(commerceApiCredentials)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.ACCESS_TOKEN_FAILED,
+    await expect(generateAccessToken(commerceAPICredentials)).rejects.toMatchObject({
+      message: ERROR_MESSAGE.accessTokenFailed,
       cause: networkError,
     });
   });
@@ -74,8 +74,8 @@ describe('generateAccessToken', () => {
 
     mockFetch.mockResolvedValue({ json: async () => Promise.reject(parseError) });
 
-    await expect(generateAccessToken(commerceApiCredentials)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.ACCESS_TOKEN_FAILED,
+    await expect(generateAccessToken(commerceAPICredentials)).rejects.toMatchObject({
+      message: ERROR_MESSAGE.accessTokenFailed,
       cause: parseError,
     });
   });
@@ -87,8 +87,8 @@ describe('generateAccessToken', () => {
       throw signingError;
     });
 
-    await expect(generateAccessToken(commerceApiCredentials)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.ACCESS_TOKEN_FAILED,
+    await expect(generateAccessToken(commerceAPICredentials)).rejects.toMatchObject({
+      message: ERROR_MESSAGE.accessTokenFailed,
       cause: signingError,
     });
   });
@@ -98,10 +98,10 @@ describe('generateAccessToken', () => {
       json: () => Promise.resolve({ message: '유효하지 않은 클라이언트입니다.' }),
     });
 
-    await expect(generateAccessToken(commerceApiCredentials)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.ACCESS_TOKEN_FAILED,
+    await expect(generateAccessToken(commerceAPICredentials)).rejects.toMatchObject({
+      message: ERROR_MESSAGE.accessTokenFailed,
       cause: expect.objectContaining({
-        message: `${ERROR_MESSAGE.SMART_STORE_API_FAILED} (message: 유효하지 않은 클라이언트입니다.)`,
+        message: `${ERROR_MESSAGE.smartStoreAPIFailed} (message: 유효하지 않은 클라이언트입니다.)`,
       }),
     });
   });

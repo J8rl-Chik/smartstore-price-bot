@@ -1,8 +1,11 @@
 import { expect, test } from 'vitest';
 import ProductTableRow from './ProductTableRow';
 import customRender from '../customRender';
-import { DELIVERY_FEE_TYPE } from '../../../domain/delivery/_constant';
-import type { TargetProductUpdate, TargetProductWithUpdate } from '../../../domain/product/_type';
+import DELIVERY_FEE_TYPE from '../../../domain/delivery/common/DELIVERY_FEE_TYPE';
+import type {
+  TargetProductUpdate,
+  TargetProductWithUpdate,
+} from '../../../domain/product/common/types';
 
 // formatTime이 로컬 시간 기준이라, 로컬 시간 13:34:48의 타임스탬프로 만든다.
 const updateTime = new Date(2026, 0, 1, 13, 34, 48).getTime();
@@ -17,7 +20,7 @@ const baseProduct: TargetProductWithUpdate = {
   store: { salePrice: 31000, stockQuantity: 10, deliveryFee: 3000 },
   sheet: {
     catalogURL: 'https://catalog.example/2',
-    delivery: { feeType: DELIVERY_FEE_TYPE.PAID, baseFee: 3000 },
+    delivery: { feeType: DELIVERY_FEE_TYPE.paid, baseFee: 3000 },
     freeDeliveryPrice: 50000,
     productPrice: 32000,
     virtualPrice: null,
@@ -82,7 +85,7 @@ const freeDeliveryProduct: TargetProductWithUpdate = {
   store: { ...baseProduct.store, salePrice: 34000, deliveryFee: 0 },
   sheet: {
     ...baseProduct.sheet,
-    delivery: { feeType: DELIVERY_FEE_TYPE.FREE },
+    delivery: { feeType: DELIVERY_FEE_TYPE.free },
     freeDeliveryPrice: 35000,
   },
   update: { status: 'complete', price: 33800, baseFee: 0, time: updateTime },

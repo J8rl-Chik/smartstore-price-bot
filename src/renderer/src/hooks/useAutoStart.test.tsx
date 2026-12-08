@@ -2,20 +2,20 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { renderHook } from 'vitest-browser-react';
 import useAutoStart from './useAutoStart';
 import { saveSettings } from '../domain/settingsStorage';
-import type { IpcInvoke, IpcListener } from '../../../preload/_type';
+import type { IPCInvoke, IPCListener } from '../../../preload/_type';
 import type { Settings } from '../../../domain/settings/_type';
 
-const mockStartUpdate = vi.fn<IpcInvoke['startUpdate']>();
-const mockIsOpenedAtLogin = vi.fn<IpcInvoke['isOpenedAtLogin']>();
+const mockStartUpdate = vi.fn<IPCInvoke['startUpdate']>();
+const mockIsOpenedAtLogin = vi.fn<IPCInvoke['isOpenedAtLogin']>();
 
 window.api = {
   startUpdate: mockStartUpdate,
-  stopUpdate: vi.fn<IpcInvoke['stopUpdate']>(),
-  encryptSecret: vi.fn<IpcInvoke['encryptSecret']>(),
-  isOpenAtLoginEnabled: vi.fn<IpcInvoke['isOpenAtLoginEnabled']>(),
-  setOpenAtLogin: vi.fn<IpcInvoke['setOpenAtLogin']>(),
+  stopUpdate: vi.fn<IPCInvoke['stopUpdate']>(),
+  encryptSecret: vi.fn<IPCInvoke['encryptSecret']>(),
+  isOpenAtLoginEnabled: vi.fn<IPCInvoke['isOpenAtLoginEnabled']>(),
+  setOpenAtLogin: vi.fn<IPCInvoke['setOpenAtLogin']>(),
   isOpenedAtLogin: mockIsOpenedAtLogin,
-  onUpdateState: vi.fn<IpcListener['onUpdateState']>(),
+  onUpdateState: vi.fn<IPCListener['onUpdateState']>(),
 };
 
 const startTime = 1700000000000;

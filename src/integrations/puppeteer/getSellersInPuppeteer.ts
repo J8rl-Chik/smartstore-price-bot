@@ -6,7 +6,7 @@ import parseSellerItem, {
 } from './parseSellerItem.js';
 import type { Seller } from '../../domain/seller/_type.js';
 import validateCatalogPage from './validateCatalogPage.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 export const SELLER_ITEM_SELECTOR = '[class^="product_seller_info_wrap__"]';
 
@@ -55,7 +55,7 @@ const getSellersInPuppeteer = async (
      * 카탈로그 접속 제한(UnexpectedCatalogPageError)도 같이 감싼다.
      * 호출하는 쪽은 findErrorInCause로 cause를 따라가 이 에러를 구분한다.
      */
-    throw new Error(ERROR_MESSAGE.SELLERS_FETCH_FAILED, { cause: error });
+    throw new Error(ERROR_MESSAGE.sellersFetchFailed, { cause: error });
   }
 };
 

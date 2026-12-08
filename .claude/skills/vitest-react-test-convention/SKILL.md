@@ -15,13 +15,13 @@ description: 이 프로젝트에서 vitest로 테스트를 작성하는 컨벤�
 
 | 선택지                    | 내용                                                                                              | 장단점                                                                                                                                |
 | ------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| 함수로 분리               | 로직을 `export const exposeApi = () => {}`처럼 별도 파일의 함수로 옮기고, 원래 파일은 호출만 한다 | 테스트가 단순해지고 프로젝트의 `registerIpcHandlers.ts` 패턴과도 일관된다. 파일이 늘고 호출만 하는 진입점 파일은 테스트하지 않게 된다 |
+| 함수로 분리               | 로직을 `export const exposeAPI = () => {}`처럼 별도 파일의 함수로 옮기고, 원래 파일은 호출만 한다 | 테스트가 단순해지고 프로젝트의 `registerIpcHandlers.ts` 패턴과도 일관된다. 파일이 늘고 호출만 하는 진입점 파일은 테스트하지 않게 된다 |
 | 모듈을 매번 다시 불러오기 | 테스트마다 `vi.resetModules()` 후 동적 `import()`로 실행한다                                      | 소스를 바꾸지 않아도 된다. 테스트마다 모듈 캐시를 비워야 하고 호출 시점이 코드에 드러나지 않는다                                      |
 
 참고 사항
 
 - 정적 `import`는 `vi.mock` 팩토리보다 먼저 모듈을 실행시킬 수 있다. 팩토리가 테스트 파일 최상단의 변수를 참조하면 `Cannot access '...' before initialization` 에러가 나므로 `vi.hoisted`로 값을 먼저 만든다. 팩토리 안에서 값을 직접 만들거나 `(...args) => mockFn(...args)`처럼 호출 시점에 읽는 방식은 해당하지 않는다.
-- 예: `src/preload/index.ts`는 `exposeApi()` 호출만 하고, 로직과 테스트는 `exposeApi.ts`/`exposeApi.test.ts`에 둔다.
+- 예: `src/preload/index.ts`는 `exposeAPI()` 호출만 하고, 로직과 테스트는 `exposeAPI.ts`/`exposeAPI.test.ts`에 둔다.
 
 ### 2. `it.each`, `test.each`, `describe.each`를 쓰지 않는다
 
@@ -30,15 +30,15 @@ description: 이 프로젝트에서 vitest로 테스트를 작성하는 컨벤�
 ```ts
 // 쓰지 않는다
 it.each([
-  ['createLoginPage', (api: Api) => api.createLoginPage()],
-  ['getTargetProducts', (api: Api) => api.getTargetProducts()],
-])('%s를 호출하면 같은 이름의 채널로 invoke를 호출한다', async (channel, callApi) => {
+  ['createLoginPage', (api: API) => api.createLoginPage()],
+  ['getTargetProducts', (api: API) => api.getTargetProducts()],
+])('%s를 호출하면 같은 이름의 채널로 invoke를 호출한다', async (channel, callAPI) => {
   // ...
 });
 
 // 이렇게 쓴다
 it('createLoginPage를 호출하면 createLoginPage 채널로 invoke를 호출한다', async () => {
-  const api = getExposedApi();
+  const api = getExposedAPI();
 
   await api.createLoginPage();
 
@@ -46,7 +46,7 @@ it('createLoginPage를 호출하면 createLoginPage 채널로 invoke를 호출�
 });
 
 it('getTargetProducts를 호출하면 getTargetProducts 채널로 invoke를 호출한다', async () => {
-  const api = getExposedApi();
+  const api = getExposedAPI();
 
   await api.getTargetProducts();
 
@@ -54,7 +54,7 @@ it('getTargetProducts를 호출하면 getTargetProducts 채널로 invoke를 호�
 });
 ```
 
-반복되는 준비 코드는 `getExposedApi` 같은 헬퍼 함수로 뽑는다. 헬퍼는 케이스를 합치는 용도가 아니라 중복된 준비 동작을 줄이는 용도로만 쓴다.
+반복되는 준비 코드는 `getExposedAPI` 같은 헬퍼 함수로 뽑는다. 헬퍼는 케이스를 합치는 용도가 아니라 중복된 준비 동작을 줄이는 용도로만 쓴다.
 
 ### 3. 테스트 데이터와 헬퍼는 처음 쓰는 테스트 바로 위에 선언한다
 

@@ -8,7 +8,7 @@ export interface UpdateScheduler {
 
 /**
  * startUpdate, stopUpdate가 함께 참고하는 순회 중 여부와 예약한 재실행을 관리한다.
- * 두 핸들러가 같은 상태를 보도록 registerIpcHandlers에서 한 번만 만들어 함께 넘긴다.
+ * 두 핸들러가 같은 상태를 보도록 registerIPCHandlers에서 한 번만 만들어 함께 넘긴다.
  */
 const createUpdateScheduler = (): UpdateScheduler => {
   // 순회가 도는 중에 startUpdate가 다시 들어오면 같은 page로 순회가 두 개 돌지 않도록 막는다.

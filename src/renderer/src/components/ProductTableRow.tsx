@@ -4,7 +4,7 @@ import DeliveryFeeInfo from './DeliveryFeeInfo';
 import StatusBadge from './StatusBadge';
 import formatTotalPrice from '../domain/formatTotalPrice';
 import parseToProductTableRow from '../domain/parseToProductTableRow';
-import type { TargetProductWithUpdate } from '../../../domain/product/_type';
+import type { TargetProductWithUpdate } from '../../../domain/product/common/types';
 
 interface ProductTableRowProps {
   targetProduct: TargetProductWithUpdate;

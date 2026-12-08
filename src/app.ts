@@ -39,7 +39,7 @@ const createLoggedInPage = async (): ReturnType<typeof createPage> => {
 
 const start = async (): Promise<void> => {
   const myStoreName = validateEnv('SMART_STORE_NAME');
-  const commerceApiCredentials = {
+  const commerceAPICredentials = {
     clientId: validateEnv('CLIENT_ID'),
     clientSecret: validateEnv('CLIENT_SECRET'),
   };
@@ -54,7 +54,7 @@ const start = async (): Promise<void> => {
     console.time('실행 시간');
 
     const saleProducts = shuffleArray(
-      excludeNewlyRegisteredProducts(await getSaleProducts(commerceApiCredentials)),
+      excludeNewlyRegisteredProducts(await getSaleProducts(commerceAPICredentials)),
     );
 
     // 변환에 성공한 행만 쓴다.
@@ -108,7 +108,7 @@ const start = async (): Promise<void> => {
             );
 
             const result = await updatePrice({
-              commerceApiCredentials,
+              commerceAPICredentials,
               deliveryFee,
               salePrice,
               productNo: getOriginProductNo(saleProduct),

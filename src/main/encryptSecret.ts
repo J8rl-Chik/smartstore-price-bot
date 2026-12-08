@@ -1,5 +1,5 @@
 import { safeStorage } from 'electron';
-import { ERROR_MESSAGE } from '../domain/error/errorMessage';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 
 /**
  * 비밀값을 OS 키체인 기반으로 암호화해 base64 문자열로 돌려준다.
@@ -7,7 +7,7 @@ import { ERROR_MESSAGE } from '../domain/error/errorMessage';
  */
 const encryptSecret = async (secret: string): Promise<string> => {
   if (!(await safeStorage.isAsyncEncryptionAvailable())) {
-    throw new Error(ERROR_MESSAGE.ENCRYPTION_UNAVAILABLE);
+    throw new Error(ERROR_MESSAGE.encryptionUnavailable);
   }
 
   const encryptedSecret = await safeStorage.encryptStringAsync(secret);

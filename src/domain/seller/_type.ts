@@ -1,4 +1,4 @@
-import type { DeliveryFeeType } from '../delivery/_type.js';
+import type { DeliveryFeeType } from '../delivery/common/types.js';
 
 export interface Seller {
   name: string;

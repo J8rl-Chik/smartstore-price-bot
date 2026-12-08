@@ -1,11 +1,11 @@
 import parseToNumberFromKRW from '../price/parseToNumberFromKRW.js';
 import validateFeeType from '../delivery/validateFeeType.js';
 import validateCatalogURL from './validateCatalogURL.js';
-import { COLUMN } from './_constant.js';
-import type { ColumnKey, ProductRow, ProductRowParseResult, RowValues } from './_type.js';
-import { DELIVERY_FEE_TYPE } from '../delivery/_constant.js';
-import type { DeliveryFeeType } from '../delivery/_type.js';
-import { ERROR_MESSAGE } from '../error/errorMessage.js';
+import COLUMN from './common/COLUMN.js';
+import type { ColumnKey, ProductRow, ProductRowParseResult, RowValues } from './common/types.js';
+import DELIVERY_FEE_TYPE from '../delivery/common/DELIVERY_FEE_TYPE.js';
+import type { DeliveryFeeType } from '../delivery/common/types.js';
+import ERROR_MESSAGE from '../error/ERROR_MESSAGE.js';
 
 type Price = Partial<Pick<ProductRow, 'freeDeliveryPrice' | 'productPrice' | 'baseFee'>>;
 
@@ -45,7 +45,7 @@ export const parsePriceByFeeType = (
     case undefined:
       return { price: {}, errorMessages: [] };
 
-    case DELIVERY_FEE_TYPE.FREE: {
+    case DELIVERY_FEE_TYPE.free: {
       const freeDeliveryPriceCell = parseCell('freeDeliveryPrice', () =>
         parseToNumberFromKRW(rowValues[COLUMN.freeDeliveryPrice]),
       );
@@ -58,8 +58,8 @@ export const parsePriceByFeeType = (
       };
     }
 
-    case DELIVERY_FEE_TYPE.PAID:
-    case DELIVERY_FEE_TYPE.UNIT_QUANTITY_PAID: {
+    case DELIVERY_FEE_TYPE.paid:
+    case DELIVERY_FEE_TYPE.unitQuantityPaid: {
       const productPriceCell = parseCell('productPrice', () =>
         parseToNumberFromKRW(rowValues[COLUMN.productPrice]),
       );
@@ -82,7 +82,7 @@ export const parsePriceByFeeType = (
     // 새 배송 유형을 추가하고 위에서 처리하지 않으면 satisfies never에서 타입 에러가 난다.
     default:
       throw new Error(
-        `${ERROR_MESSAGE.UNKNOWN_DELIVERY_FEE_TYPE} (feeType: ${feeType satisfies never})`,
+        `${ERROR_MESSAGE.unknownDeliveryFeeType} (feeType: ${feeType satisfies never})`,
       );
   }
 };

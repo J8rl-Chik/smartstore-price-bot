@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import updatePrice, { type ProductResult } from './updatePrice.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 const mockFetch = vi.fn();
 const mockGenerateAccessToken = vi.fn();
@@ -28,7 +28,7 @@ afterEach(() => {
   mockGenerateAccessToken.mockReset();
 });
 
-const commerceApiCredentials = { clientId: 'test-client-id', clientSecret: 'test-client-secret' };
+const commerceAPICredentials = { clientId: 'test-client-id', clientSecret: 'test-client-secret' };
 
 it('가격 수정 API의 응답을 그대로 반환한다', async () => {
   const updateResult = {
@@ -43,7 +43,7 @@ it('가격 수정 API의 응답을 그대로 반환한다', async () => {
 
   await expect(
     updatePrice({
-      commerceApiCredentials,
+      commerceAPICredentials,
       productNo: 123,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 50000,
@@ -60,7 +60,7 @@ it('상품 조회는 GET, 가격 수정은 PUT으로 같은 상품 URL에 인증
     .mockResolvedValueOnce({ json: () => Promise.resolve({ success: true }) });
 
   await updatePrice({
-    commerceApiCredentials,
+    commerceAPICredentials,
     productNo: 123,
     deliveryFee: { deliveryFeeType: 'FREE' },
     salePrice: 50000,
@@ -93,7 +93,7 @@ it('detailContent/stockQuantity는 제거하고 salePrice를 반영해 수정 �
     .mockResolvedValueOnce({ json: () => Promise.resolve({ success: true }) });
 
   await updatePrice({
-    commerceApiCredentials,
+    commerceAPICredentials,
     productNo: 123,
     deliveryFee: { deliveryFeeType: 'FREE' },
     salePrice: 50000,
@@ -128,7 +128,7 @@ it('원본 배송 정보와 배송비는 유지하고, 수정할 배송비와 �
     .mockResolvedValueOnce({ json: () => Promise.resolve({ success: true }) });
 
   await updatePrice({
-    commerceApiCredentials,
+    commerceAPICredentials,
     productNo: 123,
     deliveryFee: { deliveryFeeType: 'PAID', deliveryFeePayType: 'PREPAID', baseFee: 3000 },
     salePrice: 50000,
@@ -155,13 +155,13 @@ it('accessToken 발급이 실패하면 원인을 보존한 채 에러를 던진�
 
   await expect(
     updatePrice({
-      commerceApiCredentials,
+      commerceAPICredentials,
       productNo: 123,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 50000,
     }),
   ).rejects.toMatchObject({
-    message: ERROR_MESSAGE.PRICE_UPDATE_FAILED,
+    message: ERROR_MESSAGE.priceUpdateFailed,
     cause: tokenError,
   });
 });
@@ -173,13 +173,13 @@ it('원본 상품 조회(GET)가 실패하면 원인을 보존한 채 에러를 
 
   await expect(
     updatePrice({
-      commerceApiCredentials,
+      commerceAPICredentials,
       productNo: 123,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 50000,
     }),
   ).rejects.toMatchObject({
-    message: ERROR_MESSAGE.PRICE_UPDATE_FAILED,
+    message: ERROR_MESSAGE.priceUpdateFailed,
     cause: readError,
   });
 });
@@ -193,13 +193,13 @@ it('가격 수정(PUT) 요청이 실패하면 원인을 보존한 채 에러를 
 
   await expect(
     updatePrice({
-      commerceApiCredentials,
+      commerceAPICredentials,
       productNo: 123,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 50000,
     }),
   ).rejects.toMatchObject({
-    message: ERROR_MESSAGE.PRICE_UPDATE_FAILED,
+    message: ERROR_MESSAGE.priceUpdateFailed,
     cause: updateError,
   });
 });
@@ -214,15 +214,15 @@ it('수정 응답에 message가 있으면(네이버 쪽 업데이트 실패) 원
 
   await expect(
     updatePrice({
-      commerceApiCredentials,
+      commerceAPICredentials,
       productNo: 123,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 50000,
     }),
   ).rejects.toMatchObject({
-    message: ERROR_MESSAGE.PRICE_UPDATE_FAILED,
+    message: ERROR_MESSAGE.priceUpdateFailed,
     cause: expect.objectContaining({
-      message: `${ERROR_MESSAGE.SMART_STORE_API_FAILED} (message: 유효하지 않은 상품입니다.)`,
+      message: `${ERROR_MESSAGE.smartStoreAPIFailed} (message: 유효하지 않은 상품입니다.)`,
     }),
   });
 });
@@ -236,13 +236,13 @@ it('응답 파싱이 실패해도 원인을 보존한 채 에러를 던진다', 
 
   await expect(
     updatePrice({
-      commerceApiCredentials,
+      commerceAPICredentials,
       productNo: 123,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 50000,
     }),
   ).rejects.toMatchObject({
-    message: ERROR_MESSAGE.PRICE_UPDATE_FAILED,
+    message: ERROR_MESSAGE.priceUpdateFailed,
     cause: parseError,
   });
 });
@@ -254,11 +254,11 @@ it('전달받은 인증 정보로 토큰을 발급받는다', async () => {
     .mockResolvedValueOnce({ json: async () => ({}) });
 
   await updatePrice({
-    commerceApiCredentials,
+    commerceAPICredentials,
     productNo: 123,
     deliveryFee: { deliveryFeeType: 'FREE' },
     salePrice: 50000,
   });
 
-  expect(mockGenerateAccessToken).toHaveBeenCalledWith(commerceApiCredentials);
+  expect(mockGenerateAccessToken).toHaveBeenCalledWith(commerceAPICredentials);
 });

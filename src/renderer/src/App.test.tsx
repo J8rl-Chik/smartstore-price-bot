@@ -2,24 +2,24 @@ import { act } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import App from './App';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
 import { saveSettings } from './domain/settingsStorage';
-import type { UpdateState } from '../../domain/product/_type';
-import type { IpcInvoke, IpcListener } from '../../preload/_type';
+import type { UpdateState } from '../../domain/product/common/types';
+import type { IPCInvoke, IPCListener } from '../../preload/_type';
 import type { Settings } from '../../domain/settings/_type';
 
-const mockStartUpdate = vi.fn<IpcInvoke['startUpdate']>();
-const mockStopUpdate = vi.fn<IpcInvoke['stopUpdate']>();
-const mockOnUpdateState = vi.fn<IpcListener['onUpdateState']>();
-const mockIsOpenAtLoginEnabled = vi.fn<IpcInvoke['isOpenAtLoginEnabled']>();
+const mockStartUpdate = vi.fn<IPCInvoke['startUpdate']>();
+const mockStopUpdate = vi.fn<IPCInvoke['stopUpdate']>();
+const mockOnUpdateState = vi.fn<IPCListener['onUpdateState']>();
+const mockIsOpenAtLoginEnabled = vi.fn<IPCInvoke['isOpenAtLoginEnabled']>();
 
 window.api = {
   startUpdate: mockStartUpdate,
   stopUpdate: mockStopUpdate,
-  encryptSecret: vi.fn<IpcInvoke['encryptSecret']>(),
+  encryptSecret: vi.fn<IPCInvoke['encryptSecret']>(),
   isOpenAtLoginEnabled: mockIsOpenAtLoginEnabled,
-  setOpenAtLogin: vi.fn<IpcInvoke['setOpenAtLogin']>(),
-  isOpenedAtLogin: vi.fn<IpcInvoke['isOpenedAtLogin']>(),
+  setOpenAtLogin: vi.fn<IPCInvoke['setOpenAtLogin']>(),
+  isOpenedAtLogin: vi.fn<IPCInvoke['isOpenedAtLogin']>(),
   onUpdateState: mockOnUpdateState,
 };
 
@@ -88,7 +88,7 @@ test('필수 설정을 저장하지 않았으면 시작을 막고 안내를 보�
   const screen = await render(<App />);
 
   await expect.element(screen.getByRole('button', { name: '자동 수정 시작' })).toBeDisabled();
-  await expect.element(screen.getByText(ERROR_MESSAGE.SETTINGS_REQUIRED)).toBeVisible();
+  await expect.element(screen.getByText(ERROR_MESSAGE.settingsRequired)).toBeVisible();
 });
 
 test('중지 버튼을 클릭하면 window.api.stopUpdate를 호출한다', async () => {

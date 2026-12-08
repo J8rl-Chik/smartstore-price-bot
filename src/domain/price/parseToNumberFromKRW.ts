@@ -1,18 +1,18 @@
-import { ERROR_MESSAGE } from '../error/errorMessage.js';
+import ERROR_MESSAGE from '../error/ERROR_MESSAGE.js';
 
 const parseToNumberFromKRW = (krw: string): number => {
   const price = Number(krw.replaceAll(',', '').replaceAll('₩', ''));
 
   if (Number.isNaN(price)) {
-    throw new Error(`${ERROR_MESSAGE.PRICE_NOT_NUMBER} (krw: ${krw})`);
+    throw new Error(`${ERROR_MESSAGE.priceNotNumber} (krw: ${krw})`);
   }
 
   if (!Number.isInteger(price)) {
-    throw new Error(`${ERROR_MESSAGE.PRICE_NOT_INTEGER} (krw: ${krw})`);
+    throw new Error(`${ERROR_MESSAGE.priceNotInteger} (krw: ${krw})`);
   }
 
   if (price <= 0) {
-    throw new Error(`${ERROR_MESSAGE.PRICE_NOT_POSITIVE} (krw: ${krw})`);
+    throw new Error(`${ERROR_MESSAGE.priceNotPositive} (krw: ${krw})`);
   }
 
   /**

@@ -1,20 +1,20 @@
 import generateAccessToken from './generateAccessToken.js';
-import checkSmartStoreApiSucceeded, {
-  type SmartStoreApiResult,
-} from './checkSmartStoreApiSucceeded.js';
-import { DeliveryFee } from '../../domain/delivery/_type.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
-import type { CommerceApiCredentials } from '../../domain/settings/_type.js';
+import checkSmartStoreAPISucceeded, {
+  type SmartStoreAPIResult,
+} from './checkSmartStoreAPISucceeded.js';
+import { DeliveryFee } from '../../domain/delivery/common/types.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
+import type { CommerceAPICredentials } from '../../domain/settings/_type.js';
 
 interface UpdatePriceParam {
-  commerceApiCredentials: CommerceApiCredentials;
+  commerceAPICredentials: CommerceAPICredentials;
   productNo: number;
   deliveryFee: DeliveryFee;
   salePrice: number;
 }
 
 // 수정 결과는 응답 최상위가 아니라 originProduct 안에 담겨 온다.
-export interface UpdatePriceResult extends SmartStoreApiResult {
+export interface UpdatePriceResult extends SmartStoreAPIResult {
   originProduct: {
     salePrice: number;
     deliveryInfo: { deliveryFee: { baseFee: number } };
@@ -59,14 +59,14 @@ const sanitizeProductForUpdate = (product: OriginProduct): OriginProduct => {
 };
 
 const updatePrice = async ({
-  commerceApiCredentials,
+  commerceAPICredentials,
   productNo,
   deliveryFee,
   salePrice,
 }: UpdatePriceParam): Promise<UpdatePriceResult> => {
   try {
     const productURL = `https://api.commerce.naver.com/external/v2/products/origin-products/${productNo}`;
-    const accessToken = await generateAccessToken(commerceApiCredentials);
+    const accessToken = await generateAccessToken(commerceAPICredentials);
     const headers = {
       Authorization: accessToken,
       'Content-Type': 'application/json',
@@ -101,11 +101,11 @@ const updatePrice = async ({
 
     const result = (await response.json()) as UpdatePriceResult;
 
-    checkSmartStoreApiSucceeded(result);
+    checkSmartStoreAPISucceeded(result);
 
     return result;
   } catch (error) {
-    throw new Error(ERROR_MESSAGE.PRICE_UPDATE_FAILED, { cause: error });
+    throw new Error(ERROR_MESSAGE.priceUpdateFailed, { cause: error });
   }
 };
 

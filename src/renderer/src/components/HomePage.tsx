@@ -4,7 +4,7 @@ import ProgressBar from './ProgressBar';
 import RestartCountdown from './RestartCountdown';
 import StartButton from './StartButton';
 import StartUpdateErrorBanner from './StartUpdateErrorBanner';
-import { ERROR_MESSAGE } from '../../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
 import type { TargetProductsUpdate } from '../hooks/useTargetProductsUpdate';
 
 interface HomePageProps extends Omit<TargetProductsUpdate, 'startUpdate' | 'stopUpdate'> {
@@ -39,7 +39,7 @@ const HomePage = ({
   return (
     <>
       <StartButton onClick={onStartUpdate} isDisabled={isUpdateBlocked || !hasSettings} />
-      {!hasSettings && <StartUpdateErrorBanner message={ERROR_MESSAGE.SETTINGS_REQUIRED} />}
+      {!hasSettings && <StartUpdateErrorBanner message={ERROR_MESSAGE.settingsRequired} />}
       {/* 자동 시작 대기도 재실행 대기와 같은 모양으로 남은 시간과 중지 버튼을 보여준다. */}
       {autoStartAt !== null && (
         <RestartCountdown

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import parseToNumberFromKRW from './parseToNumberFromKRW.js';
-import { ERROR_MESSAGE } from '../error/errorMessage.js';
+import ERROR_MESSAGE from '../error/ERROR_MESSAGE.js';
 
 it('₩ 기호와 콤마가 포함된 문자열을 숫자로 변환한다', () => {
   expect(parseToNumberFromKRW('₩1,000')).toBe(1000);
@@ -23,26 +23,24 @@ it('10의 배수가 아니면 다음 10 단위로 올림한다', () => {
 
 it('실수면 에러를 던진다', () => {
   expect(() => parseToNumberFromKRW('1,000.5')).toThrow(
-    `${ERROR_MESSAGE.PRICE_NOT_INTEGER} (krw: 1,000.5)`,
+    `${ERROR_MESSAGE.priceNotInteger} (krw: 1,000.5)`,
   );
 });
 
 it('0이면 에러를 던진다', () => {
-  expect(() => parseToNumberFromKRW('0')).toThrow(`${ERROR_MESSAGE.PRICE_NOT_POSITIVE} (krw: 0)`);
+  expect(() => parseToNumberFromKRW('0')).toThrow(`${ERROR_MESSAGE.priceNotPositive} (krw: 0)`);
 });
 
 it('빈 문자열이면 에러를 던진다', () => {
-  expect(() => parseToNumberFromKRW('')).toThrow(`${ERROR_MESSAGE.PRICE_NOT_POSITIVE} (krw: )`);
+  expect(() => parseToNumberFromKRW('')).toThrow(`${ERROR_MESSAGE.priceNotPositive} (krw: )`);
 });
 
 it('음수면 에러를 던진다', () => {
-  expect(() => parseToNumberFromKRW('-10')).toThrow(
-    `${ERROR_MESSAGE.PRICE_NOT_POSITIVE} (krw: -10)`,
-  );
+  expect(() => parseToNumberFromKRW('-10')).toThrow(`${ERROR_MESSAGE.priceNotPositive} (krw: -10)`);
 });
 
 it('숫자로 변환할 수 없는 문자열이면 에러를 던진다', () => {
   expect(() => parseToNumberFromKRW('가격미정')).toThrow(
-    `${ERROR_MESSAGE.PRICE_NOT_NUMBER} (krw: 가격미정)`,
+    `${ERROR_MESSAGE.priceNotNumber} (krw: 가격미정)`,
   );
 });

@@ -1,12 +1,12 @@
 import { expect, it } from 'vitest';
 import findDuplicateProductNames from './findDuplicateProductNames.js';
-import { DELIVERY_FEE_TYPE } from '../delivery/_constant.js';
-import type { ProductRow } from './_type.js';
+import DELIVERY_FEE_TYPE from '../delivery/common/DELIVERY_FEE_TYPE.js';
+import type { ProductRow } from './common/types.js';
 
 const createProductRow = (name: string): ProductRow => ({
   name,
   catalogURL: 'https://example.com',
-  feeType: DELIVERY_FEE_TYPE.FREE,
+  feeType: DELIVERY_FEE_TYPE.free,
   freeDeliveryPrice: 0,
   productPrice: 0,
   baseFee: 0,

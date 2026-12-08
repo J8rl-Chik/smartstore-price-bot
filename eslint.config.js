@@ -9,6 +9,7 @@ import eslintPluginReactHooks from 'eslint-plugin-react-hooks';
 import eslintPluginReactRefresh from 'eslint-plugin-react-refresh';
 import pluginSecurity from 'eslint-plugin-security';
 import stylistic from '@stylistic/eslint-plugin';
+import path from 'node:path';
 
 // /* eslint-disable */ 같은 지시문 주석. 블록 주석으로만 쓸 수 있다.
 const directiveCommentPattern = /^\s*(eslint|global|globals|exported)\b/;
@@ -82,6 +83,77 @@ const blankLineAfterBlockMember = {
     };
   },
 };
+
+// 파일명에서 앞의 _와 첫 . 뒤(.test, .fixture, 확장자)를 뺀 이름. (_sellerItemsHTML.fixture.ts → sellerItemsHTML)
+const getBaseFileName = (filePath) => path.basename(filePath).split('.')[0].replace(/^_/, '');
+
+/**
+ * export default 뒤의 이름. memo(ProductTableRow)처럼 감싸서 내보내면 첫 인자의 이름을 본다.
+ * 이름이 없으면 undefined를 돌려주고, 그 경우는 import/no-anonymous-default-export가 막는다.
+ */
+const getDefaultExportName = (declaration) => {
+  if (declaration.type === 'Identifier') {
+    return declaration.name;
+  }
+
+  if (declaration.type === 'CallExpression') {
+    const [firstArgument] = declaration.arguments;
+
+    return firstArgument?.type === 'Identifier' ? firstArgument.name : undefined;
+  }
+
+  return declaration.id?.name;
+};
+
+/**
+ * 상대 경로 중 svg, css 같은 자산을 뺀 것을 모듈로 본다. 자산은 export 이름이 없어 비교하지 않는다.
+ * ./x.fixture처럼 확장자를 생략한 경로도 있어 허용 목록이 아니라 자산 목록으로 거른다.
+ */
+const isRelativeModulePath = (source) =>
+  source.startsWith('.') && !/\.(svg|png|jpe?g|gif|webp|ico|css|json|html)$/.test(source);
+
+/**
+ * Airbnb 23.6: default export 이름, 가져오는 쪽의 이름, 파일명을 같게 맞춘다.
+ * 23.6을 검사하는 ESLint 규칙이 없어 export하는 쪽과 상대 경로로 가져오는 쪽을 직접 비교한다.
+ */
+const defaultExportMatchesFilename = {
+  meta: {
+    type: 'suggestion',
+    messages: {
+      exportName: 'default export 이름({{name}})을 파일명({{fileName}})과 맞추세요. (Airbnb 23.6)',
+      importName: '가져오는 이름({{name}})을 파일명({{fileName}})과 맞추세요. (Airbnb 23.6)',
+    },
+  },
+  create: (context) => ({
+    ExportDefaultDeclaration: (node) => {
+      const name = getDefaultExportName(node.declaration);
+      const fileName = getBaseFileName(context.filename);
+
+      if (name !== undefined && name !== fileName) {
+        context.report({ node, messageId: 'exportName', data: { name, fileName } });
+      }
+    },
+
+    ImportDefaultSpecifier: (node) => {
+      const source = node.parent.source.value;
+      const fileName = getBaseFileName(source);
+
+      if (isRelativeModulePath(source) && node.local.name !== fileName) {
+        context.report({
+          node,
+          messageId: 'importName',
+          data: { fileName, name: node.local.name },
+        });
+      }
+    },
+  }),
+};
+
+// Airbnb 23.9: 첫 글자만 대문자인 약어(Api, Url) 뒤에 다른 단어가 오거나 이름이 끝나는 표기.
+const mixedCaseAcronymPattern = '(Api|Ipc|Url|Uri|Html|Http|Json|Xml|Css|Sql|Dom|Ui)([A-Z0-9_]|$)';
+
+// Airbnb 23.10: 대문자 스네이크(UPPER_KEY)나 대문자만으로 된 이름(FREE).
+const upperSnakeCasePattern = '^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$|^[A-Z]{2,}$';
 
 export default defineConfig([
   {
@@ -194,6 +266,7 @@ export default defineConfig([
         rules: {
           'no-single-line-block-comment': noSingleLineBlockComment,
           'blank-line-after-block-member': blankLineAfterBlockMember,
+          'default-export-matches-filename': defaultExportMatchesFilename,
         },
       },
     },
@@ -336,6 +409,24 @@ export default defineConfig([
        */
       '@stylistic/no-trailing-spaces': ['error', { skipBlankLines: false, ignoreComments: false }],
 
+      // Airbnb 22.2: new String(x)은 원시 문자열이 아니라 객체를 만든다.
+      'no-new-wrappers': 'error',
+
+      /**
+       * Airbnb 22.2: x + ''처럼 변환 의도가 드러나지 않는 문자열 변환을 막고 String(x)을 쓴다.
+       * 숫자·불리언 변환과 템플릿 리터럴은 22.2 범위가 아니라서 끈다.
+       */
+      'no-implicit-coercion': [
+        'error',
+        { boolean: false, number: false, string: true, disallowTemplateShorthand: false },
+      ],
+
+      /**
+       * Airbnb 23.1: 한 글자 이름 대신 무엇을 담는지 드러나는 이름을 쓴다.
+       * 안 쓰는 매개변수 자리를 표시하는 _와, Electron Rectangle의 x·y처럼 외부가 정한 속성 이름은 허용한다.
+       */
+      'id-length': ['error', { min: 2, properties: 'never', exceptions: ['_'] }],
+
       /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
@@ -381,7 +472,41 @@ export default defineConfig([
           selector: 'ForStatement',
           message: '인덱스 for 대신 map, filter, reduce 같은 고차 함수를 사용하세요. (Airbnb 11.1)',
         },
+        {
+          /**
+           * Airbnb 22.2: 인자 없는 toString()은 문자열을 보장하지 않으므로 String()을 쓴다.
+           * 타입을 볼 수 없어 대상과 상관없이 잡는다. Buffer 디코딩은 toString('utf-8')처럼 인코딩을 적는다.
+           */
+          selector: "CallExpression[callee.property.name='toString'][arguments.length=0]",
+          message: 'toString() 대신 String()을 쓰세요. (Airbnb 22.2)',
+        },
+        {
+          /**
+           * Airbnb 24.2: getter/setter는 값을 읽고 쓰는 것처럼 보여 부수 효과가 드러나지 않는다.
+           * 객체 리터럴(Property)과 클래스(MethodDefinition)의 get/set을 모두 잡는다.
+           */
+          selector:
+            "Property[kind='get'], Property[kind='set'], MethodDefinition[kind='get'], MethodDefinition[kind='set']",
+          message: 'getter/setter 대신 getVal()/setVal() 함수를 쓰세요. (Airbnb 24.2)',
+        },
       ],
+    },
+  },
+
+  /**
+   * default export 이름 규칙. 설정 파일(eslint.config.js 등)은 도구가 이름 없는 default export를 요구하므로 src만 검사한다.
+   */
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      // Airbnb 10.6: export가 하나뿐인 파일은 default export를 쓴다. 타입을 export하는 파일은 규칙이 검사하지 않는다.
+      'import/prefer-default-export': 'error',
+
+      // Airbnb 23.6: 이름 없는 default export는 파일명과 비교할 수 없으므로 막는다. memo(X) 같은 호출은 기본값대로 허용한다.
+      'import/no-anonymous-default-export': 'error',
+
+      // Airbnb 23.6: default export 이름과 상대 경로로 가져오는 이름을 파일명과 맞춘다.
+      'local/default-export-matches-filename': 'error',
     },
   },
 
@@ -409,6 +534,63 @@ export default defineConfig([
           allowNumber: false,
           allowNullableObject: true,
           allowNullableBoolean: true,
+        },
+      ],
+
+      /**
+       * 이름 규칙. 한 이름에는 가장 구체적인 선택자 하나만 적용되므로,
+       * 23.10 선택자에도 23.9 정규식을 함께 넣어 약어 검사가 빠지지 않게 한다.
+       */
+      '@typescript-eslint/naming-convention': [
+        'error',
+        {
+          /**
+           * Airbnb 23.9: 약어는 전부 대문자(catalogURL)나 전부 소문자(htmlText)로 쓴다. Api처럼 섞인 표기를 막는다.
+           * 목록에 있는 약어 뒤에 대문자·숫자·_가 오거나 이름이 끝날 때만 잡는다. Domain, Uint8Array는 통과한다.
+           * 복수형(catalogUrls), 소문자로 붙여 쓴 약어(exposeapi), 목록에 없는 약어는 점검 세션에서 판단한다.
+           * Id는 약어로 보지 않는다(naverId). import한 외부 이름(IpcMainInvokeEvent)은 선언이 아니라 검사하지 않는다.
+           */
+          selector: ['variableLike', 'typeLike', 'memberLike'],
+          format: null,
+          custom: { regex: mixedCaseAcronymPattern, match: false },
+        },
+        {
+          // Airbnb 23.10: 대문자 이름은 export하는 상수에만 쓴다. export하지 않는 최상위 const는 대문자로 쓰지 않는다.
+          selector: 'variable',
+          modifiers: ['const', 'global'],
+          format: null,
+          custom: { regex: `${upperSnakeCasePattern}|${mixedCaseAcronymPattern}`, match: false },
+        },
+        {
+          // export하는 최상위 const(default export 포함)는 대문자를 허용하고 23.9 검사만 한다.
+          selector: 'variable',
+          modifiers: ['const', 'global', 'exported'],
+          format: null,
+          custom: { regex: mixedCaseAcronymPattern, match: false },
+        },
+        {
+          /**
+           * Airbnb 23.10: export한 객체도 대문자는 맨 위 이름에만 쓰고 하위 키는 camelCase로 쓴다.
+           * (ERROR_MESSAGE.unknownError)
+           * client_id, 'Content-Type'처럼 외부 API가 정한 키는 대문자 스네이크가 아니라 통과한다.
+           */
+          selector: 'objectLiteralProperty',
+          format: null,
+          custom: { regex: `${upperSnakeCasePattern}|${mixedCaseAcronymPattern}`, match: false },
+        },
+        {
+          /**
+           * Airbnb 24.3: 불리언 변수·매개변수·타입 속성은 is/has로 시작한다.
+           * styled-components transient prop은 $is/$has를 쓴다.
+           * 외부 API가 정한 객체 키(headless, openAtLogin)는 바꿀 수 없어 객체 리터럴은 검사하지 않는다.
+           * 불리언을 반환하는 함수 이름은 타입으로 검사할 수 없어 점검 세션에서 판단한다.
+           * 이 선택자가 더 구체적이라 23.9 정규식을 함께 넣는다.
+           */
+          selector: ['variable', 'parameter', 'typeProperty'],
+          types: ['boolean'],
+          format: null,
+          prefix: ['is', 'has', '$is', '$has'],
+          custom: { regex: mixedCaseAcronymPattern, match: false },
         },
       ],
     },

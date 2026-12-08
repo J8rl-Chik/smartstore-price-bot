@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
 import loginNaver from './loginNaver.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 const mockEvaluate = vi.fn();
 
@@ -69,7 +69,7 @@ describe('loginNaver', () => {
     mockPage.click.mockRejectedValue(clickError);
 
     await expect(loginNaver(mockPage as unknown as Page, naverAccount)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.NAVER_LOGIN_FAILED,
+      message: ERROR_MESSAGE.naverLoginFailed,
       cause: clickError,
     });
   });
@@ -81,7 +81,7 @@ describe('loginNaver', () => {
     mockPage.goto.mockRejectedValue(gotoError);
 
     await expect(loginNaver(mockPage as unknown as Page, naverAccount)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.NAVER_LOGIN_FAILED,
+      message: ERROR_MESSAGE.naverLoginFailed,
       cause: gotoError,
     });
   });

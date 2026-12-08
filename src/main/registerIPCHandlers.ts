@@ -1,6 +1,6 @@
 import { ipcMain, type WebContents, type WebFrameMain } from 'electron';
-import { IpcInvoke } from '../preload/_type';
-import { ERROR_MESSAGE } from '../domain/error/errorMessage';
+import { IPCInvoke } from '../preload/_type';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 import { getRendererOrigin } from './rendererURL';
 import {
   ENCRYPT_SECRET_CHANNEL,
@@ -12,9 +12,9 @@ import {
 } from '../preload/ipcChannel';
 import encryptSecret from './encryptSecret';
 import { isOpenAtLoginEnabled, isOpenedAtLogin, setOpenAtLogin } from './openAtLogin';
-import createUpdateScheduler from './updateScheduler';
-import createStartUpdate from './startUpdate';
-import createStopUpdate from './stopUpdate';
+import createUpdateScheduler from './createUpdateScheduler';
+import createStartUpdate from './createStartUpdate';
+import createStopUpdate from './createStopUpdate';
 
 /**
  * 요청을 보낸 프레임의 origin이 renderer 페이지의 origin과 같은지 확인한다.
@@ -30,32 +30,32 @@ const isTrustedSender = (senderFrame: WebFrameMain | null): boolean =>
  * 요청한 창(sender)은 렌더러가 보낸 인자 뒤에 붙여 전달한다. 쓰지 않는 핸들러는 받지 않아도 된다.
  * 앱 창이 다른 페이지로 바뀌어도 그 페이지가 main 기능을 쓰지 못하도록, renderer 페이지가 보낸 요청만 처리한다.
  */
-const handleIpc = <E extends keyof IpcInvoke>(
+const handleIPC = <E extends keyof IPCInvoke>(
   event: E,
-  handler: (...args: [...Parameters<IpcInvoke[E]>, WebContents]) => ReturnType<IpcInvoke[E]>,
+  handler: (...args: [...Parameters<IPCInvoke[E]>, WebContents]) => ReturnType<IPCInvoke[E]>,
 ): void => {
   // ipcMain.handle 콜백의 첫 번째 인자(IpcMainInvokeEvent)는 렌더러가 보낸 값이 아니므로 sender만 꺼내 handler에 전달한다.
   ipcMain.handle(event, async (ipcEvent, ...args) => {
     if (!isTrustedSender(ipcEvent.senderFrame)) {
-      throw new Error(ERROR_MESSAGE.IPC_SENDER_NOT_ALLOWED);
+      throw new Error(ERROR_MESSAGE.ipcSenderNotAllowed);
     }
 
-    return handler(...(args as Parameters<IpcInvoke[E]>), ipcEvent.sender);
+    return handler(...(args as Parameters<IPCInvoke[E]>), ipcEvent.sender);
   });
 };
 
-const registerIpcHandlers = (): void => {
+const registerIPCHandlers = (): void => {
   // stopUpdate가 startUpdate의 예약을 취소할 수 있도록 scheduler를 한 번만 만들어 함께 넘긴다.
   const scheduler = createUpdateScheduler();
 
-  handleIpc(START_UPDATE_CHANNEL, createStartUpdate(scheduler));
-  handleIpc(STOP_UPDATE_CHANNEL, createStopUpdate(scheduler));
-  handleIpc(ENCRYPT_SECRET_CHANNEL, encryptSecret);
+  handleIPC(START_UPDATE_CHANNEL, createStartUpdate(scheduler));
+  handleIPC(STOP_UPDATE_CHANNEL, createStopUpdate(scheduler));
+  handleIPC(ENCRYPT_SECRET_CHANNEL, encryptSecret);
 
   // openAtLogin의 함수는 동기 함수라, 채널 응답 타입(Promise)에 맞게 async로 감싼다.
-  handleIpc(IS_OPEN_AT_LOGIN_ENABLED_CHANNEL, async () => isOpenAtLoginEnabled());
-  handleIpc(SET_OPEN_AT_LOGIN_CHANNEL, async (isEnabled) => setOpenAtLogin(isEnabled));
-  handleIpc(IS_OPENED_AT_LOGIN_CHANNEL, async () => isOpenedAtLogin());
+  handleIPC(IS_OPEN_AT_LOGIN_ENABLED_CHANNEL, async () => isOpenAtLoginEnabled());
+  handleIPC(SET_OPEN_AT_LOGIN_CHANNEL, async (isEnabled) => setOpenAtLogin(isEnabled));
+  handleIPC(IS_OPENED_AT_LOGIN_CHANNEL, async () => isOpenedAtLogin());
 };
 
-export default registerIpcHandlers;
+export default registerIPCHandlers;

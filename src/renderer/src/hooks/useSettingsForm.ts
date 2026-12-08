@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ERROR_MESSAGE } from '../../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
 import tryCatch from '../../../utils/tryCatch';
 import parseAutoStartDelay from '../domain/parseAutoStartDelay';
 import parseProductDelay from '../domain/parseProductDelay';
@@ -70,9 +70,10 @@ const initialErrorMessages: SettingsFormErrorMessages = {
 
 const createSettingsForm = (settings: Settings): SettingsForm => ({
   ...settings,
-  restartDelayMinutes: settings.restartDelayMinutes?.toString() ?? '',
-  productDelaySeconds: settings.productDelaySeconds.toString(),
-  autoStartDelayMinutes: settings.autoStartDelayMinutes.toString(),
+  restartDelayMinutes:
+    settings.restartDelayMinutes === null ? '' : String(settings.restartDelayMinutes),
+  productDelaySeconds: String(settings.productDelaySeconds),
+  autoStartDelayMinutes: String(settings.autoStartDelayMinutes),
 });
 
 // 새로 입력한 비밀값만 암호화하고, 입력하지 않았으면 저장해 둔 암호문을 그대로 돌려준다.
@@ -186,7 +187,7 @@ const useSettingsForm = (): SettingsFormState => {
       setIsSaved(true);
     } catch {
       // IPC 에러 메시지에는 Electron이 채널 정보를 덧붙이므로, 화면에는 정해 둔 메시지를 보여준다.
-      setSaveErrorMessage(ERROR_MESSAGE.ENCRYPTION_UNAVAILABLE);
+      setSaveErrorMessage(ERROR_MESSAGE.encryptionUnavailable);
 
       return;
     }
@@ -195,7 +196,7 @@ const useSettingsForm = (): SettingsFormState => {
     const { error: openAtLoginError } = await tryCatch(window.api.setOpenAtLogin(isOpenAtLogin));
 
     if (openAtLoginError) {
-      setSaveErrorMessage(ERROR_MESSAGE.OPEN_AT_LOGIN_FAILED);
+      setSaveErrorMessage(ERROR_MESSAGE.openAtLoginFailed);
     }
   };
 

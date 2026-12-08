@@ -1,20 +1,20 @@
-import type { SaleProduct } from '../../domain/product/_type.js';
+import type { SaleProduct } from '../../domain/product/common/types.js';
 import generateAccessToken from './generateAccessToken.js';
-import checkSmartStoreApiSucceeded, {
-  type SmartStoreApiResult,
-} from './checkSmartStoreApiSucceeded.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
-import type { CommerceApiCredentials } from '../../domain/settings/_type.js';
+import checkSmartStoreAPISucceeded, {
+  type SmartStoreAPIResult,
+} from './checkSmartStoreAPISucceeded.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
+import type { CommerceAPICredentials } from '../../domain/settings/_type.js';
 
-interface SaleProductsResult extends SmartStoreApiResult {
+interface SaleProductsResult extends SmartStoreAPIResult {
   contents: SaleProduct[];
 }
 
 const getSaleProducts = async (
-  commerceApiCredentials: CommerceApiCredentials,
+  commerceAPICredentials: CommerceAPICredentials,
 ): Promise<SaleProduct[]> => {
   try {
-    const accessToken = await generateAccessToken(commerceApiCredentials);
+    const accessToken = await generateAccessToken(commerceAPICredentials);
     const response = await fetch('https://api.commerce.naver.com/external/v1/products/search', {
       method: 'POST',
       headers: {
@@ -29,11 +29,11 @@ const getSaleProducts = async (
 
     const result = (await response.json()) as SaleProductsResult;
 
-    checkSmartStoreApiSucceeded(result);
+    checkSmartStoreAPISucceeded(result);
 
     return result.contents;
   } catch (error) {
-    throw new Error(ERROR_MESSAGE.SALE_PRODUCTS_FETCH_FAILED, { cause: error });
+    throw new Error(ERROR_MESSAGE.saleProductsFetchFailed, { cause: error });
   }
 };
 

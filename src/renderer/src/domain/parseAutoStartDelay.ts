@@ -1,4 +1,4 @@
-import { ERROR_MESSAGE } from '../../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
 import type { ParsedAutoStartDelay } from './_type';
 
 // 0분이면 시작 프로그램으로 켜지자마자 가격 수정을 시작한다.
@@ -16,14 +16,14 @@ const parseAutoStartDelay = (input: string): ParsedAutoStartDelay => {
   const autoStartDelayMinutes = Number(trimmedInput);
 
   if (trimmedInput === '' || !Number.isInteger(autoStartDelayMinutes)) {
-    return { isValid: false, errorMessage: ERROR_MESSAGE.AUTO_START_DELAY_NOT_INTEGER };
+    return { isValid: false, errorMessage: ERROR_MESSAGE.autoStartDelayNotInteger };
   }
 
   if (
     autoStartDelayMinutes < MIN_AUTO_START_DELAY_MINUTES ||
     autoStartDelayMinutes > MAX_AUTO_START_DELAY_MINUTES
   ) {
-    return { isValid: false, errorMessage: ERROR_MESSAGE.AUTO_START_DELAY_OUT_OF_RANGE };
+    return { isValid: false, errorMessage: ERROR_MESSAGE.autoStartDelayOutOfRange };
   }
 
   return { autoStartDelayMinutes, isValid: true };

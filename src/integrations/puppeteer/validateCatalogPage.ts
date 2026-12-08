@@ -1,5 +1,5 @@
 import type { Page } from 'puppeteer';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 export const hasTextInBody = (text: string): boolean => document.body.innerText.includes(text);
 
@@ -20,7 +20,7 @@ const validateCatalogPage = async (page: Page): Promise<void> => {
     (await isRequiredLogin(page)) ||
     (await isRequiredSecureCheck(page))
   ) {
-    throw new UnexpectedCatalogPageError(ERROR_MESSAGE.CATALOG_BLOCKED);
+    throw new UnexpectedCatalogPageError(ERROR_MESSAGE.catalogBlocked);
   }
 };
 

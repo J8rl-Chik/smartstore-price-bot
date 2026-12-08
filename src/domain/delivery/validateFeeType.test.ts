@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import validateFeeType from './validateFeeType.js';
-import { ERROR_MESSAGE } from '../error/errorMessage.js';
+import ERROR_MESSAGE from '../error/ERROR_MESSAGE.js';
 
 it('feeType이 무료면 "무료"를 반환한다.', () => {
   const freeFee = '무료';
@@ -24,6 +24,6 @@ it('알 수 없는 feeType는 에러를 던진다.', () => {
   const unknownFee = '착불';
 
   expect(() => validateFeeType(unknownFee)).toThrow(
-    `${ERROR_MESSAGE.UNKNOWN_DELIVERY_FEE_TYPE} (feeType: 착불)`,
+    `${ERROR_MESSAGE.unknownDeliveryFeeType} (feeType: 착불)`,
   );
 });

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
 import updateTargetProductPrice from './updateTargetProductPrice';
-import { ERROR_MESSAGE } from '../domain/error/errorMessage';
-import type { TargetProduct, TargetProductUpdate } from '../domain/product/_type';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
+import type { TargetProduct, TargetProductUpdate } from '../domain/product/common/types';
 
 const mockGetSellersInPuppeteer = vi.fn();
 const mockUpdatePrice = vi.fn();
@@ -83,10 +83,10 @@ const targetProduct: TargetProduct = {
   },
 };
 
-const commerceApiCredentials = { clientId: 'test-client-id', clientSecret: 'test-client-secret' };
+const commerceAPICredentials = { clientId: 'test-client-id', clientSecret: 'test-client-secret' };
 
 const run = (isDryRun = false, product = targetProduct): Promise<TargetProductUpdate> =>
-  updateTargetProductPrice(page, product, myStoreName, commerceApiCredentials, isDryRun);
+  updateTargetProductPrice(page, product, myStoreName, commerceAPICredentials, isDryRun);
 
 it('상품의 카탈로그 URL과 상품명으로 판매처를 조회한다', async () => {
   await run();
@@ -101,7 +101,7 @@ it('상품의 카탈로그 URL과 상품명으로 판매처를 조회한다', as
 it('판매처가 없으면 가격을 수정하지 않고 에러를 던진다', async () => {
   mockGetSellersInPuppeteer.mockResolvedValue([]);
 
-  await expect(run()).rejects.toThrow(`${ERROR_MESSAGE.SELLERS_EMPTY} (name: 상품A)`);
+  await expect(run()).rejects.toThrow(`${ERROR_MESSAGE.sellersEmpty} (name: 상품A)`);
   expect(mockUpdatePrice).not.toHaveBeenCalled();
 });
 
@@ -133,7 +133,7 @@ it('목표 가격과 배송비 설정으로 계산한 판매가와 배송비로 
 
   expect(mockBuildPriceWithDeliveryFee).toHaveBeenCalledWith(targetProduct.sheet.delivery, 42990);
   expect(mockUpdatePrice).toHaveBeenCalledWith({
-    commerceApiCredentials,
+    commerceAPICredentials,
     productNo: targetProduct.originProductNo,
     deliveryFee: { deliveryFeeType: 'PAID', deliveryFeePayType: 'PREPAID', baseFee: 3000 },
     salePrice: 39990,

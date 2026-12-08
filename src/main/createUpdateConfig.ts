@@ -1,5 +1,5 @@
 import { safeStorage } from 'electron';
-import { ERROR_MESSAGE } from '../domain/error/errorMessage';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 import type { Settings, UpdateConfig } from '../domain/settings/_type';
 
 const decryptSecret = async (encryptedSecret: string): Promise<string> => {
@@ -22,7 +22,7 @@ const createUpdateConfig = async (settings: Settings): Promise<UpdateConfig> => 
 
     return {
       naverAccount: { naverPassword, naverId: settings.naverId },
-      commerceApiCredentials: { clientSecret, clientId: settings.clientId },
+      commerceAPICredentials: { clientSecret, clientId: settings.clientId },
       googleSheetConfig: {
         sheetId: settings.sheetId,
         sheetName: settings.sheetName,
@@ -30,7 +30,7 @@ const createUpdateConfig = async (settings: Settings): Promise<UpdateConfig> => 
       },
     };
   } catch {
-    throw new Error(ERROR_MESSAGE.SECRET_DECRYPT_FAILED);
+    throw new Error(ERROR_MESSAGE.secretDecryptFailed);
   }
 };
 

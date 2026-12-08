@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import createTargetProducts from './createTargetProducts.js';
-import { DELIVERY_FEE_TYPE } from '../delivery/_constant.js';
-import type { ProductRow, SaleProduct } from './_type.js';
+import DELIVERY_FEE_TYPE from '../delivery/common/DELIVERY_FEE_TYPE.js';
+import type { ProductRow, SaleProduct } from './common/types.js';
 
 const createSaleProduct = (name: string, originProductNo = 12345): SaleProduct => ({
   channelProducts: [
@@ -20,7 +20,7 @@ const createProductRow = (name: string, productPrice = 0): ProductRow => ({
   name,
   productPrice,
   catalogURL: 'https://example.com',
-  feeType: DELIVERY_FEE_TYPE.FREE,
+  feeType: DELIVERY_FEE_TYPE.free,
   freeDeliveryPrice: 30000,
   baseFee: 0,
   virtualPrice: null,
@@ -42,7 +42,7 @@ it('이름이 일치하는 saleProduct와 productRow를 TargetProduct 하나로 
       },
       sheet: {
         catalogURL: 'https://example.com',
-        delivery: { feeType: DELIVERY_FEE_TYPE.FREE, baseFee: 0 },
+        delivery: { feeType: DELIVERY_FEE_TYPE.free, baseFee: 0 },
         freeDeliveryPrice: 30000,
         productPrice: 10000,
         virtualPrice: null,
@@ -55,13 +55,13 @@ it('이름이 일치하는 saleProduct와 productRow를 TargetProduct 하나로 
 it('배송비 유형이 유료이면 baseFee를 포함한 delivery를 만든다', () => {
   const saleProducts = [createSaleProduct('무선 이어폰')];
   const productRows = [
-    { ...createProductRow('무선 이어폰'), feeType: DELIVERY_FEE_TYPE.PAID, baseFee: 3000 },
+    { ...createProductRow('무선 이어폰'), feeType: DELIVERY_FEE_TYPE.paid, baseFee: 3000 },
   ];
 
   const [targetProduct] = createTargetProducts(saleProducts, productRows);
 
   expect(targetProduct?.sheet.delivery).toEqual({
-    feeType: DELIVERY_FEE_TYPE.PAID,
+    feeType: DELIVERY_FEE_TYPE.paid,
     baseFee: 3000,
   });
 });

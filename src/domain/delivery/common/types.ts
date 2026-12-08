@@ -1,4 +1,4 @@
-import { DELIVERY_FEE_TYPE } from './_constant.js';
+import type DELIVERY_FEE_TYPE from './DELIVERY_FEE_TYPE.js';
 
 export type DeliveryFeeType = (typeof DELIVERY_FEE_TYPE)[keyof typeof DELIVERY_FEE_TYPE];
 
@@ -8,16 +8,16 @@ export type DeliveryFeeType = (typeof DELIVERY_FEE_TYPE)[keyof typeof DELIVERY_F
  * 무료 배송은 배송비를 쓰지 않아 타입에서는 뺐고, createTargetProducts에서는 feeType이 유니온이라 남는 속성 검사를 통과한다.
  */
 interface FreeDelivery {
-  feeType: typeof DELIVERY_FEE_TYPE.FREE;
+  feeType: typeof DELIVERY_FEE_TYPE.free;
 }
 
 interface PaidDelivery {
-  feeType: typeof DELIVERY_FEE_TYPE.PAID;
+  feeType: typeof DELIVERY_FEE_TYPE.paid;
   baseFee: number;
 }
 
 interface UnitQuantityPaidDelivery {
-  feeType: typeof DELIVERY_FEE_TYPE.UNIT_QUANTITY_PAID;
+  feeType: typeof DELIVERY_FEE_TYPE.unitQuantityPaid;
   baseFee: number;
   repeatQuantity?: number;
 }

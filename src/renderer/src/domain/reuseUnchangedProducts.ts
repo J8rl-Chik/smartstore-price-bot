@@ -1,4 +1,4 @@
-import type { TargetProductWithUpdate, UpdateState } from '../../../domain/product/_type';
+import type { TargetProductWithUpdate, UpdateState } from '../../../domain/product/common/types';
 
 /**
  * 상품은 숫자·문자열·배열로만 이뤄진 데이터라 JSON 문자열로 내용을 비교한다.

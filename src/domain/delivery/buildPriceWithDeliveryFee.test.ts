@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import buildPriceWithDeliveryFee from './buildPriceWithDeliveryFee.js';
-import type { Delivery } from './_type.js';
-import { ERROR_MESSAGE } from '../error/errorMessage.js';
+import type { Delivery } from './common/types.js';
+import ERROR_MESSAGE from '../error/ERROR_MESSAGE.js';
 
 // baseFee는 parseProductRow 함수에서 검증했으므로, 10의 배수 값이라는 전제로 테스트했습니다.
 
@@ -59,6 +59,6 @@ it('알 수 없는 feeType이면 에러를 던진다', () => {
   const invalidDelivery = { feeType: '착불' } as unknown as Delivery;
 
   expect(() => buildPriceWithDeliveryFee(invalidDelivery, 10000)).toThrow(
-    `${ERROR_MESSAGE.UNKNOWN_DELIVERY_FEE_TYPE} (feeType: 착불)`,
+    `${ERROR_MESSAGE.unknownDeliveryFeeType} (feeType: 착불)`,
   );
 });

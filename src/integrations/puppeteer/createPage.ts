@@ -1,7 +1,7 @@
 import puppeteerExtra, { type PuppeteerExtra } from 'puppeteer-extra';
 import StealthPlugin from 'puppeteer-extra-plugin-stealth';
 import type { Browser, Page, WindowBounds } from 'puppeteer';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 interface BrowserPage {
   browser: Browser;
@@ -70,7 +70,7 @@ const createPage = async (
       /**
        * windowState를 생략하면 CDP 기본값인 normal이라, 프로필에 최대화 상태가 남아 있어도 풀고 옮긴다.
        * page.windowId()는 experimental이라 puppeteer를 올릴 때 바뀌지 않았는지 확인한다.
-       * 창을 옮기지 못하면 다른 실패처럼 BROWSER_PAGE_FAILED로 던진다. 띄운 Chrome이 남는 문제는 #75에서 다룬다.
+       * 창을 옮기지 못하면 다른 실패처럼 browserPageFailed로 던진다. 띄운 Chrome이 남는 문제는 #75에서 다룬다.
        */
       const windowId = await page.windowId();
       await browser.setWindowBounds(windowId, windowBounds);
@@ -78,7 +78,7 @@ const createPage = async (
 
     return { browser, page };
   } catch (error) {
-    throw new Error(ERROR_MESSAGE.BROWSER_PAGE_FAILED, { cause: error });
+    throw new Error(ERROR_MESSAGE.browserPageFailed, { cause: error });
   }
 };
 

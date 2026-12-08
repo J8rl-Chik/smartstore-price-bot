@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import ProductTable from './ProductTable';
 import customRender from '../customRender';
-import { DELIVERY_FEE_TYPE } from '../../../domain/delivery/_constant';
-import type { TargetProductWithUpdate } from '../../../domain/product/_type';
+import DELIVERY_FEE_TYPE from '../../../domain/delivery/common/DELIVERY_FEE_TYPE';
+import type { TargetProductWithUpdate } from '../../../domain/product/common/types';
 
 const createTargetProduct = (
   overrides: Partial<Pick<TargetProductWithUpdate, 'name' | 'originProductNo' | 'update'>> = {},
@@ -12,7 +12,7 @@ const createTargetProduct = (
   store: { salePrice: 39900, stockQuantity: 10, deliveryFee: 3000 },
   sheet: {
     catalogURL: 'https://catalog.example/1',
-    delivery: { feeType: DELIVERY_FEE_TYPE.PAID, baseFee: 3000 },
+    delivery: { feeType: DELIVERY_FEE_TYPE.paid, baseFee: 3000 },
     freeDeliveryPrice: 50000,
     productPrice: 39900,
     virtualPrice: null,

@@ -8,9 +8,9 @@ import getSellersInPuppeteer, {
 } from './getSellersInPuppeteer.js';
 import { UnexpectedCatalogPageError } from './validateCatalogPage.js';
 import { collectSellerItemTexts, type SellerItemTexts } from './parseSellerItem.js';
-import { DELIVERY_FEE_TYPE } from '../../domain/delivery/_constant.js';
+import DELIVERY_FEE_TYPE from '../../domain/delivery/common/DELIVERY_FEE_TYPE.js';
 import type { Seller } from '../../domain/seller/_type.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 const mockValidateCatalogPage = vi.fn();
 
@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 describe('goToCatalog', () => {
-  const catalogUrl = 'https://example.com/catalog';
+  const catalogURL = 'https://example.com/catalog';
 
   const createMockPage = () => ({
     goto: vi.fn(),
@@ -46,10 +46,10 @@ describe('goToCatalog', () => {
     const mockPage = createMockPage();
     const referer = 'https://search.shopping.naver.com/search/all?query=상품';
 
-    await goToCatalog(mockPage as unknown as Page, catalogUrl, referer);
+    await goToCatalog(mockPage as unknown as Page, catalogURL, referer);
 
     expect(mockPage.goto).toHaveBeenCalledTimes(1);
-    expect(mockPage.goto).toHaveBeenCalledWith(catalogUrl, { referer });
+    expect(mockPage.goto).toHaveBeenCalledWith(catalogURL, { referer });
   });
 
   it('goto가 실패하면 에러를 그대로 전파한다', async () => {
@@ -59,7 +59,7 @@ describe('goToCatalog', () => {
     mockPage.goto.mockRejectedValue(gotoError);
 
     await expect(
-      goToCatalog(mockPage as unknown as Page, catalogUrl, 'https://referer.example'),
+      goToCatalog(mockPage as unknown as Page, catalogURL, 'https://referer.example'),
     ).rejects.toThrow(gotoError);
   });
 });
@@ -75,7 +75,7 @@ describe('createReferer', () => {
 });
 
 describe('getSellerItemTexts', () => {
-  const catalogUrl = 'https://example.com/catalog';
+  const catalogURL = 'https://example.com/catalog';
   const referer = 'https://search.shopping.naver.com/search/all?query=productName&vertical=search';
 
   const createMockPage = (sellerItemTexts: SellerItemTexts[] = []) => ({
@@ -86,15 +86,15 @@ describe('getSellerItemTexts', () => {
   it('goToCatalog 함수에 catalogURL과 referer를 전달해 catalogURL로 이동한다', async () => {
     const mockPage = createMockPage();
 
-    await getSellerItemTexts(mockPage as unknown as Page, catalogUrl, referer);
+    await getSellerItemTexts(mockPage as unknown as Page, catalogURL, referer);
 
-    expect(mockPage.goto).toHaveBeenCalledWith(catalogUrl, { referer });
+    expect(mockPage.goto).toHaveBeenCalledWith(catalogURL, { referer });
   });
 
   it('이동한 뒤에 카탈로그 페이지인지 validateCatalogPage 함수로 검증한다', async () => {
     const mockPage = createMockPage();
 
-    await getSellerItemTexts(mockPage as unknown as Page, catalogUrl, referer);
+    await getSellerItemTexts(mockPage as unknown as Page, catalogURL, referer);
 
     expect(mockValidateCatalogPage).toHaveBeenCalledTimes(1);
     expect(mockValidateCatalogPage).toHaveBeenCalledWith(mockPage);
@@ -112,7 +112,7 @@ describe('getSellerItemTexts', () => {
     mockValidateCatalogPage.mockRejectedValue(validateError);
 
     await expect(
-      getSellerItemTexts(mockPage as unknown as Page, catalogUrl, referer),
+      getSellerItemTexts(mockPage as unknown as Page, catalogURL, referer),
     ).rejects.toThrow(validateError);
     expect(mockPage.evaluate).not.toHaveBeenCalled();
   });
@@ -124,7 +124,7 @@ describe('getSellerItemTexts', () => {
 
   it('카탈로그 페이지면 SELLER_ITEM_SELECTOR로 collectSellerItemTexts를 브라우저에서 실행해 그 결과를 반환한다', async () => {
     const mockPage = createMockPage(sellerItemTexts);
-    const result = await getSellerItemTexts(mockPage as unknown as Page, catalogUrl, referer);
+    const result = await getSellerItemTexts(mockPage as unknown as Page, catalogURL, referer);
 
     expect(mockPage.evaluate).toHaveBeenCalledTimes(1);
     expect(mockPage.evaluate).toHaveBeenCalledWith(collectSellerItemTexts, SELLER_ITEM_SELECTOR);
@@ -133,7 +133,7 @@ describe('getSellerItemTexts', () => {
 });
 
 describe('getSellersInPuppeteer', () => {
-  const catalogUrl = 'https://example.com/catalog';
+  const catalogURL = 'https://example.com/catalog';
   const productName = '제품';
 
   const createMockPage = (sellerItemTexts: SellerItemTexts[] = []) => ({
@@ -152,7 +152,7 @@ describe('getSellersInPuppeteer', () => {
     name,
     price: 1000,
     deliveryFee: 0,
-    deliveryFeeType: DELIVERY_FEE_TYPE.FREE,
+    deliveryFeeType: DELIVERY_FEE_TYPE.free,
   });
 
   it('수집한 텍스트를 parseSellerItem으로 변환한 뒤 하나의 배열로 합친다', async () => {
@@ -169,7 +169,7 @@ describe('getSellersInPuppeteer', () => {
 
     const result = await getSellersInPuppeteer(
       mockPage as unknown as Page,
-      catalogUrl,
+      catalogURL,
       productName,
     );
 
@@ -182,7 +182,7 @@ describe('getSellersInPuppeteer', () => {
     const mockPage = createMockPage([]);
     const result = await getSellersInPuppeteer(
       mockPage as unknown as Page,
-      catalogUrl,
+      catalogURL,
       productName,
     );
 
@@ -196,9 +196,9 @@ describe('getSellersInPuppeteer', () => {
     mockPage.goto.mockRejectedValue(gotoError);
 
     await expect(
-      getSellersInPuppeteer(mockPage as unknown as Page, catalogUrl, productName),
+      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.SELLERS_FETCH_FAILED,
+      message: ERROR_MESSAGE.sellersFetchFailed,
       cause: gotoError,
     });
   });
@@ -212,9 +212,9 @@ describe('getSellersInPuppeteer', () => {
     });
 
     await expect(
-      getSellersInPuppeteer(mockPage as unknown as Page, catalogUrl, productName),
+      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.SELLERS_FETCH_FAILED,
+      message: ERROR_MESSAGE.sellersFetchFailed,
       cause: parseError,
     });
   });
@@ -227,9 +227,9 @@ describe('getSellersInPuppeteer', () => {
     mockValidateCatalogPage.mockRejectedValue(catalogError);
 
     await expect(
-      getSellersInPuppeteer(mockPage as unknown as Page, catalogUrl, productName),
+      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.SELLERS_FETCH_FAILED,
+      message: ERROR_MESSAGE.sellersFetchFailed,
       cause: catalogError,
     });
   });
@@ -241,9 +241,9 @@ describe('getSellersInPuppeteer', () => {
     mockValidateCatalogPage.mockRejectedValue(evaluateError);
 
     await expect(
-      getSellersInPuppeteer(mockPage as unknown as Page, catalogUrl, productName),
+      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.SELLERS_FETCH_FAILED,
+      message: ERROR_MESSAGE.sellersFetchFailed,
       cause: evaluateError,
     });
   });
