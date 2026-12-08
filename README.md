@@ -512,7 +512,7 @@ if (await isRestrictedPage(page)) {
 
 **1. 에러 메시지를 한 파일에 모으고, 이해하기 쉬운 말로 다듬었습니다.**
 
-메시지가 흩어져 있어 찾기 어렵고 중복이 생겨서, 사용자에게 보여줄 메시지를 `errorMessage.ts` 한 객체에 모았습니다. 원인이 된 값은 뒤에 괄호로 붙여, 어떤 값 때문에 실패했는지 알 수 있게 했습니다.
+메시지가 흩어져 있어 찾기 어렵고 중복이 생겨서, 사용자에게 보여줄 메시지를 `ERROR_MESSAGE.ts` 한 객체에 모았습니다. 원인이 된 값은 뒤에 괄호로 붙여, 어떤 값 때문에 실패했는지 알 수 있게 했습니다.
 
 메시지는 IPC를 거쳐 최종적으로 사용자에게 보이기 때문에, 문구는 이해하기 쉬운 말로 적었습니다.
 
@@ -522,12 +522,14 @@ if (await isRestrictedPage(page)) {
 | `'숫자로 변환할 수 없습니다.'`       | `'가격을 숫자로 변환할 수 없습니다.'`            |
 
 ```ts
-export const ERROR_MESSAGE = {
-  UNKNOWN_DELIVERY_FEE_TYPE: '알 수 없는 배송비 유형입니다.',
+const ERROR_MESSAGE = {
+  unknownDeliveryFeeType: '알 수 없는 배송비 유형입니다.',
   // ...
 } as const;
 
-throw new Error(`${ERROR_MESSAGE.UNKNOWN_DELIVERY_FEE_TYPE} (feeType: ${feeType})`);
+export default ERROR_MESSAGE;
+
+throw new Error(`${ERROR_MESSAGE.unknownDeliveryFeeType} (feeType: ${feeType})`);
 ```
 
 **2. 실패해도 멈추지 않고 결과로 돌려줬습니다.**
@@ -578,7 +580,7 @@ const fatalError = findErrorInCause(error, UnexpectedCatalogPageError); // 감�
 | 순회 시작 전 실패         | 화면에 아무것도 없음           | Header 아래 배너로 표시                        |
 | 문제 있는 시트 행         | 건너뛰거나 전체 중단           | 결과로 남기고 정상 행은 계속 처리              |
 | 한 행의 잘못된 칸         | 첫 번째 하나만 남음            | 모두 모아 renderer로 전달                      |
-| 사용자용 에러 메시지 위치 | 17개 파일에 문자열로 흩어짐    | `errorMessage.ts` 한 파일(키 17개)             |
+| 사용자용 에러 메시지 위치 | 17개 파일에 문자열로 흩어짐    | `ERROR_MESSAGE.ts` 한 파일(키 17개)            |
 | 접속 제한 판별            | 중간 함수마다 그대로 다시 던짐 | 마지막에 받는 곳에서 `findErrorInCause`로 확인 |
 
 - 콘솔 로그를 열지 않고도 화면에서 실패한 제품과 이유를 바로 확인할 수 있게 됐습니다.
