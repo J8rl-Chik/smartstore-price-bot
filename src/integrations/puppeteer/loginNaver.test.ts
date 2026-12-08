@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
-import loginNaver from './loginNaver.js';
-import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
+import loginNaver from './loginNaver';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
 
 const mockEvaluate = vi.fn();
 
@@ -12,7 +12,7 @@ const createMockPage = () => ({
   evaluate: mockEvaluate,
 });
 
-vi.mock('../../utils/delayRandomSeconds.js', () => ({ default: vi.fn() }));
+vi.mock('../../utils/delayRandomSeconds', () => ({ default: vi.fn() }));
 
 describe('loginNaver', () => {
   const naverAccount = { naverId: 'test-id', naverPassword: 'test-password' };

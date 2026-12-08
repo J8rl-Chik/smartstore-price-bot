@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import parseSellerItem, { collectSellerItemTexts } from './parseSellerItem.js';
-import { SELLER_ITEM_SELECTOR } from './getSellersInPuppeteer.js';
-import sellerItemsHTML from './_sellerItemsHTML.fixture.js';
+import parseSellerItem, { collectSellerItemTexts } from './parseSellerItem';
+import { SELLER_ITEM_SELECTOR } from './getSellersInPuppeteer';
+import sellerItemsHTML from './_sellerItemsHTML.fixture';
 
 describe('parseSellerItem', () => {
   const createSellerItemTexts = ({

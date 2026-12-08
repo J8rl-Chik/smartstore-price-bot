@@ -1,4 +1,4 @@
-import type DELIVERY_FEE_TYPE from './DELIVERY_FEE_TYPE.js';
+import type DELIVERY_FEE_TYPE from './DELIVERY_FEE_TYPE';
 
 export type DeliveryFeeType = (typeof DELIVERY_FEE_TYPE)[keyof typeof DELIVERY_FEE_TYPE];
 

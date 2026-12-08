@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import shuffleArray from './shuffleArray.js';
+import shuffleArray from './shuffleArray';
 
 describe('shuffleArray', () => {
   it('배열 요소들의 순서를 섞는다', () => {

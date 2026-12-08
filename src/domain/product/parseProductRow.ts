@@ -1,11 +1,11 @@
-import parseToNumberFromKRW from '../price/parseToNumberFromKRW.js';
-import validateFeeType from '../delivery/validateFeeType.js';
-import validateCatalogURL from './validateCatalogURL.js';
-import COLUMN from './common/COLUMN.js';
-import type { ColumnKey, ProductRow, ProductRowParseResult, RowValues } from './common/types.js';
-import DELIVERY_FEE_TYPE from '../delivery/common/DELIVERY_FEE_TYPE.js';
-import type { DeliveryFeeType } from '../delivery/common/types.js';
-import ERROR_MESSAGE from '../error/ERROR_MESSAGE.js';
+import parseToNumberFromKRW from '../price/parseToNumberFromKRW';
+import validateFeeType from '../delivery/validateFeeType';
+import validateCatalogURL from './validateCatalogURL';
+import COLUMN from './common/COLUMN';
+import type { ColumnKey, ProductRow, ProductRowParseResult, RowValues } from './common/types';
+import DELIVERY_FEE_TYPE from '../delivery/common/DELIVERY_FEE_TYPE';
+import type { DeliveryFeeType } from '../delivery/common/types';
+import ERROR_MESSAGE from '../error/ERROR_MESSAGE';
 
 type Price = Partial<Pick<ProductRow, 'freeDeliveryPrice' | 'productPrice' | 'baseFee'>>;
 

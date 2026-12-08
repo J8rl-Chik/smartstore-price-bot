@@ -2,9 +2,9 @@ import bcrypt from 'bcryptjs';
 
 import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
-} from './checkSmartStoreAPISucceeded.js';
-import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
-import type { CommerceAPICredentials } from '../../domain/settings/_type.js';
+} from './checkSmartStoreAPISucceeded';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
+import type { CommerceAPICredentials } from '../../domain/settings/_type';
 
 interface AccessTokenResult extends SmartStoreAPIResult {
   access_token: string;

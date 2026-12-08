@@ -1,4 +1,4 @@
-import type { ProductRow } from './common/types.js';
+import type { ProductRow } from './common/types';
 
 // 두 번째로 나온 순서대로, 이름마다 한 번씩 돌려준다.
 const findDuplicateProductNames = (productRows: ProductRow[]): string[] => {

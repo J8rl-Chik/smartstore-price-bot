@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import findDuplicateProductNames from './findDuplicateProductNames.js';
-import DELIVERY_FEE_TYPE from '../delivery/common/DELIVERY_FEE_TYPE.js';
-import type { ProductRow } from './common/types.js';
+import findDuplicateProductNames from './findDuplicateProductNames';
+import DELIVERY_FEE_TYPE from '../delivery/common/DELIVERY_FEE_TYPE';
+import type { ProductRow } from './common/types';
 
 const createProductRow = (name: string): ProductRow => ({
   name,

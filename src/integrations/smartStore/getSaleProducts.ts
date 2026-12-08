@@ -1,10 +1,10 @@
-import type { SaleProduct } from '../../domain/product/common/types.js';
-import generateAccessToken from './generateAccessToken.js';
+import type { SaleProduct } from '../../domain/product/common/types';
+import generateAccessToken from './generateAccessToken';
 import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
-} from './checkSmartStoreAPISucceeded.js';
-import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
-import type { CommerceAPICredentials } from '../../domain/settings/_type.js';
+} from './checkSmartStoreAPISucceeded';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
+import type { CommerceAPICredentials } from '../../domain/settings/_type';
 
 interface SaleProductsResult extends SmartStoreAPIResult {
   contents: SaleProduct[];
