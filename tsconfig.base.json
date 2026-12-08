@@ -14,5 +14,5 @@
     "composite": true,
     "skipLibCheck": true
   },
-  "include": ["src/domain/**/*.ts", "src/integrations/**/*.ts", "src/utils/**/*.ts", "src/*.ts"]
+  "include": ["src/domain/**/*.ts", "src/integrations/**/*.ts", "src/utils/**/*.ts"]
 }

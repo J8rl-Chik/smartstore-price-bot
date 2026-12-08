@@ -5,7 +5,7 @@ productName: smartstore-price-bot
 directories:
   # 아이콘 등 빌드용 리소스를 찾는 폴더
   buildResources: resources
-  # dist는 build:cli(tsc)의 출력 폴더라 겹치지 않게 따로 둔다.
+  # dist는 typecheck(tsc -p tsconfig.base.json)의 출력 폴더라 겹치지 않게 따로 둔다.
   output: release
 
 # electron-vite 빌드 결과만 넣는다. dependencies의 node_modules는 electron-builder가 따로 넣는다.
