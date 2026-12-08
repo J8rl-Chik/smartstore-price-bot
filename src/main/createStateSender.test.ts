@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type { WebContents } from 'electron';
-import { createStateSender } from './state';
+import createStateSender from './createStateSender';
 import type { TargetProductWithUpdate, UpdateState } from '../domain/product/common/types';
 
 const mockSend = vi.fn();

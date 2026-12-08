@@ -22,7 +22,7 @@ const initialState: UpdateState = {
  * 순회를 시작할 때마다 새로 만들어, 상태는 빈 초기 상태에서 시작하고 그 순회를 시작한 창에만 보낸다.
  * 이전 순회의 결과는 여기서 이어받지 않는다.
  */
-export const createStateSender = (sender: WebContents): StateSender => {
+const createStateSender = (sender: WebContents): StateSender => {
   let state = initialState;
 
   /**
@@ -48,3 +48,5 @@ export const createStateSender = (sender: WebContents): StateSender => {
 
   return { sendState, sendUpdate };
 };
+
+export default createStateSender;

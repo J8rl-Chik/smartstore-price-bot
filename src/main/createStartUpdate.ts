@@ -6,7 +6,7 @@ import findErrorInCause from '../utils/findErrorInCause';
 import createUpdateConfig from './createUpdateConfig';
 import fetchTargetProducts from './fetchTargetProducts';
 import updateTargetProductPrice from './updateTargetProductPrice';
-import { createStateSender } from './state';
+import createStateSender from './createStateSender';
 import { closeBrowser, getLoggedInPage, isPageClosed } from './browserSession';
 import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 import type { IpcInvoke } from '../preload/_type';
