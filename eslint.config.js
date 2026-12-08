@@ -1,5 +1,3 @@
-import js from '@eslint/js';
-import globals from 'globals';
 import { defineConfig } from 'eslint/config';
 import tseslint from '@electron-toolkit/eslint-config-ts';
 import eslintConfigPrettier from '@electron-toolkit/eslint-config-prettier';
@@ -156,13 +154,6 @@ const mixedCaseAcronymPattern = '(Api|Ipc|Url|Uri|Html|Http|Json|Xml|Css|Sql|Dom
 const upperSnakeCasePattern = '^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$|^[A-Z]{2,}$';
 
 export default defineConfig([
-  {
-    files: ['**/*.{js,mjs,cjs}'],
-    plugins: { js },
-    extends: ['js/recommended'],
-    languageOptions: { globals: { ...globals.browser, ...globals.node } },
-  },
-
   pluginSecurity.configs.recommended,
 
   /**
@@ -184,6 +175,7 @@ export default defineConfig([
   /**
    * 2. TypeScript 권장 규칙 적용
    * Electron 툴킷에서 제공하는 타입스크립트용 기본 표준 규칙들을 가져와 적용합니다.
+   * 툴킷 설정이 @eslint/js recommended와 browser·node 전역을 모든 파일(.js 포함)에 함께 켜므로 따로 넣지 않는다.
    */
   tseslint.configs.recommended,
 
