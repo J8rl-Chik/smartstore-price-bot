@@ -270,6 +270,14 @@ export default defineConfig([
         },
       },
     },
+    settings: {
+      /**
+       * eslint-plugin-import가 확장자 없는 상대 경로('./x')를 x.ts, x.tsx 파일로 풀게 한다.
+       * 없으면 import/extensions가 './x'를 풀지 못해 확장자가 빠졌다고 보고한다.
+       * 상대 경로로 import하는 .js 파일이 없어 .js는 넣지 않는다. 패키지 경로는 풀리지 않아도 이름으로 패키지라고 판정한다.
+       */
+      'import/resolver': { node: { extensions: ['.ts', '.tsx'] } },
+    },
     rules: {
       'prettier/prettier': [
         'error',
@@ -315,6 +323,14 @@ export default defineConfig([
 
       // Airbnb 10.9: import 경로에 webpack 로더 문법(style!css!...)을 쓰지 않는다.
       'import/no-webpack-loader-syntax': 'error',
+
+      /**
+       * Airbnb 10.10: 상대 경로 import에 .ts, .tsx 확장자를 쓰지 않는다.
+       * 패키지 import와 .json, .png?asset 같은 자산은 검사하지 않는다.
+       * airbnb-base의 js, mjs, jsx: 'never'는 넣지 않는다. 리졸버가 .ts, .tsx만 찾아 './x.js'를 풀지 못하므로
+       * 이 규칙으로는 .js를 잡을 수 없고, no-restricted-syntax 선택자가 대신 막는다.
+       */
+      'import/extensions': ['error', 'ignorePackages', { ts: 'never', tsx: 'never' }],
 
       // Airbnb 12.1: 속성 이름이 정해져 있으면 obj['key'] 대신 점 표기법을 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
       'dot-notation': ['error', { allowKeywords: true }],
@@ -488,6 +504,23 @@ export default defineConfig([
           selector:
             "Property[kind='get'], Property[kind='set'], MethodDefinition[kind='get'], MethodDefinition[kind='set']",
           message: 'getter/setter 대신 getVal()/setVal() 함수를 쓰세요. (Airbnb 24.2)',
+        },
+        {
+          /**
+           * Airbnb 10.10: 상대 경로의 .js 확장자를 막는다. import/extensions가 풀지 못하는 경로를 대신 잡는다.
+           * import/export 문, 동적 import(), vi.mock·vi.importActual 같은 vi 호출의 경로를 본다.
+           * esquery 정규식에는 /를 쓸 수 없어 "점으로 시작하고 .js로 끝나는 경로"로 상대 경로를 가린다.
+           */
+          selector: [
+            'ImportDeclaration',
+            'ExportNamedDeclaration',
+            'ExportAllDeclaration',
+            'ImportExpression',
+          ]
+            .map((type) => `${type}[source.value=/^\\..*\\.js$/]`)
+            .concat("CallExpression[callee.object.name='vi'][arguments.0.value=/^\\..*\\.js$/]")
+            .join(', '),
+          message: '상대 경로 import에 .js 확장자를 쓰지 마세요. (Airbnb 10.10)',
         },
       ],
     },
