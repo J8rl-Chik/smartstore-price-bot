@@ -142,7 +142,7 @@ const defaultExportMatchesFilename = {
         context.report({
           node,
           messageId: 'importName',
-          data: { name: node.local.name, fileName },
+          data: { fileName, name: node.local.name },
         });
       }
     },
