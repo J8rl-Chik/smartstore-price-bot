@@ -1,5 +1,5 @@
 import { safeStorage } from 'electron';
-import { ERROR_MESSAGE } from '../domain/error/errorMessage';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 import type { Settings, UpdateConfig } from '../domain/settings/_type';
 
 const decryptSecret = async (encryptedSecret: string): Promise<string> => {

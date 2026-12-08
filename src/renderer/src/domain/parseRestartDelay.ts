@@ -1,4 +1,4 @@
-import { ERROR_MESSAGE } from '../../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
 import type { ParsedRestartDelay } from './_type';
 
 /**

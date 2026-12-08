@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import parseProductDelay, { MIN_PRODUCT_DELAY_SECONDS } from './parseProductDelay';
-import { ERROR_MESSAGE } from '../../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
 
 it('최솟값 이상의 정수이면 초 단위 숫자로 만든다', () => {
   expect(parseProductDelay('30')).toEqual({ isValid: true, productDelaySeconds: 30 });

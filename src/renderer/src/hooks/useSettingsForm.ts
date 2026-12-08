@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ERROR_MESSAGE } from '../../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
 import tryCatch from '../../../utils/tryCatch';
 import parseAutoStartDelay from '../domain/parseAutoStartDelay';
 import parseProductDelay from '../domain/parseProductDelay';

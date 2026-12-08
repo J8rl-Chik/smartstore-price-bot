@@ -4,7 +4,7 @@ import ProgressBar from './ProgressBar';
 import RestartCountdown from './RestartCountdown';
 import StartButton from './StartButton';
 import StartUpdateErrorBanner from './StartUpdateErrorBanner';
-import { ERROR_MESSAGE } from '../../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
 import type { TargetProductsUpdate } from '../hooks/useTargetProductsUpdate';
 
 interface HomePageProps extends Omit<TargetProductsUpdate, 'startUpdate' | 'stopUpdate'> {

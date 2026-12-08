@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import generateAccessToken from './generateAccessToken.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 const mockFetch = vi.fn();
 const mockHashSync = vi.fn();

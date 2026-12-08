@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { renderHook } from 'vitest-browser-react';
 import useSettingsForm from './useSettingsForm';
-import { ERROR_MESSAGE } from '../../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
 import { MIN_PRODUCT_DELAY_SECONDS } from '../domain/parseProductDelay';
 import { DEFAULT_SETTINGS, readSettings, saveSettings } from '../domain/settingsStorage';
 import type { IpcInvoke, IpcListener } from '../../../preload/_type';

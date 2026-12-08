@@ -3,7 +3,7 @@ import type { WebContents } from 'electron';
 import createStartUpdate from './createStartUpdate';
 import createUpdateScheduler from './createUpdateScheduler';
 import { UnexpectedCatalogPageError } from '../integrations/puppeteer/validateCatalogPage';
-import { ERROR_MESSAGE } from '../domain/error/errorMessage';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 import type { UpdateState } from '../domain/product/common/types';
 import type { Settings, UpdateConfig } from '../domain/settings/_type';
 

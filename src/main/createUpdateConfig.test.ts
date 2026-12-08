@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import createUpdateConfig from './createUpdateConfig';
-import { ERROR_MESSAGE } from '../domain/error/errorMessage';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 import type { Settings } from '../domain/settings/_type';
 
 const mockDecryptStringAsync = vi.fn();

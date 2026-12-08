@@ -1,4 +1,4 @@
-import { ERROR_MESSAGE } from '../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE.js';
 
 type TryCatchResult<T> = { error: Error; value: null } | { error: null; value: T };
 

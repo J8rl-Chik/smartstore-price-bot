@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import validateFeeType from './validateFeeType.js';
-import { ERROR_MESSAGE } from '../error/errorMessage.js';
+import ERROR_MESSAGE from '../error/ERROR_MESSAGE.js';
 
 it('feeType이 무료면 "무료"를 반환한다.', () => {
   const freeFee = '무료';

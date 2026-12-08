@@ -1,5 +1,5 @@
 import { safeStorage } from 'electron';
-import { ERROR_MESSAGE } from '../domain/error/errorMessage';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 
 /**
  * 비밀값을 OS 키체인 기반으로 암호화해 base64 문자열로 돌려준다.

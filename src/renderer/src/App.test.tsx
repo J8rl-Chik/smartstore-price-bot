@@ -2,7 +2,7 @@ import { act } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import App from './App';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
 import { saveSettings } from './domain/settingsStorage';
 import type { UpdateState } from '../../domain/product/common/types';
 import type { IpcInvoke, IpcListener } from '../../preload/_type';

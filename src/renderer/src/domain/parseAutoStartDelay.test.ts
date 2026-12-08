@@ -3,7 +3,7 @@ import parseAutoStartDelay, {
   MAX_AUTO_START_DELAY_MINUTES,
   MIN_AUTO_START_DELAY_MINUTES,
 } from './parseAutoStartDelay';
-import { ERROR_MESSAGE } from '../../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
 
 it('범위 안의 정수이면 분 단위 숫자로 만든다', () => {
   expect(parseAutoStartDelay('5')).toEqual({ isValid: true, autoStartDelayMinutes: 5 });

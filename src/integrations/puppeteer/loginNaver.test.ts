@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
 import loginNaver from './loginNaver.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 const mockEvaluate = vi.fn();
 

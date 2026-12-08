@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import parseToNumberFromKRW from './parseToNumberFromKRW.js';
-import { ERROR_MESSAGE } from '../error/errorMessage.js';
+import ERROR_MESSAGE from '../error/ERROR_MESSAGE.js';
 
 it('₩ 기호와 콤마가 포함된 문자열을 숫자로 변환한다', () => {
   expect(parseToNumberFromKRW('₩1,000')).toBe(1000);

@@ -3,7 +3,7 @@ import checkSmartStoreApiSucceeded, {
   type SmartStoreApiResult,
 } from './checkSmartStoreApiSucceeded.js';
 import { DeliveryFee } from '../../domain/delivery/common/types.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 import type { CommerceApiCredentials } from '../../domain/settings/_type.js';
 
 interface UpdatePriceParam {

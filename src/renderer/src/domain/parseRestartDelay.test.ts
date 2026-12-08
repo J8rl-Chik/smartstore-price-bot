@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import parseRestartDelay, { MIN_RESTART_DELAY_MINUTES } from './parseRestartDelay';
-import { ERROR_MESSAGE } from '../../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
 
 it('비어 있으면 자동 재실행 없이 한 번만 순회하도록 null로 만든다', () => {
   expect(parseRestartDelay('')).toEqual({ isValid: true, restartDelayMinutes: null });

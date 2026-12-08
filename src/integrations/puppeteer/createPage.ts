@@ -1,7 +1,7 @@
 import puppeteerExtra, { type PuppeteerExtra } from 'puppeteer-extra';
 import StealthPlugin from 'puppeteer-extra-plugin-stealth';
 import type { Browser, Page, WindowBounds } from 'puppeteer';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 interface BrowserPage {
   browser: Browser;

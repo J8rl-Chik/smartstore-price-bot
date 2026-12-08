@@ -1,4 +1,4 @@
-import { ERROR_MESSAGE } from '../error/errorMessage.js';
+import ERROR_MESSAGE from '../error/ERROR_MESSAGE.js';
 
 const parseToNumberFromKRW = (krw: string): number => {
   const price = Number(krw.replaceAll(',', '').replaceAll('₩', ''));

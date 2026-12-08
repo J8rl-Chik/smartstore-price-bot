@@ -7,7 +7,7 @@ import validateCatalogPage, {
   isRestrictedPage,
   UnexpectedCatalogPageError,
 } from './validateCatalogPage.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 const restrictedMessage = '쇼핑 서비스 접속이 일시적';
 const loginMessage = '아이디 또는 전화번호';

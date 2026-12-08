@@ -5,7 +5,7 @@ import buildPriceWithDeliveryFee from '../domain/delivery/buildPriceWithDelivery
 import addVirtualPrice from '../domain/price/addVirtualPrice';
 import calculateTargetPrice from '../domain/price/calculateTargetPrice';
 import filterExcludedSellers from '../domain/seller/filterExcludedSellers';
-import { ERROR_MESSAGE } from '../domain/error/errorMessage';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 import type { TargetProduct, TargetProductUpdate } from '../domain/product/common/types';
 import type { CommerceApiCredentials } from '../domain/settings/_type';
 

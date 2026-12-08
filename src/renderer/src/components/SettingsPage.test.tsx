@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import SettingsPage from './SettingsPage';
-import { ERROR_MESSAGE } from '../../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
 import customRender from '../customRender';
 import { MIN_PRODUCT_DELAY_SECONDS } from '../domain/parseProductDelay';
 import { DEFAULT_SETTINGS, readSettings, saveSettings } from '../domain/settingsStorage';

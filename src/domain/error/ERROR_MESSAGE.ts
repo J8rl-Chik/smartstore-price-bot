@@ -3,7 +3,7 @@
  * main은 이 메시지로 에러를 던지고, 가장 바깥 에러의 메시지를 문자열 그대로 renderer에 보낸다.
  * 화면에서 같은 메시지로 보이는 에러는 키 하나로 합치고, 세부 원인은 에러의 cause로 남긴다.
  */
-export const ERROR_MESSAGE = {
+const ERROR_MESSAGE = {
   // Error가 아닌 값이 던져져 메시지를 알 수 없을 때 (utils/tryCatch)
   UNKNOWN_ERROR: '알 수 없는 에러가 발생했습니다.',
 
@@ -65,3 +65,5 @@ export const ERROR_MESSAGE = {
   ENCRYPTION_UNAVAILABLE: '이 환경에서는 비밀값을 암호화할 수 없어 저장하지 못했습니다.',
   SECRET_DECRYPT_FAILED: '저장한 비밀값을 읽지 못했습니다. 사용자 설정에서 다시 입력해주세요.',
 } as const;
+
+export default ERROR_MESSAGE;

@@ -8,7 +8,7 @@ import fetchTargetProducts from './fetchTargetProducts';
 import updateTargetProductPrice from './updateTargetProductPrice';
 import { createStateSender } from './state';
 import { closeBrowser, getLoggedInPage, isPageClosed } from './browserSession';
-import { ERROR_MESSAGE } from '../domain/error/errorMessage';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 import type { IpcInvoke } from '../preload/_type';
 import type { UpdateScheduler } from './createUpdateScheduler';
 

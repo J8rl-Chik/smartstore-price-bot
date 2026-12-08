@@ -6,7 +6,7 @@ import parseSellerItem, {
 } from './parseSellerItem.js';
 import type { Seller } from '../../domain/seller/_type.js';
 import validateCatalogPage from './validateCatalogPage.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 export const SELLER_ITEM_SELECTOR = '[class^="product_seller_info_wrap__"]';
 

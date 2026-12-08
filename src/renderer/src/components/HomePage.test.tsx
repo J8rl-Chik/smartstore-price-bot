@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import HomePage from './HomePage';
-import { ERROR_MESSAGE } from '../../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
 import customRender from '../customRender';
 import type { TargetProductWithUpdate } from '../../../domain/product/common/types';
 

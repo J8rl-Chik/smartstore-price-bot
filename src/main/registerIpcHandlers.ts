@@ -1,6 +1,6 @@
 import { ipcMain, type WebContents, type WebFrameMain } from 'electron';
 import { IpcInvoke } from '../preload/_type';
-import { ERROR_MESSAGE } from '../domain/error/errorMessage';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 import { getRendererOrigin } from './rendererURL';
 import {
   ENCRYPT_SECRET_CHANNEL,

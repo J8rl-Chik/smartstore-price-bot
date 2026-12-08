@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import createPage from './createPage.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 const { mockStealthPlugin, mockUse, mockLaunch, mockStealth } = vi.hoisted(() => {
   const mockDelete = vi.fn();

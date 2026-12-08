@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import checkSmartStoreApiSucceeded from './checkSmartStoreApiSucceeded.js';
-import { ERROR_MESSAGE } from '../../domain/error/errorMessage.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
 
 describe('checkSmartStoreApiSucceeded', () => {
   it('message가 없으면 통과한다(에러를 던지지 않는다)', () => {

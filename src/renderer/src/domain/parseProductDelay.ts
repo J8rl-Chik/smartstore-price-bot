@@ -1,4 +1,4 @@
-import { ERROR_MESSAGE } from '../../../domain/error/errorMessage';
+import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
 import type { ParsedProductDelay } from './_type';
 
 // 상품 간 대기 시간의 최솟값(초). 너무 빠르게 조회하면 네이버 쇼핑 접속 제한에 걸리므로 그 아래로는 받지 않는다.

@@ -5,7 +5,7 @@ import COLUMN from './common/COLUMN.js';
 import type { ColumnKey, ProductRow, ProductRowParseResult, RowValues } from './common/types.js';
 import DELIVERY_FEE_TYPE from '../delivery/common/DELIVERY_FEE_TYPE.js';
 import type { DeliveryFeeType } from '../delivery/common/types.js';
-import { ERROR_MESSAGE } from '../error/errorMessage.js';
+import ERROR_MESSAGE from '../error/ERROR_MESSAGE.js';
 
 type Price = Partial<Pick<ProductRow, 'freeDeliveryPrice' | 'productPrice' | 'baseFee'>>;
 
