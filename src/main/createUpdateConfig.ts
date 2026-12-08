@@ -22,7 +22,7 @@ const createUpdateConfig = async (settings: Settings): Promise<UpdateConfig> => 
 
     return {
       naverAccount: { naverPassword, naverId: settings.naverId },
-      commerceApiCredentials: { clientSecret, clientId: settings.clientId },
+      commerceAPICredentials: { clientSecret, clientId: settings.clientId },
       googleSheetConfig: {
         sheetId: settings.sheetId,
         sheetName: settings.sheetName,

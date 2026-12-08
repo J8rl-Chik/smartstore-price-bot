@@ -28,7 +28,7 @@ export interface NaverAccount {
 }
 
 // 커머스 API 토큰 발급에 쓰는 인증 정보
-export interface CommerceApiCredentials {
+export interface CommerceAPICredentials {
   clientId: string;
   clientSecret: string;
 }
@@ -46,6 +46,6 @@ export interface GoogleSheetConfig {
 // 순회 한 번을 실행할 때 쓰는 복호화된 설정. main 안에서만 쓰고 renderer로 보내지 않는다.
 export interface UpdateConfig {
   naverAccount: NaverAccount;
-  commerceApiCredentials: CommerceApiCredentials;
+  commerceAPICredentials: CommerceAPICredentials;
   googleSheetConfig: GoogleSheetConfig;
 }

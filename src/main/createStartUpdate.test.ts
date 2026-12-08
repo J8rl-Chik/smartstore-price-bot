@@ -41,7 +41,7 @@ vi.mock(import('./updateTargetProductPrice'), () => ({
 
 const updateConfig: UpdateConfig = {
   naverAccount: { naverId: 'naver-id', naverPassword: 'plain-password' },
-  commerceApiCredentials: { clientId: 'client-id', clientSecret: 'plain-client-secret' },
+  commerceAPICredentials: { clientId: 'client-id', clientSecret: 'plain-client-secret' },
   googleSheetConfig: {
     sheetId: 'sheet-id',
     sheetName: '상품 목록',
@@ -116,7 +116,7 @@ it('상품마다 로그인한 페이지, 상품, 내 스토어 이름, 인증 �
   await runStartUpdate();
 
   expect(mockFetchTargetProducts).toHaveBeenCalledWith(
-    updateConfig.commerceApiCredentials,
+    updateConfig.commerceAPICredentials,
     updateConfig.googleSheetConfig,
   );
   expect(mockUpdateTargetProductPrice).toHaveBeenNthCalledWith(
@@ -124,7 +124,7 @@ it('상품마다 로그인한 페이지, 상품, 내 스토어 이름, 인증 �
     fakePage,
     productA,
     '내 스토어',
-    updateConfig.commerceApiCredentials,
+    updateConfig.commerceAPICredentials,
     false,
   );
   expect(mockUpdateTargetProductPrice).toHaveBeenNthCalledWith(
@@ -132,7 +132,7 @@ it('상품마다 로그인한 페이지, 상품, 내 스토어 이름, 인증 �
     fakePage,
     productB,
     '내 스토어',
-    updateConfig.commerceApiCredentials,
+    updateConfig.commerceAPICredentials,
     false,
   );
 });
@@ -157,7 +157,7 @@ it('설정의 테스트 모드를 가격 수정에 넘긴다', async () => {
     fakePage,
     productA,
     '내 스토어',
-    updateConfig.commerceApiCredentials,
+    updateConfig.commerceAPICredentials,
     true,
   );
 });

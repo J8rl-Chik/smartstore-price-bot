@@ -5,21 +5,21 @@ import App from './App';
 import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
 import { saveSettings } from './domain/settingsStorage';
 import type { UpdateState } from '../../domain/product/common/types';
-import type { IpcInvoke, IpcListener } from '../../preload/_type';
+import type { IPCInvoke, IPCListener } from '../../preload/_type';
 import type { Settings } from '../../domain/settings/_type';
 
-const mockStartUpdate = vi.fn<IpcInvoke['startUpdate']>();
-const mockStopUpdate = vi.fn<IpcInvoke['stopUpdate']>();
-const mockOnUpdateState = vi.fn<IpcListener['onUpdateState']>();
-const mockIsOpenAtLoginEnabled = vi.fn<IpcInvoke['isOpenAtLoginEnabled']>();
+const mockStartUpdate = vi.fn<IPCInvoke['startUpdate']>();
+const mockStopUpdate = vi.fn<IPCInvoke['stopUpdate']>();
+const mockOnUpdateState = vi.fn<IPCListener['onUpdateState']>();
+const mockIsOpenAtLoginEnabled = vi.fn<IPCInvoke['isOpenAtLoginEnabled']>();
 
 window.api = {
   startUpdate: mockStartUpdate,
   stopUpdate: mockStopUpdate,
-  encryptSecret: vi.fn<IpcInvoke['encryptSecret']>(),
+  encryptSecret: vi.fn<IPCInvoke['encryptSecret']>(),
   isOpenAtLoginEnabled: mockIsOpenAtLoginEnabled,
-  setOpenAtLogin: vi.fn<IpcInvoke['setOpenAtLogin']>(),
-  isOpenedAtLogin: vi.fn<IpcInvoke['isOpenedAtLogin']>(),
+  setOpenAtLogin: vi.fn<IPCInvoke['setOpenAtLogin']>(),
+  isOpenedAtLogin: vi.fn<IPCInvoke['isOpenedAtLogin']>(),
   onUpdateState: mockOnUpdateState,
 };
 

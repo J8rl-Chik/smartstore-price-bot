@@ -1,7 +1,7 @@
 import { app, shell, BrowserWindow, session } from 'electron';
 import { join } from 'path';
 import { electronApp, optimizer, is } from '@electron-toolkit/utils';
-import registerIpcHandlers from './registerIpcHandlers';
+import registerIPCHandlers from './registerIPCHandlers';
 import { installExtension, REACT_DEVELOPER_TOOLS } from 'electron-devtools-installer';
 import { closeBrowser } from './browserSession';
 import { autoUpdater } from 'electron-updater';
@@ -97,7 +97,7 @@ app.whenReady().then(async () => {
     callback(false);
   });
 
-  registerIpcHandlers();
+  registerIPCHandlers();
 
   // 창이 app://renderer/ 주소를 불러올 수 있도록 창을 만들기 전에 등록한다.
   registerAppProtocol();

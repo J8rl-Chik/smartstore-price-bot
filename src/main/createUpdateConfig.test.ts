@@ -42,7 +42,7 @@ const settings: Settings = {
 it('암호문을 복호화해 순회에 쓸 설정을 만든다', async () => {
   await expect(createUpdateConfig(settings)).resolves.toEqual({
     naverAccount: { naverId: 'naver-id', naverPassword: 'plain-password' },
-    commerceApiCredentials: { clientId: 'client-id', clientSecret: 'plain-client-secret' },
+    commerceAPICredentials: { clientId: 'client-id', clientSecret: 'plain-client-secret' },
     googleSheetConfig: { sheetId: 'sheet-id', sheetName: '상품 목록', auth: { credentials } },
   });
 });

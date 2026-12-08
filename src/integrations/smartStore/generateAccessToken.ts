@@ -1,19 +1,19 @@
 import bcrypt from 'bcryptjs';
 
-import checkSmartStoreApiSucceeded, {
-  type SmartStoreApiResult,
-} from './checkSmartStoreApiSucceeded.js';
+import checkSmartStoreAPISucceeded, {
+  type SmartStoreAPIResult,
+} from './checkSmartStoreAPISucceeded.js';
 import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
-import type { CommerceApiCredentials } from '../../domain/settings/_type.js';
+import type { CommerceAPICredentials } from '../../domain/settings/_type.js';
 
-interface AccessTokenResult extends SmartStoreApiResult {
+interface AccessTokenResult extends SmartStoreAPIResult {
   access_token: string;
 }
 
 const generateAccessToken = async ({
   clientId,
   clientSecret,
-}: CommerceApiCredentials): Promise<string> => {
+}: CommerceAPICredentials): Promise<string> => {
   try {
     const timestamp = Date.now();
     const password = `${clientId}_${timestamp}`;
@@ -38,7 +38,7 @@ const generateAccessToken = async ({
 
     const result = (await response.json()) as AccessTokenResult;
 
-    checkSmartStoreApiSucceeded(result);
+    checkSmartStoreAPISucceeded(result);
 
     return result.access_token;
   } catch (error) {

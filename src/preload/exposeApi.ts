@@ -1,12 +1,12 @@
 /**
  * renderer(웹 페이지)가 안전하게 접근할 수 있는 API를 window 객체에 노출한다.
- * 진입점(index.ts)과 분리해 exposeApi를 함수로만 export한다.
+ * 진입점(index.ts)과 분리해 exposeAPI를 함수로만 export한다.
  * 진입점처럼 import하자마자 실행되면 테스트에서 electron mock을 준비하기 전에 실행되고, 호출 시점도 정할 수 없기 때문이다.
- * 이 파일을 import해도 아무것도 실행되지 않으므로, 테스트는 mock을 준비한 뒤 원하는 시점에 exposeApi()를 호출한다.
+ * 이 파일을 import해도 아무것도 실행되지 않으므로, 테스트는 mock을 준비한 뒤 원하는 시점에 exposeAPI()를 호출한다.
  */
 import { contextBridge, ipcRenderer } from 'electron';
 import type { UpdateState } from '../domain/product/common/types';
-import type { IpcInvoke, IpcListener } from './_type';
+import type { IPCInvoke, IPCListener } from './_type';
 import {
   ENCRYPT_SECRET_CHANNEL,
   IS_OPEN_AT_LOGIN_ENABLED_CHANNEL,
@@ -18,7 +18,7 @@ import {
 } from './ipcChannel';
 
 // 이 프로젝트에서 renderer에 직접 노출할 커스텀 API.
-const api: IpcInvoke & IpcListener = {
+const api: IPCInvoke & IPCListener = {
   // renderer -> main으로 'startUpdate' 요청을 보내 상품 목록 조회, 로그인, 가격 수정 순회를 시작한다.
   startUpdate: (settings) => ipcRenderer.invoke(START_UPDATE_CHANNEL, settings),
 
@@ -55,7 +55,7 @@ const api: IpcInvoke & IpcListener = {
  * 이 프로젝트는 contextIsolation을 끄지 않으므로 window 전역에 직접 할당하는 분기는 두지 않는다.
  * 꺼져 있으면 exposeInMainWorld가 예외를 던지고 콘솔에 로깅된다.
  */
-const exposeApi = (): void => {
+const exposeAPI = (): void => {
   try {
     /**
      * renderer에서 window.api 로 커스텀 API 사용 가능
@@ -67,4 +67,4 @@ const exposeApi = (): void => {
   }
 };
 
-export default exposeApi;
+export default exposeAPI;

@@ -58,7 +58,7 @@ const ERROR_MESSAGE = {
   // Windows 시작 프로그램 등록 (renderer/hooks/useSettingsForm)
   OPEN_AT_LOGIN_FAILED: 'Windows 시작 시 자동 실행 설정을 바꾸지 못했습니다.',
 
-  // IPC 발신자 검사 (main/registerIpcHandlers)
+  // IPC 발신자 검사 (main/registerIPCHandlers)
   IPC_SENDER_NOT_ALLOWED: '앱 화면이 아닌 곳에서 보낸 요청은 처리하지 않습니다.',
 
   // 비밀값 암호화·복호화 (main/encryptSecret, main/createUpdateConfig)

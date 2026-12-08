@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import registerIpcHandlers from './registerIpcHandlers';
+import registerIPCHandlers from './registerIPCHandlers';
 import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 
 const mockHandle = vi.fn();
@@ -74,7 +74,7 @@ const fakeScheduler = {};
 it('scheduler를 한 번만 만들어 startUpdate, stopUpdate 핸들러에 함께 넘긴다', () => {
   mockCreateUpdateScheduler.mockReturnValue(fakeScheduler);
 
-  registerIpcHandlers();
+  registerIPCHandlers();
 
   expect(mockCreateUpdateScheduler).toHaveBeenCalledOnce();
   expect(mockCreateStartUpdate).toHaveBeenCalledWith(fakeScheduler);
@@ -89,7 +89,7 @@ it('startUpdate 채널이 호출되면 설정과 요청한 창(sender)을 핸들
   const settings = { naverId: 'naver-id' };
   mockCreateStartUpdate.mockReturnValue(mockStartUpdate);
 
-  registerIpcHandlers();
+  registerIPCHandlers();
   await findRegisteredCallback('startUpdate')({ sender, senderFrame }, settings);
 
   expect(mockStartUpdate).toHaveBeenCalledWith(settings, sender);
@@ -98,7 +98,7 @@ it('startUpdate 채널이 호출되면 설정과 요청한 창(sender)을 핸들
 it('stopUpdate 채널이 호출되면 stopUpdate 핸들러를 호출한다', async () => {
   mockCreateStopUpdate.mockReturnValue(mockStopUpdate);
 
-  registerIpcHandlers();
+  registerIPCHandlers();
   await findRegisteredCallback('stopUpdate')({ senderFrame, sender: {} });
 
   expect(mockStopUpdate).toHaveBeenCalledOnce();
@@ -108,7 +108,7 @@ it('encryptSecret 채널이 호출되면 비밀값을 핸들러에 전달하고 
   const sender = { send: vi.fn() };
   mockEncryptSecret.mockResolvedValue('encrypted');
 
-  registerIpcHandlers();
+  registerIPCHandlers();
   const response = await findRegisteredCallback('encryptSecret')({ sender, senderFrame }, 'secret');
 
   expect(mockEncryptSecret).toHaveBeenCalledWith('secret', sender);
@@ -118,7 +118,7 @@ it('encryptSecret 채널이 호출되면 비밀값을 핸들러에 전달하고 
 it('isOpenAtLoginEnabled 채널이 호출되면 시작 프로그램 등록 여부를 응답한다', async () => {
   mockIsOpenAtLoginEnabled.mockReturnValue(true);
 
-  registerIpcHandlers();
+  registerIPCHandlers();
   const response = await findRegisteredCallback('isOpenAtLoginEnabled')({
     senderFrame,
     sender: {},
@@ -128,7 +128,7 @@ it('isOpenAtLoginEnabled 채널이 호출되면 시작 프로그램 등록 여�
 });
 
 it('setOpenAtLogin 채널이 호출되면 켤지 여부를 핸들러에 전달한다', async () => {
-  registerIpcHandlers();
+  registerIPCHandlers();
   await findRegisteredCallback('setOpenAtLogin')({ senderFrame, sender: {} }, true);
 
   expect(mockSetOpenAtLogin).toHaveBeenCalledWith(true);
@@ -137,7 +137,7 @@ it('setOpenAtLogin 채널이 호출되면 켤지 여부를 핸들러에 전달�
 it('isOpenedAtLogin 채널이 호출되면 시작 프로그램으로 켜졌는지를 응답한다', async () => {
   mockIsOpenedAtLogin.mockReturnValue(true);
 
-  registerIpcHandlers();
+  registerIPCHandlers();
   const response = await findRegisteredCallback('isOpenedAtLogin')({ senderFrame, sender: {} });
 
   expect(response).toBe(true);
@@ -146,7 +146,7 @@ it('isOpenedAtLogin 채널이 호출되면 시작 프로그램으로 켜졌는�
 it('주소(url)와 관계없이 renderer와 같은 origin에서 보낸 요청은 처리한다', async () => {
   mockCreateStopUpdate.mockReturnValue(mockStopUpdate);
 
-  registerIpcHandlers();
+  registerIPCHandlers();
 
   // about:blank로 연 자식 창은 url이 빈 문자열이고 origin은 부모 프레임의 origin이다.
   await findRegisteredCallback('stopUpdate')({
@@ -158,7 +158,7 @@ it('주소(url)와 관계없이 renderer와 같은 origin에서 보낸 요청은
 });
 
 it('외부 페이지에서 보낸 요청은 핸들러를 호출하지 않고 에러를 던진다', async () => {
-  registerIpcHandlers();
+  registerIPCHandlers();
 
   await expect(
     findRegisteredCallback('encryptSecret')(
@@ -170,7 +170,7 @@ it('외부 페이지에서 보낸 요청은 핸들러를 호출하지 않고 에
 });
 
 it('로컬 파일(file://)에서 보낸 요청은 처리하지 않는다', async () => {
-  registerIpcHandlers();
+  registerIPCHandlers();
 
   await expect(
     findRegisteredCallback('setOpenAtLogin')(
@@ -185,7 +185,7 @@ it('로컬 파일(file://)에서 보낸 요청은 처리하지 않는다', async
 });
 
 it('요청을 보낸 프레임이 이미 사라졌으면(null) 처리하지 않는다', async () => {
-  registerIpcHandlers();
+  registerIPCHandlers();
 
   await expect(
     findRegisteredCallback('isOpenedAtLogin')({ sender: {}, senderFrame: null }),
@@ -194,7 +194,7 @@ it('요청을 보낸 프레임이 이미 사라졌으면(null) 처리하지 않�
 });
 
 it('origin이 없는 프레임(sandbox, data: 등 "null" origin)에서 보낸 요청은 처리하지 않는다', async () => {
-  registerIpcHandlers();
+  registerIPCHandlers();
 
   await expect(
     findRegisteredCallback('isOpenAtLoginEnabled')({

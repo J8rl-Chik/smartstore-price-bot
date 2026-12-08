@@ -13,7 +13,7 @@ vi.mock(import('./generateAccessToken.js'), () => ({
 }));
 
 describe('getSaleProducts', () => {
-  const commerceApiCredentials = { clientId: 'test-client-id', clientSecret: 'test-client-secret' };
+  const commerceAPICredentials = { clientId: 'test-client-id', clientSecret: 'test-client-secret' };
 
   afterEach(() => {
     mockFetch.mockReset();
@@ -42,7 +42,7 @@ describe('getSaleProducts', () => {
       json: async () => ({ contents: [existingProduct, newProduct] }),
     });
 
-    await expect(getSaleProducts(commerceApiCredentials)).resolves.toEqual([
+    await expect(getSaleProducts(commerceAPICredentials)).resolves.toEqual([
       existingProduct,
       newProduct,
     ]);
@@ -52,9 +52,9 @@ describe('getSaleProducts', () => {
     mockGenerateAccessToken.mockResolvedValue('token-abc');
     mockFetch.mockResolvedValue({ json: async () => ({ contents: [] }) });
 
-    await getSaleProducts(commerceApiCredentials);
+    await getSaleProducts(commerceAPICredentials);
 
-    expect(mockGenerateAccessToken).toHaveBeenCalledWith(commerceApiCredentials);
+    expect(mockGenerateAccessToken).toHaveBeenCalledWith(commerceAPICredentials);
     expect(mockFetch).toHaveBeenCalledWith(
       'https://api.commerce.naver.com/external/v1/products/search',
       {
@@ -73,7 +73,7 @@ describe('getSaleProducts', () => {
 
     mockGenerateAccessToken.mockRejectedValue(tokenError);
 
-    await expect(getSaleProducts(commerceApiCredentials)).rejects.toMatchObject({
+    await expect(getSaleProducts(commerceAPICredentials)).rejects.toMatchObject({
       message: ERROR_MESSAGE.SALE_PRODUCTS_FETCH_FAILED,
       cause: tokenError,
     });
@@ -85,7 +85,7 @@ describe('getSaleProducts', () => {
     mockFetch.mockRejectedValue(networkError);
     mockGenerateAccessToken.mockResolvedValue('token-abc');
 
-    await expect(getSaleProducts(commerceApiCredentials)).rejects.toMatchObject({
+    await expect(getSaleProducts(commerceAPICredentials)).rejects.toMatchObject({
       message: ERROR_MESSAGE.SALE_PRODUCTS_FETCH_FAILED,
       cause: networkError,
     });
@@ -97,7 +97,7 @@ describe('getSaleProducts', () => {
     mockFetch.mockResolvedValue({ json: () => Promise.reject(parseError) });
     mockGenerateAccessToken.mockResolvedValue('token-abc');
 
-    await expect(getSaleProducts(commerceApiCredentials)).rejects.toMatchObject({
+    await expect(getSaleProducts(commerceAPICredentials)).rejects.toMatchObject({
       message: ERROR_MESSAGE.SALE_PRODUCTS_FETCH_FAILED,
       cause: parseError,
     });
@@ -109,7 +109,7 @@ describe('getSaleProducts', () => {
       json: () => Promise.resolve({ message: '유효하지 않은 요청입니다.' }),
     });
 
-    await expect(getSaleProducts(commerceApiCredentials)).rejects.toMatchObject({
+    await expect(getSaleProducts(commerceAPICredentials)).rejects.toMatchObject({
       message: ERROR_MESSAGE.SALE_PRODUCTS_FETCH_FAILED,
       cause: expect.objectContaining({
         message: `${ERROR_MESSAGE.SMART_STORE_API_FAILED} (message: 유효하지 않은 요청입니다.)`,

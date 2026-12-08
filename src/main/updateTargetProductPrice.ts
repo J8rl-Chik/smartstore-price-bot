@@ -7,14 +7,14 @@ import calculateTargetPrice from '../domain/price/calculateTargetPrice';
 import filterExcludedSellers from '../domain/seller/filterExcludedSellers';
 import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 import type { TargetProduct, TargetProductUpdate } from '../domain/product/common/types';
-import type { CommerceApiCredentials } from '../domain/settings/_type';
+import type { CommerceAPICredentials } from '../domain/settings/_type';
 
 // 판매처 조회부터 가격 수정까지 상품 하나를 처리하고, 수정 결과를 complete 상태로 반환한다.
 const updateTargetProductPrice = async (
   page: Page,
   targetProduct: TargetProduct,
   myStoreName: string,
-  commerceApiCredentials: CommerceApiCredentials,
+  commerceAPICredentials: CommerceAPICredentials,
   isDryRun: boolean,
 ): Promise<TargetProductUpdate> => {
   const sellers = await getSellersInPuppeteer(
@@ -69,7 +69,7 @@ const updateTargetProductPrice = async (
   }
 
   const result = await updatePrice({
-    commerceApiCredentials,
+    commerceAPICredentials,
     deliveryFee,
     salePrice,
     productNo: targetProduct.originProductNo,

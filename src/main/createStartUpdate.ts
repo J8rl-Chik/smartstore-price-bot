@@ -9,13 +9,13 @@ import updateTargetProductPrice from './updateTargetProductPrice';
 import createStateSender from './createStateSender';
 import { closeBrowser, getLoggedInPage, isPageClosed } from './browserSession';
 import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
-import type { IpcInvoke } from '../preload/_type';
+import type { IPCInvoke } from '../preload/_type';
 import type { UpdateScheduler } from './createUpdateScheduler';
 
 // ipcMain.handle에 등록하는 핸들러. 요청한 창(sender)은 renderer가 보낸 인자 뒤에 붙어 온다.
 type StartUpdateHandler = (
-  ...args: [...Parameters<IpcInvoke['startUpdate']>, WebContents]
-) => ReturnType<IpcInvoke['startUpdate']>;
+  ...args: [...Parameters<IPCInvoke['startUpdate']>, WebContents]
+) => ReturnType<IPCInvoke['startUpdate']>;
 
 /**
  * 상품 목록 조회, 로그인, 가격 수정 순회를 처리하는 startUpdate 핸들러를 만든다.
@@ -49,11 +49,11 @@ const createStartUpdate = (scheduler: UpdateScheduler): StartUpdateHandler => {
     let errorMessage: string | null = null;
 
     try {
-      const { naverAccount, commerceApiCredentials, googleSheetConfig } =
+      const { naverAccount, commerceAPICredentials, googleSheetConfig } =
         await createUpdateConfig(settings);
 
       const { targetProducts, invalidProductRows } = await fetchTargetProducts(
-        commerceApiCredentials,
+        commerceAPICredentials,
         googleSheetConfig,
       );
 
@@ -94,7 +94,7 @@ const createStartUpdate = (scheduler: UpdateScheduler): StartUpdateHandler => {
             page,
             targetProduct,
             settings.storeName,
-            commerceApiCredentials,
+            commerceAPICredentials,
             settings.isDryRun,
           ),
         );
