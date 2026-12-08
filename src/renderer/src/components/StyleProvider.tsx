@@ -58,8 +58,8 @@ const Style = createGlobalStyle`
   }
 
   body {
-    font-family: ${({ theme }) => theme.font.kr};
-    color: ${({ theme }) => theme.color.gray900};
+    font-family: ${theme.font.kr};
+    color: ${theme.color.gray900};
   }
 
   ul,
