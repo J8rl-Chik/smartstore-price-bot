@@ -149,6 +149,12 @@ const defaultExportMatchesFilename = {
   }),
 };
 
+// Airbnb 23.9: 첫 글자만 대문자인 약어(Api, Url) 뒤에 다른 단어가 오거나 이름이 끝나는 표기.
+const mixedCaseAcronymPattern = '(Api|Ipc|Url|Uri|Html|Http|Json|Xml|Css|Sql|Dom|Ui)([A-Z0-9_]|$)';
+
+// Airbnb 23.10: 대문자 스네이크(UPPER_KEY)나 대문자만으로 된 이름(FREE).
+const upperSnakeCasePattern = '^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$|^[A-Z]{2,}$';
+
 export default defineConfig([
   {
     files: ['**/*.{js,mjs,cjs}'],
@@ -523,20 +529,45 @@ export default defineConfig([
       ],
 
       /**
-       * Airbnb 23.9: 약어는 전부 대문자(catalogURL)나 전부 소문자(htmlText)로 쓴다. Api처럼 섞인 표기를 막는다.
-       * 목록에 있는 약어 뒤에 대문자·숫자·_가 오거나 이름이 끝날 때만 잡는다. Domain, Uint8Array 같은 단어는 통과한다.
-       * 복수형(catalogUrls), 소문자로 붙여 쓴 약어(exposeapi), 목록에 없는 약어는 잡지 못해 점검 세션에서 판단한다.
-       * Id는 약어로 보지 않는다(naverId). import한 외부 이름(IpcMainInvokeEvent)은 선언이 아니라 검사하지 않는다.
+       * 이름 규칙. 한 이름에는 가장 구체적인 선택자 하나만 적용되므로,
+       * 23.10 선택자에도 23.9 정규식을 함께 넣어 약어 검사가 빠지지 않게 한다.
        */
       '@typescript-eslint/naming-convention': [
         'error',
         {
+          /**
+           * Airbnb 23.9: 약어는 전부 대문자(catalogURL)나 전부 소문자(htmlText)로 쓴다. Api처럼 섞인 표기를 막는다.
+           * 목록에 있는 약어 뒤에 대문자·숫자·_가 오거나 이름이 끝날 때만 잡는다. Domain, Uint8Array는 통과한다.
+           * 복수형(catalogUrls), 소문자로 붙여 쓴 약어(exposeapi), 목록에 없는 약어는 점검 세션에서 판단한다.
+           * Id는 약어로 보지 않는다(naverId). import한 외부 이름(IpcMainInvokeEvent)은 선언이 아니라 검사하지 않는다.
+           */
           selector: ['variableLike', 'typeLike', 'memberLike'],
           format: null,
-          custom: {
-            regex: '(Api|Ipc|Url|Uri|Html|Http|Json|Xml|Css|Sql|Dom|Ui)([A-Z0-9_]|$)',
-            match: false,
-          },
+          custom: { regex: mixedCaseAcronymPattern, match: false },
+        },
+        {
+          // Airbnb 23.10: 대문자 이름은 export하는 상수에만 쓴다. export하지 않는 최상위 const는 대문자로 쓰지 않는다.
+          selector: 'variable',
+          modifiers: ['const', 'global'],
+          format: null,
+          custom: { regex: `${upperSnakeCasePattern}|${mixedCaseAcronymPattern}`, match: false },
+        },
+        {
+          // export하는 최상위 const(default export 포함)는 대문자를 허용하고 23.9 검사만 한다.
+          selector: 'variable',
+          modifiers: ['const', 'global', 'exported'],
+          format: null,
+          custom: { regex: mixedCaseAcronymPattern, match: false },
+        },
+        {
+          /**
+           * Airbnb 23.10: export한 객체도 대문자는 맨 위 이름에만 쓰고 하위 키는 camelCase로 쓴다.
+           * (ERROR_MESSAGE.unknownError)
+           * client_id, 'Content-Type'처럼 외부 API가 정한 키는 대문자 스네이크가 아니라 통과한다.
+           */
+          selector: 'objectLiteralProperty',
+          format: null,
+          custom: { regex: `${upperSnakeCasePattern}|${mixedCaseAcronymPattern}`, match: false },
         },
       ],
     },
