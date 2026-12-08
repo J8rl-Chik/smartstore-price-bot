@@ -480,6 +480,15 @@ export default defineConfig([
           selector: "CallExpression[callee.property.name='toString'][arguments.length=0]",
           message: 'toString() 대신 String()을 쓰세요. (Airbnb 22.2)',
         },
+        {
+          /**
+           * Airbnb 24.2: getter/setter는 값을 읽고 쓰는 것처럼 보여 부수 효과가 드러나지 않는다.
+           * 객체 리터럴(Property)과 클래스(MethodDefinition)의 get/set을 모두 잡는다.
+           */
+          selector:
+            "Property[kind='get'], Property[kind='set'], MethodDefinition[kind='get'], MethodDefinition[kind='set']",
+          message: 'getter/setter 대신 getVal()/setVal() 함수를 쓰세요. (Airbnb 24.2)',
+        },
       ],
     },
   },
