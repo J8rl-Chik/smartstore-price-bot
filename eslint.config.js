@@ -578,6 +578,20 @@ export default defineConfig([
           format: null,
           custom: { regex: `${upperSnakeCasePattern}|${mixedCaseAcronymPattern}`, match: false },
         },
+        {
+          /**
+           * Airbnb 24.3: 불리언 변수·매개변수·타입 속성은 is/has로 시작한다.
+           * styled-components transient prop은 $is/$has를 쓴다.
+           * 외부 API가 정한 객체 키(headless, openAtLogin)는 바꿀 수 없어 객체 리터럴은 검사하지 않는다.
+           * 불리언을 반환하는 함수 이름은 타입으로 검사할 수 없어 점검 세션에서 판단한다.
+           * 이 선택자가 더 구체적이라 23.9 정규식을 함께 넣는다.
+           */
+          selector: ['variable', 'parameter', 'typeProperty'],
+          types: ['boolean'],
+          format: null,
+          prefix: ['is', 'has', '$is', '$has'],
+          custom: { regex: mixedCaseAcronymPattern, match: false },
+        },
       ],
     },
   },
