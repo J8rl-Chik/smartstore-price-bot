@@ -1,5 +1,5 @@
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
-import delaySeconds from './delaySeconds.js';
+import delaySeconds from './delaySeconds';
 
 describe('delaySeconds', () => {
   vi.useFakeTimers();

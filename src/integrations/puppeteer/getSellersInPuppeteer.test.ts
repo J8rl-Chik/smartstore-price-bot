@@ -5,17 +5,17 @@ import getSellersInPuppeteer, {
   getSellerItemTexts,
   createReferer,
   SELLER_ITEM_SELECTOR,
-} from './getSellersInPuppeteer.js';
-import { UnexpectedCatalogPageError } from './validateCatalogPage.js';
-import { collectSellerItemTexts, type SellerItemTexts } from './parseSellerItem.js';
-import DELIVERY_FEE_TYPE from '../../domain/delivery/common/DELIVERY_FEE_TYPE.js';
-import type { Seller } from '../../domain/seller/_type.js';
-import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
+} from './getSellersInPuppeteer';
+import { UnexpectedCatalogPageError } from './validateCatalogPage';
+import { collectSellerItemTexts, type SellerItemTexts } from './parseSellerItem';
+import DELIVERY_FEE_TYPE from '../../domain/delivery/common/DELIVERY_FEE_TYPE';
+import type { Seller } from '../../domain/seller/_type';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
 
 const mockValidateCatalogPage = vi.fn();
 
-vi.mock('./validateCatalogPage.js', async () => {
-  const originalModule = await vi.importActual('./validateCatalogPage.js');
+vi.mock('./validateCatalogPage', async () => {
+  const originalModule = await vi.importActual('./validateCatalogPage');
 
   return {
     ...originalModule,
@@ -25,7 +25,7 @@ vi.mock('./validateCatalogPage.js', async () => {
 
 const mockParseSellerItem = vi.fn();
 
-vi.mock(import('./parseSellerItem.js'), async (importOriginal) => ({
+vi.mock(import('./parseSellerItem'), async (importOriginal) => ({
   ...(await importOriginal()),
   default: (...args: unknown[]) => mockParseSellerItem(...args),
 }));

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import findErrorInCause from './findErrorInCause.js';
+import findErrorInCause from './findErrorInCause';
 
 class TargetError extends Error {}
 

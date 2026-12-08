@@ -1,8 +1,8 @@
 import type { Page } from 'puppeteer';
 
-import delayRandomSeconds from '../../utils/delayRandomSeconds.js';
-import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
-import type { NaverAccount } from '../../domain/settings/_type.js';
+import delayRandomSeconds from '../../utils/delayRandomSeconds';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
+import type { NaverAccount } from '../../domain/settings/_type';
 
 const loginNaver = async (page: Page, { naverId, naverPassword }: NaverAccount): Promise<void> => {
   try {

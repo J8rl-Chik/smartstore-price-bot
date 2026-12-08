@@ -1,5 +1,5 @@
 import type { Page } from 'puppeteer';
-import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
 
 export const hasTextInBody = (text: string): boolean => document.body.innerText.includes(text);
 

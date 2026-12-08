@@ -1,10 +1,10 @@
-import generateAccessToken from './generateAccessToken.js';
+import generateAccessToken from './generateAccessToken';
 import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
-} from './checkSmartStoreAPISucceeded.js';
-import { DeliveryFee } from '../../domain/delivery/common/types.js';
-import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
-import type { CommerceAPICredentials } from '../../domain/settings/_type.js';
+} from './checkSmartStoreAPISucceeded';
+import { DeliveryFee } from '../../domain/delivery/common/types';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
+import type { CommerceAPICredentials } from '../../domain/settings/_type';
 
 interface UpdatePriceParam {
   commerceAPICredentials: CommerceAPICredentials;

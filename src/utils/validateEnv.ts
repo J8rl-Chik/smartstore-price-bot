@@ -1,4 +1,4 @@
-import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE.js';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 
 const validateEnv = (key: string): string => {
   // eslint-disable-next-line security/detect-object-injection

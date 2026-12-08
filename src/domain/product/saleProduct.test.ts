@@ -7,9 +7,9 @@ import {
   getSalePrice,
   getStockQuantity,
   isNewlyRegisteredProduct,
-} from './saleProduct.js';
-import type { ProductChannel, SaleProduct } from './common/types.js';
-import ERROR_MESSAGE from '../error/ERROR_MESSAGE.js';
+} from './saleProduct';
+import type { ProductChannel, SaleProduct } from './common/types';
+import ERROR_MESSAGE from '../error/ERROR_MESSAGE';
 
 const createSaleProduct = (productChannel: Partial<ProductChannel>): SaleProduct => ({
   channelProducts: [

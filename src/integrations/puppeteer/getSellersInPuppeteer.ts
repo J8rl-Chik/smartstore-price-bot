@@ -1,12 +1,9 @@
 import type { Page } from 'puppeteer';
 
-import parseSellerItem, {
-  collectSellerItemTexts,
-  type SellerItemTexts,
-} from './parseSellerItem.js';
-import type { Seller } from '../../domain/seller/_type.js';
-import validateCatalogPage from './validateCatalogPage.js';
-import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE.js';
+import parseSellerItem, { collectSellerItemTexts, type SellerItemTexts } from './parseSellerItem';
+import type { Seller } from '../../domain/seller/_type';
+import validateCatalogPage from './validateCatalogPage';
+import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
 
 export const SELLER_ITEM_SELECTOR = '[class^="product_seller_info_wrap__"]';
 

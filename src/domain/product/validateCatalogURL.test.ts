@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import validateCatalogURL from './validateCatalogURL.js';
-import ERROR_MESSAGE from '../error/ERROR_MESSAGE.js';
+import validateCatalogURL from './validateCatalogURL';
+import ERROR_MESSAGE from '../error/ERROR_MESSAGE';
 
 it('네이버 쇼핑 카탈로그 주소면 그대로 반환한다', () => {
   const catalogURL = 'https://search.shopping.naver.com/catalog/60675915720';

@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import isManualTestRun from './isManualTestRun.js';
+import isManualTestRun from './isManualTestRun';
 
 describe('isManualTestRun', () => {
   const originalArgv1 = process.argv[1];

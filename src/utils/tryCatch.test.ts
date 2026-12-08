@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import tryCatch from './tryCatch.js';
-import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE.js';
+import tryCatch from './tryCatch';
+import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
 
 it('Promise가 resolve되면 error는 null, value는 resolve된 값을 반환한다', async () => {
   expect(await tryCatch(Promise.resolve('값'))).toEqual({ error: null, value: '값' });

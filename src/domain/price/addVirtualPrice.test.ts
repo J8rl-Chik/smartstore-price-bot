@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import addVirtualPrice from './addVirtualPrice.js';
+import addVirtualPrice from './addVirtualPrice';
 
 const prices = [11000, 9000];
 
