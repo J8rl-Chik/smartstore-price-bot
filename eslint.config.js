@@ -521,6 +521,24 @@ export default defineConfig([
           allowNullableBoolean: true,
         },
       ],
+
+      /**
+       * Airbnb 23.9: 약어는 전부 대문자(catalogURL)나 전부 소문자(htmlText)로 쓴다. Api처럼 섞인 표기를 막는다.
+       * 목록에 있는 약어 뒤에 대문자·숫자·_가 오거나 이름이 끝날 때만 잡는다. Domain, Uint8Array 같은 단어는 통과한다.
+       * 복수형(catalogUrls), 소문자로 붙여 쓴 약어(exposeapi), 목록에 없는 약어는 잡지 못해 점검 세션에서 판단한다.
+       * Id는 약어로 보지 않는다(naverId). import한 외부 이름(IpcMainInvokeEvent)은 선언이 아니라 검사하지 않는다.
+       */
+      '@typescript-eslint/naming-convention': [
+        'error',
+        {
+          selector: ['variableLike', 'typeLike', 'memberLike'],
+          format: null,
+          custom: {
+            regex: '(Api|Ipc|Url|Uri|Html|Http|Json|Xml|Css|Sql|Dom|Ui)([A-Z0-9_]|$)',
+            match: false,
+          },
+        },
+      ],
     },
   },
 ]);
