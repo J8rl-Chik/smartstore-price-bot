@@ -9,6 +9,7 @@ import eslintPluginReactHooks from 'eslint-plugin-react-hooks';
 import eslintPluginReactRefresh from 'eslint-plugin-react-refresh';
 import pluginSecurity from 'eslint-plugin-security';
 import stylistic from '@stylistic/eslint-plugin';
+import path from 'node:path';
 
 // /* eslint-disable */ 같은 지시문 주석. 블록 주석으로만 쓸 수 있다.
 const directiveCommentPattern = /^\s*(eslint|global|globals|exported)\b/;
@@ -81,6 +82,71 @@ const blankLineAfterBlockMember = {
       ArrayExpression: (node) => checkMembers(node.elements),
     };
   },
+};
+
+// 파일명에서 앞의 _와 첫 . 뒤(.test, .fixture, 확장자)를 뺀 이름. (_sellerItemsHTML.fixture.ts → sellerItemsHTML)
+const getBaseFileName = (filePath) => path.basename(filePath).split('.')[0].replace(/^_/, '');
+
+/**
+ * export default 뒤의 이름. memo(ProductTableRow)처럼 감싸서 내보내면 첫 인자의 이름을 본다.
+ * 이름이 없으면 undefined를 돌려주고, 그 경우는 import/no-anonymous-default-export가 막는다.
+ */
+const getDefaultExportName = (declaration) => {
+  if (declaration.type === 'Identifier') {
+    return declaration.name;
+  }
+
+  if (declaration.type === 'CallExpression') {
+    const [firstArgument] = declaration.arguments;
+
+    return firstArgument?.type === 'Identifier' ? firstArgument.name : undefined;
+  }
+
+  return declaration.id?.name;
+};
+
+/**
+ * 상대 경로 중 svg, css 같은 자산을 뺀 것을 모듈로 본다. 자산은 export 이름이 없어 비교하지 않는다.
+ * ./x.fixture처럼 확장자를 생략한 경로도 있어 허용 목록이 아니라 자산 목록으로 거른다.
+ */
+const isRelativeModulePath = (source) =>
+  source.startsWith('.') && !/\.(svg|png|jpe?g|gif|webp|ico|css|json|html)$/.test(source);
+
+/**
+ * Airbnb 23.6: default export 이름, 가져오는 쪽의 이름, 파일명을 같게 맞춘다.
+ * 23.6을 검사하는 ESLint 규칙이 없어 export하는 쪽과 상대 경로로 가져오는 쪽을 직접 비교한다.
+ */
+const defaultExportMatchesFilename = {
+  meta: {
+    type: 'suggestion',
+    messages: {
+      exportName: 'default export 이름({{name}})을 파일명({{fileName}})과 맞추세요. (Airbnb 23.6)',
+      importName: '가져오는 이름({{name}})을 파일명({{fileName}})과 맞추세요. (Airbnb 23.6)',
+    },
+  },
+  create: (context) => ({
+    ExportDefaultDeclaration: (node) => {
+      const name = getDefaultExportName(node.declaration);
+      const fileName = getBaseFileName(context.filename);
+
+      if (name !== undefined && name !== fileName) {
+        context.report({ node, messageId: 'exportName', data: { name, fileName } });
+      }
+    },
+
+    ImportDefaultSpecifier: (node) => {
+      const source = node.parent.source.value;
+      const fileName = getBaseFileName(source);
+
+      if (isRelativeModulePath(source) && node.local.name !== fileName) {
+        context.report({
+          node,
+          messageId: 'importName',
+          data: { name: node.local.name, fileName },
+        });
+      }
+    },
+  }),
 };
 
 export default defineConfig([
@@ -194,6 +260,7 @@ export default defineConfig([
         rules: {
           'no-single-line-block-comment': noSingleLineBlockComment,
           'blank-line-after-block-member': blankLineAfterBlockMember,
+          'default-export-matches-filename': defaultExportMatchesFilename,
         },
       },
     },
@@ -408,6 +475,23 @@ export default defineConfig([
           message: 'toString() 대신 String()을 쓰세요. (Airbnb 22.2)',
         },
       ],
+    },
+  },
+
+  /**
+   * default export 이름 규칙. 설정 파일(eslint.config.js 등)은 도구가 이름 없는 default export를 요구하므로 src만 검사한다.
+   */
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      // Airbnb 10.6: export가 하나뿐인 파일은 default export를 쓴다. 타입을 export하는 파일은 규칙이 검사하지 않는다.
+      'import/prefer-default-export': 'error',
+
+      // Airbnb 23.6: 이름 없는 default export는 파일명과 비교할 수 없으므로 막는다. memo(X) 같은 호출은 기본값대로 허용한다.
+      'import/no-anonymous-default-export': 'error',
+
+      // Airbnb 23.6: default export 이름과 상대 경로로 가져오는 이름을 파일명과 맞춘다.
+      'local/default-export-matches-filename': 'error',
     },
   },
 
