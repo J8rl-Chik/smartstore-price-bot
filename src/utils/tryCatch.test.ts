@@ -16,6 +16,6 @@ it('Error가 아닌 값이 reject되면 알 수 없는 에러 메시지의 Error
   const { error, value } = await tryCatch(Promise.reject('문자열 에러'));
 
   expect(error).toBeInstanceOf(Error);
-  expect(error).toMatchObject({ message: ERROR_MESSAGE.UNKNOWN_ERROR, cause: '문자열 에러' });
+  expect(error).toMatchObject({ message: ERROR_MESSAGE.unknownError, cause: '문자열 에러' });
   expect(value).toBeNull();
 });

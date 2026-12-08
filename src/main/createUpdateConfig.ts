@@ -30,7 +30,7 @@ const createUpdateConfig = async (settings: Settings): Promise<UpdateConfig> => 
       },
     };
   } catch {
-    throw new Error(ERROR_MESSAGE.SECRET_DECRYPT_FAILED);
+    throw new Error(ERROR_MESSAGE.secretDecryptFailed);
   }
 };
 

@@ -187,7 +187,7 @@ const useSettingsForm = (): SettingsFormState => {
       setIsSaved(true);
     } catch {
       // IPC 에러 메시지에는 Electron이 채널 정보를 덧붙이므로, 화면에는 정해 둔 메시지를 보여준다.
-      setSaveErrorMessage(ERROR_MESSAGE.ENCRYPTION_UNAVAILABLE);
+      setSaveErrorMessage(ERROR_MESSAGE.encryptionUnavailable);
 
       return;
     }
@@ -196,7 +196,7 @@ const useSettingsForm = (): SettingsFormState => {
     const { error: openAtLoginError } = await tryCatch(window.api.setOpenAtLogin(isOpenAtLogin));
 
     if (openAtLoginError) {
-      setSaveErrorMessage(ERROR_MESSAGE.OPEN_AT_LOGIN_FAILED);
+      setSaveErrorMessage(ERROR_MESSAGE.openAtLoginFailed);
     }
   };
 

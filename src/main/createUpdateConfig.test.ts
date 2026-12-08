@@ -50,7 +50,7 @@ it('암호문을 복호화해 순회에 쓸 설정을 만든다', async () => {
 it('복호화에 실패하면 다시 입력하라는 에러를 던진다', async () => {
   mockDecryptStringAsync.mockRejectedValue(new Error('복호화 실패'));
 
-  await expect(createUpdateConfig(settings)).rejects.toThrow(ERROR_MESSAGE.SECRET_DECRYPT_FAILED);
+  await expect(createUpdateConfig(settings)).rejects.toThrow(ERROR_MESSAGE.secretDecryptFailed);
 });
 
 it('서비스 계정 키가 JSON이 아니면 키 내용을 에러에 남기지 않는다', async () => {
@@ -60,6 +60,6 @@ it('서비스 계정 키가 JSON이 아니면 키 내용을 에러에 남기지 
   }).catch((rejectedError: unknown) => rejectedError);
 
   expect(error).toBeInstanceOf(Error);
-  expect((error as Error).message).toBe(ERROR_MESSAGE.SECRET_DECRYPT_FAILED);
+  expect((error as Error).message).toBe(ERROR_MESSAGE.secretDecryptFailed);
   expect((error as Error).cause).toBeUndefined();
 });

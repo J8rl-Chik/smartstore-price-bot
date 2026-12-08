@@ -33,7 +33,7 @@ const getSaleProducts = async (
 
     return result.contents;
   } catch (error) {
-    throw new Error(ERROR_MESSAGE.SALE_PRODUCTS_FETCH_FAILED, { cause: error });
+    throw new Error(ERROR_MESSAGE.saleProductsFetchFailed, { cause: error });
   }
 };
 

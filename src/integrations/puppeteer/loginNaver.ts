@@ -34,7 +34,7 @@ const loginNaver = async (page: Page, { naverId, naverPassword }: NaverAccount):
 
     await delayRandomSeconds(2, 3);
   } catch (error) {
-    throw new Error(ERROR_MESSAGE.NAVER_LOGIN_FAILED, { cause: error });
+    throw new Error(ERROR_MESSAGE.naverLoginFailed, { cause: error });
   }
 };
 

@@ -181,7 +181,7 @@ test('순회 간격이 잘못되면 실패 이유를 보여주고 저장하지 �
   await screen.getByLabelText(/순회 간격/).fill('0');
   await screen.getByRole('button', { name: '저장' }).click();
 
-  await expect.element(screen.getByText(ERROR_MESSAGE.RESTART_DELAY_TOO_SHORT)).toBeVisible();
+  await expect.element(screen.getByText(ERROR_MESSAGE.restartDelayTooShort)).toBeVisible();
   expect(readSettings()).toEqual(DEFAULT_SETTINGS);
 });
 
@@ -191,7 +191,7 @@ test('상품 간 대기 시간이 잘못되면 실패 이유를 보여주고 저
   await screen.getByLabelText(/상품 간 대기 시간/).fill('1');
   await screen.getByRole('button', { name: '저장' }).click();
 
-  await expect.element(screen.getByText(ERROR_MESSAGE.PRODUCT_DELAY_TOO_SHORT)).toBeVisible();
+  await expect.element(screen.getByText(ERROR_MESSAGE.productDelayTooShort)).toBeVisible();
   expect(readSettings()).toEqual(DEFAULT_SETTINGS);
 });
 
@@ -244,7 +244,7 @@ test('암호화에 실패하면 실패 이유를 보여주고 저장하지 않�
   await screen.getByLabelText('네이버 비밀번호').fill('plain-password');
   await screen.getByRole('button', { name: '저장' }).click();
 
-  await expect.element(screen.getByText(ERROR_MESSAGE.ENCRYPTION_UNAVAILABLE)).toBeVisible();
+  await expect.element(screen.getByText(ERROR_MESSAGE.encryptionUnavailable)).toBeVisible();
   expect(readSettings()).toEqual(DEFAULT_SETTINGS);
 });
 
@@ -321,7 +321,7 @@ test('시작 대기 시간이 잘못되면 실패 이유를 보여주고 저장�
   await screen.getByLabelText(/시작 대기 시간/).fill('61');
   await screen.getByRole('button', { name: '저장' }).click();
 
-  await expect.element(screen.getByText(ERROR_MESSAGE.AUTO_START_DELAY_OUT_OF_RANGE)).toBeVisible();
+  await expect.element(screen.getByText(ERROR_MESSAGE.autoStartDelayOutOfRange)).toBeVisible();
   expect(readSettings()).toEqual(DEFAULT_SETTINGS);
   expect(mockSetOpenAtLogin).not.toHaveBeenCalled();
 });
@@ -356,7 +356,7 @@ test('입력 검사에 실패하면 저장 완료 문구를 보여주지 않는�
   await screen.getByLabelText(/순회 간격/).fill('0');
   await screen.getByRole('button', { name: '저장' }).click();
 
-  await expect.element(screen.getByText(ERROR_MESSAGE.RESTART_DELAY_TOO_SHORT)).toBeVisible();
+  await expect.element(screen.getByText(ERROR_MESSAGE.restartDelayTooShort)).toBeVisible();
   await expect.element(screen.getByText('저장했습니다.')).not.toBeInTheDocument();
 });
 
@@ -369,7 +369,7 @@ test('저장은 했지만 자동 실행 설정에 실패하면 저장 완료 문
   await screen.getByText(/자동 실행/).click();
   await screen.getByRole('button', { name: '저장' }).click();
 
-  await expect.element(screen.getByText(ERROR_MESSAGE.OPEN_AT_LOGIN_FAILED)).toBeVisible();
+  await expect.element(screen.getByText(ERROR_MESSAGE.openAtLoginFailed)).toBeVisible();
   await expect.element(screen.getByRole('status')).toHaveTextContent('저장했습니다.');
   expect(readSettings().naverId).toBe('naver-id');
 });

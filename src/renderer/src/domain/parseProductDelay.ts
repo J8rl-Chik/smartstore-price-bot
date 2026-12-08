@@ -9,11 +9,11 @@ const parseProductDelay = (input: string): ParsedProductDelay => {
   const productDelaySeconds = Number(input.trim());
 
   if (!Number.isInteger(productDelaySeconds)) {
-    return { isValid: false, errorMessage: ERROR_MESSAGE.PRODUCT_DELAY_NOT_INTEGER };
+    return { isValid: false, errorMessage: ERROR_MESSAGE.productDelayNotInteger };
   }
 
   if (productDelaySeconds < MIN_PRODUCT_DELAY_SECONDS) {
-    return { isValid: false, errorMessage: ERROR_MESSAGE.PRODUCT_DELAY_TOO_SHORT };
+    return { isValid: false, errorMessage: ERROR_MESSAGE.productDelayTooShort };
   }
 
   return { productDelaySeconds, isValid: true };

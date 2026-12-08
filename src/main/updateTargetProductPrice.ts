@@ -24,7 +24,7 @@ const updateTargetProductPrice = async (
   );
 
   if (sellers.length === 0) {
-    throw new Error(`${ERROR_MESSAGE.SELLERS_EMPTY} (name: ${targetProduct.name})`);
+    throw new Error(`${ERROR_MESSAGE.sellersEmpty} (name: ${targetProduct.name})`);
   }
 
   const filteredSellers = filterExcludedSellers(sellers, [

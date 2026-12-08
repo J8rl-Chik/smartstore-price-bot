@@ -37,7 +37,7 @@ const handleIPC = <E extends keyof IPCInvoke>(
   // ipcMain.handle 콜백의 첫 번째 인자(IpcMainInvokeEvent)는 렌더러가 보낸 값이 아니므로 sender만 꺼내 handler에 전달한다.
   ipcMain.handle(event, async (ipcEvent, ...args) => {
     if (!isTrustedSender(ipcEvent.senderFrame)) {
-      throw new Error(ERROR_MESSAGE.IPC_SENDER_NOT_ALLOWED);
+      throw new Error(ERROR_MESSAGE.ipcSenderNotAllowed);
     }
 
     return handler(...(args as Parameters<IPCInvoke[E]>), ipcEvent.sender);

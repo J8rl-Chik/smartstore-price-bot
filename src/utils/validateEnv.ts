@@ -5,7 +5,7 @@ const validateEnv = (key: string): string => {
   const value = process.env[key];
 
   if (value === undefined || value === '') {
-    throw new Error(`${ERROR_MESSAGE.ENV_NOT_SET} (key: ${key})`);
+    throw new Error(`${ERROR_MESSAGE.envNotSet} (key: ${key})`);
   }
 
   return value;

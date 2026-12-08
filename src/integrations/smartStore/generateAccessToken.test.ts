@@ -64,7 +64,7 @@ describe('generateAccessToken', () => {
     mockFetch.mockRejectedValue(networkError);
 
     await expect(generateAccessToken(commerceAPICredentials)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.ACCESS_TOKEN_FAILED,
+      message: ERROR_MESSAGE.accessTokenFailed,
       cause: networkError,
     });
   });
@@ -75,7 +75,7 @@ describe('generateAccessToken', () => {
     mockFetch.mockResolvedValue({ json: async () => Promise.reject(parseError) });
 
     await expect(generateAccessToken(commerceAPICredentials)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.ACCESS_TOKEN_FAILED,
+      message: ERROR_MESSAGE.accessTokenFailed,
       cause: parseError,
     });
   });
@@ -88,7 +88,7 @@ describe('generateAccessToken', () => {
     });
 
     await expect(generateAccessToken(commerceAPICredentials)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.ACCESS_TOKEN_FAILED,
+      message: ERROR_MESSAGE.accessTokenFailed,
       cause: signingError,
     });
   });
@@ -99,9 +99,9 @@ describe('generateAccessToken', () => {
     });
 
     await expect(generateAccessToken(commerceAPICredentials)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.ACCESS_TOKEN_FAILED,
+      message: ERROR_MESSAGE.accessTokenFailed,
       cause: expect.objectContaining({
-        message: `${ERROR_MESSAGE.SMART_STORE_API_FAILED} (message: 유효하지 않은 클라이언트입니다.)`,
+        message: `${ERROR_MESSAGE.smartStoreAPIFailed} (message: 유효하지 않은 클라이언트입니다.)`,
       }),
     });
   });

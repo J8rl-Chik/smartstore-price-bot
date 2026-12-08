@@ -165,7 +165,7 @@ it('외부 페이지에서 보낸 요청은 핸들러를 호출하지 않고 에
       { sender: {}, senderFrame: { origin: 'https://example.com', url: 'https://example.com/' } },
       'secret',
     ),
-  ).rejects.toThrow(ERROR_MESSAGE.IPC_SENDER_NOT_ALLOWED);
+  ).rejects.toThrow(ERROR_MESSAGE.ipcSenderNotAllowed);
   expect(mockEncryptSecret).not.toHaveBeenCalled();
 });
 
@@ -180,7 +180,7 @@ it('로컬 파일(file://)에서 보낸 요청은 처리하지 않는다', async
       },
       true,
     ),
-  ).rejects.toThrow(ERROR_MESSAGE.IPC_SENDER_NOT_ALLOWED);
+  ).rejects.toThrow(ERROR_MESSAGE.ipcSenderNotAllowed);
   expect(mockSetOpenAtLogin).not.toHaveBeenCalled();
 });
 
@@ -189,7 +189,7 @@ it('요청을 보낸 프레임이 이미 사라졌으면(null) 처리하지 않�
 
   await expect(
     findRegisteredCallback('isOpenedAtLogin')({ sender: {}, senderFrame: null }),
-  ).rejects.toThrow(ERROR_MESSAGE.IPC_SENDER_NOT_ALLOWED);
+  ).rejects.toThrow(ERROR_MESSAGE.ipcSenderNotAllowed);
   expect(mockIsOpenedAtLogin).not.toHaveBeenCalled();
 });
 
@@ -201,6 +201,6 @@ it('origin이 없는 프레임(sandbox, data: 등 "null" origin)에서 보낸 �
       sender: {},
       senderFrame: { origin: 'null', url: 'about:srcdoc' },
     }),
-  ).rejects.toThrow(ERROR_MESSAGE.IPC_SENDER_NOT_ALLOWED);
+  ).rejects.toThrow(ERROR_MESSAGE.ipcSenderNotAllowed);
   expect(mockIsOpenAtLoginEnabled).not.toHaveBeenCalled();
 });

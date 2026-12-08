@@ -152,7 +152,7 @@ describe('getSellersInPuppeteer', () => {
     name,
     price: 1000,
     deliveryFee: 0,
-    deliveryFeeType: DELIVERY_FEE_TYPE.FREE,
+    deliveryFeeType: DELIVERY_FEE_TYPE.free,
   });
 
   it('수집한 텍스트를 parseSellerItem으로 변환한 뒤 하나의 배열로 합친다', async () => {
@@ -198,7 +198,7 @@ describe('getSellersInPuppeteer', () => {
     await expect(
       getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.SELLERS_FETCH_FAILED,
+      message: ERROR_MESSAGE.sellersFetchFailed,
       cause: gotoError,
     });
   });
@@ -214,7 +214,7 @@ describe('getSellersInPuppeteer', () => {
     await expect(
       getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.SELLERS_FETCH_FAILED,
+      message: ERROR_MESSAGE.sellersFetchFailed,
       cause: parseError,
     });
   });
@@ -229,7 +229,7 @@ describe('getSellersInPuppeteer', () => {
     await expect(
       getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.SELLERS_FETCH_FAILED,
+      message: ERROR_MESSAGE.sellersFetchFailed,
       cause: catalogError,
     });
   });
@@ -243,7 +243,7 @@ describe('getSellersInPuppeteer', () => {
     await expect(
       getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.SELLERS_FETCH_FAILED,
+      message: ERROR_MESSAGE.sellersFetchFailed,
       cause: evaluateError,
     });
   });

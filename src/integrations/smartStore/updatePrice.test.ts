@@ -161,7 +161,7 @@ it('accessToken 발급이 실패하면 원인을 보존한 채 에러를 던진�
       salePrice: 50000,
     }),
   ).rejects.toMatchObject({
-    message: ERROR_MESSAGE.PRICE_UPDATE_FAILED,
+    message: ERROR_MESSAGE.priceUpdateFailed,
     cause: tokenError,
   });
 });
@@ -179,7 +179,7 @@ it('원본 상품 조회(GET)가 실패하면 원인을 보존한 채 에러를 
       salePrice: 50000,
     }),
   ).rejects.toMatchObject({
-    message: ERROR_MESSAGE.PRICE_UPDATE_FAILED,
+    message: ERROR_MESSAGE.priceUpdateFailed,
     cause: readError,
   });
 });
@@ -199,7 +199,7 @@ it('가격 수정(PUT) 요청이 실패하면 원인을 보존한 채 에러를 
       salePrice: 50000,
     }),
   ).rejects.toMatchObject({
-    message: ERROR_MESSAGE.PRICE_UPDATE_FAILED,
+    message: ERROR_MESSAGE.priceUpdateFailed,
     cause: updateError,
   });
 });
@@ -220,9 +220,9 @@ it('수정 응답에 message가 있으면(네이버 쪽 업데이트 실패) 원
       salePrice: 50000,
     }),
   ).rejects.toMatchObject({
-    message: ERROR_MESSAGE.PRICE_UPDATE_FAILED,
+    message: ERROR_MESSAGE.priceUpdateFailed,
     cause: expect.objectContaining({
-      message: `${ERROR_MESSAGE.SMART_STORE_API_FAILED} (message: 유효하지 않은 상품입니다.)`,
+      message: `${ERROR_MESSAGE.smartStoreAPIFailed} (message: 유효하지 않은 상품입니다.)`,
     }),
   });
 });
@@ -242,7 +242,7 @@ it('응답 파싱이 실패해도 원인을 보존한 채 에러를 던진다', 
       salePrice: 50000,
     }),
   ).rejects.toMatchObject({
-    message: ERROR_MESSAGE.PRICE_UPDATE_FAILED,
+    message: ERROR_MESSAGE.priceUpdateFailed,
     cause: parseError,
   });
 });

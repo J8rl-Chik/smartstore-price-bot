@@ -19,13 +19,13 @@ const catalogPathPattern = /^\/catalog\/\d+\/?$/;
  */
 const validateCatalogURL = (catalogURL: string): string => {
   if (!URL.canParse(catalogURL)) {
-    throw new Error(`${ERROR_MESSAGE.CATALOG_URL_INVALID} (catalogURL: ${catalogURL})`);
+    throw new Error(`${ERROR_MESSAGE.catalogURLInvalid} (catalogURL: ${catalogURL})`);
   }
 
   const { protocol, hostname, pathname } = new URL(catalogURL);
 
   if (protocol !== 'https:' || hostname !== catalogHost || !catalogPathPattern.test(pathname)) {
-    throw new Error(`${ERROR_MESSAGE.CATALOG_URL_INVALID} (catalogURL: ${catalogURL})`);
+    throw new Error(`${ERROR_MESSAGE.catalogURLInvalid} (catalogURL: ${catalogURL})`);
   }
 
   return catalogURL;

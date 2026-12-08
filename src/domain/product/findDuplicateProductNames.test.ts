@@ -6,7 +6,7 @@ import type { ProductRow } from './common/types.js';
 const createProductRow = (name: string): ProductRow => ({
   name,
   catalogURL: 'https://example.com',
-  feeType: DELIVERY_FEE_TYPE.FREE,
+  feeType: DELIVERY_FEE_TYPE.free,
   freeDeliveryPrice: 0,
   productPrice: 0,
   baseFee: 0,

@@ -131,7 +131,7 @@ const createStartUpdate = (scheduler: UpdateScheduler): StartUpdateHandler => {
     } catch (error) {
       console.error(error);
 
-      errorMessage = error instanceof Error ? error.message : ERROR_MESSAGE.UNKNOWN_ERROR;
+      errorMessage = error instanceof Error ? error.message : ERROR_MESSAGE.unknownError;
     } finally {
       // 다음 순회가 닫히는 중인 브라우저를 받지 않도록, 브라우저를 닫은 뒤에 잠금을 푼다.
       const { error: closeError } = await tryCatch(closeBrowser());

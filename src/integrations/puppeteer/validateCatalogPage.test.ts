@@ -202,7 +202,7 @@ describe('validateCatalogPage', () => {
     const mockPage = createMockPageShowing([restrictedMessage]);
 
     await expect(validateCatalogPage(mockPage as unknown as Page)).rejects.toThrow(
-      ERROR_MESSAGE.CATALOG_BLOCKED,
+      ERROR_MESSAGE.catalogBlocked,
     );
   });
 

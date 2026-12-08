@@ -59,11 +59,11 @@ const getDelivery = (texts: SellerItemTexts): DeliveryFeeAndType => {
   if (deliveryText.includes('포함')) {
     const fee = deliveryText.match(/[\d,]+/)?.[0] ?? '';
 
-    return { fee: parseToNumberFromKRW(fee), type: DELIVERY_FEE_TYPE.PAID };
+    return { fee: parseToNumberFromKRW(fee), type: DELIVERY_FEE_TYPE.paid };
   }
 
   // '무료'/'착불'은 둘 다 실제로 청구되는 배송비를 알 수 없어 무료로 취급한다.
-  return { fee: 0, type: DELIVERY_FEE_TYPE.FREE };
+  return { fee: 0, type: DELIVERY_FEE_TYPE.free };
 };
 
 /**

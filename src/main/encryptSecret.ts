@@ -7,7 +7,7 @@ import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
  */
 const encryptSecret = async (secret: string): Promise<string> => {
   if (!(await safeStorage.isAsyncEncryptionAvailable())) {
-    throw new Error(ERROR_MESSAGE.ENCRYPTION_UNAVAILABLE);
+    throw new Error(ERROR_MESSAGE.encryptionUnavailable);
   }
 
   const encryptedSecret = await safeStorage.encryptStringAsync(secret);

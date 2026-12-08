@@ -59,6 +59,6 @@ it('알 수 없는 feeType이면 에러를 던진다', () => {
   const invalidDelivery = { feeType: '착불' } as unknown as Delivery;
 
   expect(() => buildPriceWithDeliveryFee(invalidDelivery, 10000)).toThrow(
-    `${ERROR_MESSAGE.UNKNOWN_DELIVERY_FEE_TYPE} (feeType: 착불)`,
+    `${ERROR_MESSAGE.unknownDeliveryFeeType} (feeType: 착불)`,
   );
 });

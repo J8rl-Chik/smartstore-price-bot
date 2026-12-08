@@ -39,7 +39,7 @@ const HomePage = ({
   return (
     <>
       <StartButton onClick={onStartUpdate} isDisabled={isUpdateBlocked || !hasSettings} />
-      {!hasSettings && <StartUpdateErrorBanner message={ERROR_MESSAGE.SETTINGS_REQUIRED} />}
+      {!hasSettings && <StartUpdateErrorBanner message={ERROR_MESSAGE.settingsRequired} />}
       {/* 자동 시작 대기도 재실행 대기와 같은 모양으로 남은 시간과 중지 버튼을 보여준다. */}
       {autoStartAt !== null && (
         <RestartCountdown

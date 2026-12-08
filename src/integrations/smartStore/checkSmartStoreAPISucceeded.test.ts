@@ -9,7 +9,7 @@ describe('checkSmartStoreAPISucceeded', () => {
 
   it('message가 있으면 API 실패 메시지 뒤에 그 메시지를 붙여 에러를 던진다', () => {
     expect(() => checkSmartStoreAPISucceeded({ message: '유효하지 않은 요청입니다.' })).toThrow(
-      `${ERROR_MESSAGE.SMART_STORE_API_FAILED} (message: 유효하지 않은 요청입니다.)`,
+      `${ERROR_MESSAGE.smartStoreAPIFailed} (message: 유효하지 않은 요청입니다.)`,
     );
   });
 

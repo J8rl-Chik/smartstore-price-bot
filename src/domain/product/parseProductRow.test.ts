@@ -114,7 +114,7 @@ describe('parsePriceByFeeType', () => {
 
     expect(parsePriceByFeeType('무료', row)).toEqual({
       price: { freeDeliveryPrice: undefined, productPrice: undefined, baseFee: 0 },
-      errorMessages: [`freeDeliveryPrice: ${ERROR_MESSAGE.PRICE_NOT_NUMBER} (krw: 가격미정)`],
+      errorMessages: [`freeDeliveryPrice: ${ERROR_MESSAGE.priceNotNumber} (krw: 가격미정)`],
     });
   });
 
@@ -123,7 +123,7 @@ describe('parsePriceByFeeType', () => {
 
     expect(parsePriceByFeeType('유료', row)).toEqual({
       price: { freeDeliveryPrice: undefined, productPrice: undefined, baseFee: 3_000 },
-      errorMessages: [`productPrice: ${ERROR_MESSAGE.PRICE_NOT_NUMBER} (krw: 가격미정)`],
+      errorMessages: [`productPrice: ${ERROR_MESSAGE.priceNotNumber} (krw: 가격미정)`],
     });
   });
 });
@@ -142,12 +142,12 @@ describe('parseVirtualPrice', () => {
   });
 
   it('virtualPrice가 "0"이면 에러를 던진다', () => {
-    expect(() => parseVirtualPrice('0')).toThrow(`${ERROR_MESSAGE.PRICE_NOT_POSITIVE} (krw: 0)`);
+    expect(() => parseVirtualPrice('0')).toThrow(`${ERROR_MESSAGE.priceNotPositive} (krw: 0)`);
   });
 
   it('virtualPrice가 숫자로 변환할 수 없는 값이면 에러를 던진다', () => {
     expect(() => parseVirtualPrice('가격 미정')).toThrow(
-      `${ERROR_MESSAGE.PRICE_NOT_NUMBER} (krw: 가격 미정)`,
+      `${ERROR_MESSAGE.priceNotNumber} (krw: 가격 미정)`,
     );
   });
 });
@@ -260,7 +260,7 @@ describe('parseProductRow 에러', () => {
         virtualPrice: 2_000,
         excludedSellerNames: ['판매처A', ''],
       },
-      errorMessages: [`productPrice: ${ERROR_MESSAGE.PRICE_NOT_NUMBER} (krw: 가격미정)`],
+      errorMessages: [`productPrice: ${ERROR_MESSAGE.priceNotNumber} (krw: 가격미정)`],
     });
   });
 
@@ -270,8 +270,8 @@ describe('parseProductRow 에러', () => {
     expect(parseProductRow(row)).toMatchObject({
       status: 'error',
       errorMessages: [
-        `baseFee: ${ERROR_MESSAGE.PRICE_NOT_NUMBER} (krw: 가격미정)`,
-        `virtualPrice: ${ERROR_MESSAGE.PRICE_NOT_POSITIVE} (krw: 0)`,
+        `baseFee: ${ERROR_MESSAGE.priceNotNumber} (krw: 가격미정)`,
+        `virtualPrice: ${ERROR_MESSAGE.priceNotPositive} (krw: 0)`,
       ],
     });
   });
@@ -282,7 +282,7 @@ describe('parseProductRow 에러', () => {
 
     expect(result).toMatchObject({
       status: 'error',
-      errorMessages: [`feeType: ${ERROR_MESSAGE.UNKNOWN_DELIVERY_FEE_TYPE} (feeType: 정기구독)`],
+      errorMessages: [`feeType: ${ERROR_MESSAGE.unknownDeliveryFeeType} (feeType: 정기구독)`],
     });
     expect(result.productRow).not.toHaveProperty('freeDeliveryPrice');
     expect(result.productRow).not.toHaveProperty('productPrice');
@@ -296,7 +296,7 @@ describe('parseProductRow 에러', () => {
       status: 'error',
       productRow: { name: '테스트 상품', catalogURL: 'https://example.com/catalog' },
       errorMessages: [
-        `catalogURL: ${ERROR_MESSAGE.CATALOG_URL_INVALID} (catalogURL: https://example.com/catalog)`,
+        `catalogURL: ${ERROR_MESSAGE.catalogURLInvalid} (catalogURL: https://example.com/catalog)`,
       ],
     });
   });

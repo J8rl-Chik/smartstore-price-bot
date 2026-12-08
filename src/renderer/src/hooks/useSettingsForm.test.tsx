@@ -133,7 +133,7 @@ test('순회 간격이 잘못되면 실패 이유를 알려주고 저장하지 �
   });
 
   expect(result.current.errorMessages).toEqual({
-    restartDelayMinutes: ERROR_MESSAGE.RESTART_DELAY_TOO_SHORT,
+    restartDelayMinutes: ERROR_MESSAGE.restartDelayTooShort,
     productDelaySeconds: null,
     autoStartDelayMinutes: null,
   });
@@ -154,7 +154,7 @@ test('상품 간 대기 시간이 잘못되면 실패 이유를 알려주고 저
 
   expect(result.current.errorMessages).toEqual({
     restartDelayMinutes: null,
-    productDelaySeconds: ERROR_MESSAGE.PRODUCT_DELAY_TOO_SHORT,
+    productDelaySeconds: ERROR_MESSAGE.productDelayTooShort,
     autoStartDelayMinutes: null,
   });
   expect(readSettings()).toEqual(settings);
@@ -172,8 +172,8 @@ test('두 입력이 모두 잘못되면 실패 이유를 모두 알려준다', a
   });
 
   expect(result.current.errorMessages).toEqual({
-    restartDelayMinutes: ERROR_MESSAGE.RESTART_DELAY_NOT_INTEGER,
-    productDelaySeconds: ERROR_MESSAGE.PRODUCT_DELAY_NOT_INTEGER,
+    restartDelayMinutes: ERROR_MESSAGE.restartDelayNotInteger,
+    productDelaySeconds: ERROR_MESSAGE.productDelayNotInteger,
     autoStartDelayMinutes: null,
   });
 });
@@ -273,7 +273,7 @@ test('암호화에 실패하면 실패 이유를 알려주고 아무것도 저�
     await result.current.saveSettingsForm();
   });
 
-  expect(result.current.saveErrorMessage).toBe(ERROR_MESSAGE.ENCRYPTION_UNAVAILABLE);
+  expect(result.current.saveErrorMessage).toBe(ERROR_MESSAGE.encryptionUnavailable);
   expect(result.current.secretInputs.naverPassword).toBe('new-password');
   expect(readSettings()).toEqual(settings);
 });
@@ -383,7 +383,7 @@ test('자동 실행이 켜져 있을 때 시작 대기 시간이 잘못되면 �
   expect(result.current.errorMessages).toEqual({
     restartDelayMinutes: null,
     productDelaySeconds: null,
-    autoStartDelayMinutes: ERROR_MESSAGE.AUTO_START_DELAY_OUT_OF_RANGE,
+    autoStartDelayMinutes: ERROR_MESSAGE.autoStartDelayOutOfRange,
   });
   expect(readSettings()).toEqual(settings);
   expect(mockSetOpenAtLogin).not.toHaveBeenCalled();
@@ -418,7 +418,7 @@ test('시작 프로그램 등록에 실패하면 실패 이유를 알려주고 �
     await result.current.saveSettingsForm();
   });
 
-  expect(result.current.saveErrorMessage).toBe(ERROR_MESSAGE.OPEN_AT_LOGIN_FAILED);
+  expect(result.current.saveErrorMessage).toBe(ERROR_MESSAGE.openAtLoginFailed);
   expect(readSettings().naverId).toBe('new-id');
 });
 
@@ -534,5 +534,5 @@ test('시작 프로그램 등록에만 실패하면 나머지 설정은 저장�
   });
 
   expect(result.current.isSaved).toBe(true);
-  expect(result.current.saveErrorMessage).toBe(ERROR_MESSAGE.OPEN_AT_LOGIN_FAILED);
+  expect(result.current.saveErrorMessage).toBe(ERROR_MESSAGE.openAtLoginFailed);
 });

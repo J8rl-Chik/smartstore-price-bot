@@ -11,7 +11,7 @@ const createProduct = (
   store: { salePrice: 30000, stockQuantity: 10, deliveryFee: 2500 },
   sheet: {
     catalogURL: 'https://catalog.example/1',
-    delivery: { feeType: DELIVERY_FEE_TYPE.PAID, baseFee: 3000 },
+    delivery: { feeType: DELIVERY_FEE_TYPE.paid, baseFee: 3000 },
     freeDeliveryPrice: 50000,
     productPrice: 39900,
     virtualPrice: null,
@@ -39,7 +39,7 @@ it('시트의 배송비 유형이 수량별 유료이면 설정가는 제품가�
     ...product,
     sheet: {
       ...product.sheet,
-      delivery: { feeType: DELIVERY_FEE_TYPE.UNIT_QUANTITY_PAID, baseFee: 2500 },
+      delivery: { feeType: DELIVERY_FEE_TYPE.unitQuantityPaid, baseFee: 2500 },
     },
   });
 
@@ -50,7 +50,7 @@ it('시트의 배송비 유형이 무료이면 설정가는 무료배송 기준�
   const product = createProduct();
   const result = parseToProductTableRow({
     ...product,
-    sheet: { ...product.sheet, delivery: { feeType: DELIVERY_FEE_TYPE.FREE } },
+    sheet: { ...product.sheet, delivery: { feeType: DELIVERY_FEE_TYPE.free } },
   });
 
   expect(result.configuredPrice).toEqual({ price: 50000, deliveryFee: 0 });

@@ -101,7 +101,7 @@ it('상품의 카탈로그 URL과 상품명으로 판매처를 조회한다', as
 it('판매처가 없으면 가격을 수정하지 않고 에러를 던진다', async () => {
   mockGetSellersInPuppeteer.mockResolvedValue([]);
 
-  await expect(run()).rejects.toThrow(`${ERROR_MESSAGE.SELLERS_EMPTY} (name: 상품A)`);
+  await expect(run()).rejects.toThrow(`${ERROR_MESSAGE.sellersEmpty} (name: 상품A)`);
   expect(mockUpdatePrice).not.toHaveBeenCalled();
 });
 

@@ -12,7 +12,7 @@ const createTargetProduct = (
   store: { salePrice: 39900, stockQuantity: 10, deliveryFee: 3000 },
   sheet: {
     catalogURL: 'https://catalog.example/1',
-    delivery: { feeType: DELIVERY_FEE_TYPE.PAID, baseFee: 3000 },
+    delivery: { feeType: DELIVERY_FEE_TYPE.paid, baseFee: 3000 },
     freeDeliveryPrice: 50000,
     productPrice: 39900,
     virtualPrice: null,

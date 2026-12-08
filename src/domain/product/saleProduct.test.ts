@@ -115,7 +115,7 @@ describe('isNewlyRegisteredProduct', () => {
 
 describe('에러: channelProducts가 비어 있는 경우', () => {
   const emptySaleProduct: SaleProduct = { channelProducts: [] };
-  const emptyChannelProductsMessage = `${ERROR_MESSAGE.SALE_PRODUCTS_FETCH_FAILED} (channelProducts가 비어 있음)`;
+  const emptyChannelProductsMessage = `${ERROR_MESSAGE.saleProductsFetchFailed} (channelProducts가 비어 있음)`;
 
   it('getProductName 호출 시 에러를 던진다', () => {
     expect(() => getProductName(emptySaleProduct)).toThrow(emptyChannelProductsMessage);

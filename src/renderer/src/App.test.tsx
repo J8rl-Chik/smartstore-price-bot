@@ -88,7 +88,7 @@ test('필수 설정을 저장하지 않았으면 시작을 막고 안내를 보�
   const screen = await render(<App />);
 
   await expect.element(screen.getByRole('button', { name: '자동 수정 시작' })).toBeDisabled();
-  await expect.element(screen.getByText(ERROR_MESSAGE.SETTINGS_REQUIRED)).toBeVisible();
+  await expect.element(screen.getByText(ERROR_MESSAGE.settingsRequired)).toBeVisible();
 });
 
 test('중지 버튼을 클릭하면 window.api.stopUpdate를 호출한다', async () => {

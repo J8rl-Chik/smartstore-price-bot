@@ -42,7 +42,7 @@ const generateAccessToken = async ({
 
     return result.access_token;
   } catch (error) {
-    throw new Error(ERROR_MESSAGE.ACCESS_TOKEN_FAILED, { cause: error });
+    throw new Error(ERROR_MESSAGE.accessTokenFailed, { cause: error });
   }
 };
 

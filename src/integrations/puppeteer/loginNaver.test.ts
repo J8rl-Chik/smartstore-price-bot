@@ -69,7 +69,7 @@ describe('loginNaver', () => {
     mockPage.click.mockRejectedValue(clickError);
 
     await expect(loginNaver(mockPage as unknown as Page, naverAccount)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.NAVER_LOGIN_FAILED,
+      message: ERROR_MESSAGE.naverLoginFailed,
       cause: clickError,
     });
   });
@@ -81,7 +81,7 @@ describe('loginNaver', () => {
     mockPage.goto.mockRejectedValue(gotoError);
 
     await expect(loginNaver(mockPage as unknown as Page, naverAccount)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.NAVER_LOGIN_FAILED,
+      message: ERROR_MESSAGE.naverLoginFailed,
       cause: gotoError,
     });
   });

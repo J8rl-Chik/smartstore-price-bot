@@ -24,6 +24,6 @@ it('알 수 없는 feeType는 에러를 던진다.', () => {
   const unknownFee = '착불';
 
   expect(() => validateFeeType(unknownFee)).toThrow(
-    `${ERROR_MESSAGE.UNKNOWN_DELIVERY_FEE_TYPE} (feeType: 착불)`,
+    `${ERROR_MESSAGE.unknownDeliveryFeeType} (feeType: 착불)`,
   );
 });

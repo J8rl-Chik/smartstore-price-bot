@@ -62,7 +62,7 @@ const getProductRows = async ({
 
     return data.values.filter(isActiveRow).map(fillEmptyCell);
   } catch (error) {
-    throw new Error(ERROR_MESSAGE.SHEET_FETCH_FAILED, { cause: error });
+    throw new Error(ERROR_MESSAGE.sheetFetchFailed, { cause: error });
   }
 };
 

@@ -16,7 +16,7 @@ const parseToProductTableRow = ({
   update,
 }: TargetProductWithUpdate): TProductTableRow => {
   const configuredPrice =
-    sheet.delivery.feeType === DELIVERY_FEE_TYPE.FREE
+    sheet.delivery.feeType === DELIVERY_FEE_TYPE.free
       ? { price: sheet.freeDeliveryPrice, deliveryFee: 0 }
       : { price: sheet.productPrice, deliveryFee: sheet.delivery.baseFee };
 

@@ -163,7 +163,7 @@ it('설정의 테스트 모드를 가격 수정에 넘긴다', async () => {
 });
 
 it('복호화에 실패하면 순회를 시작하지 않고 실패 이유를 보낸다', async () => {
-  mockCreateUpdateConfig.mockRejectedValue(new Error(ERROR_MESSAGE.SECRET_DECRYPT_FAILED));
+  mockCreateUpdateConfig.mockRejectedValue(new Error(ERROR_MESSAGE.secretDecryptFailed));
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
   await runStartUpdate();
@@ -176,7 +176,7 @@ it('복호화에 실패하면 순회를 시작하지 않고 실패 이유를 보
       currentIndex: null,
       isPreparing: false,
       isRunning: false,
-      errorMessage: ERROR_MESSAGE.SECRET_DECRYPT_FAILED,
+      errorMessage: ERROR_MESSAGE.secretDecryptFailed,
     }),
   );
 });
@@ -320,7 +320,7 @@ it('처리 중 예외가 발생하면 콘솔에 로깅하고, 다시 호출했�
 });
 
 it('목록 조회에 실패하면 isPreparing을 false로 바꾼 상태를 보낸다', async () => {
-  mockFetchTargetProducts.mockRejectedValue(new Error(ERROR_MESSAGE.SHEET_FETCH_FAILED));
+  mockFetchTargetProducts.mockRejectedValue(new Error(ERROR_MESSAGE.sheetFetchFailed));
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
   await runStartUpdate();
@@ -330,7 +330,7 @@ it('목록 조회에 실패하면 isPreparing을 false로 바꾼 상태를 보�
 
 it('로그인에 실패하면 순회 상태를 보내지 않고 실패 이유를 담아 끝난 상태를 보낸다', async () => {
   mockFetchedTargetProducts([productA]);
-  mockGetLoggedInPage.mockRejectedValue(new Error(ERROR_MESSAGE.NAVER_LOGIN_FAILED));
+  mockGetLoggedInPage.mockRejectedValue(new Error(ERROR_MESSAGE.naverLoginFailed));
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
   await runStartUpdate();
@@ -341,7 +341,7 @@ it('로그인에 실패하면 순회 상태를 보내지 않고 실패 이유를
     currentIndex: null,
     isPreparing: false,
     isRunning: false,
-    errorMessage: ERROR_MESSAGE.NAVER_LOGIN_FAILED,
+    errorMessage: ERROR_MESSAGE.naverLoginFailed,
   });
 });
 
@@ -355,7 +355,7 @@ it('순회를 시작하기 전에 Error가 아닌 값이 던져지면 알 수 �
     currentIndex: null,
     isPreparing: false,
     isRunning: false,
-    errorMessage: ERROR_MESSAGE.UNKNOWN_ERROR,
+    errorMessage: ERROR_MESSAGE.unknownError,
   });
 });
 
@@ -466,7 +466,7 @@ it('Error가 아닌 값이 던져지면 알 수 없는 에러 메시지를 담�
 
   expect(getLastSentState().targetProducts[0].update).toMatchObject({
     status: 'error',
-    message: ERROR_MESSAGE.UNKNOWN_ERROR,
+    message: ERROR_MESSAGE.unknownError,
   });
 });
 
@@ -497,8 +497,8 @@ it('UnexpectedCatalogPageError가 나면 그 상품을 error로 반영하고 다
 it('cause로 감싼 UnexpectedCatalogPageError가 나면 원인 에러의 메시지를 반영하고 다음 상품은 처리하지 않는다', async () => {
   mockLoggedInWith([productA, productB]);
   mockUpdateTargetProductPrice.mockRejectedValueOnce(
-    new Error(ERROR_MESSAGE.SELLERS_FETCH_FAILED, {
-      cause: new UnexpectedCatalogPageError(ERROR_MESSAGE.CATALOG_BLOCKED),
+    new Error(ERROR_MESSAGE.sellersFetchFailed, {
+      cause: new UnexpectedCatalogPageError(ERROR_MESSAGE.catalogBlocked),
     }),
   );
   vi.spyOn(Date, 'now').mockReturnValue(updateTime);
@@ -510,7 +510,7 @@ it('cause로 감싼 UnexpectedCatalogPageError가 나면 원인 에러의 메시
   expect(getLastSentState().targetProducts).toEqual([
     {
       ...productA,
-      update: { status: 'error', message: ERROR_MESSAGE.CATALOG_BLOCKED, time: updateTime },
+      update: { status: 'error', message: ERROR_MESSAGE.catalogBlocked, time: updateTime },
     },
     { ...productB, update: { status: 'wait' } },
   ]);
@@ -580,7 +580,7 @@ it('순회가 끝나면 브라우저를 닫는다', async () => {
 });
 
 it('목록 조회에 실패해도 브라우저를 닫는다', async () => {
-  mockFetchTargetProducts.mockRejectedValue(new Error(ERROR_MESSAGE.SHEET_FETCH_FAILED));
+  mockFetchTargetProducts.mockRejectedValue(new Error(ERROR_MESSAGE.sheetFetchFailed));
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
   await runStartUpdate();
@@ -591,7 +591,7 @@ it('목록 조회에 실패해도 브라우저를 닫는다', async () => {
 it('치명적 실패로 중단해도 브라우저를 닫는다', async () => {
   mockLoggedInWith([productA, productB]);
   mockUpdateTargetProductPrice.mockRejectedValueOnce(
-    new UnexpectedCatalogPageError(ERROR_MESSAGE.CATALOG_BLOCKED),
+    new UnexpectedCatalogPageError(ERROR_MESSAGE.catalogBlocked),
   );
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -642,7 +642,7 @@ it('브라우저를 다 닫기 전에 다시 호출되면 새 순회를 시작�
 
 it('목록 조회에 실패하면 throw하지 않고 가장 바깥 에러의 메시지를 담아 끝난 상태를 보낸다', async () => {
   mockFetchTargetProducts.mockRejectedValue(
-    new Error(ERROR_MESSAGE.SHEET_FETCH_FAILED, { cause: new Error('원인 에러') }),
+    new Error(ERROR_MESSAGE.sheetFetchFailed, { cause: new Error('원인 에러') }),
   );
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -652,15 +652,15 @@ it('목록 조회에 실패하면 throw하지 않고 가장 바깥 에러의 메
     currentIndex: null,
     isPreparing: false,
     isRunning: false,
-    errorMessage: ERROR_MESSAGE.SHEET_FETCH_FAILED,
+    errorMessage: ERROR_MESSAGE.sheetFetchFailed,
   });
 });
 
 it('치명적 실패로 중단하면 원인 에러의 메시지를 담아 끝난 상태를 보낸다', async () => {
   mockLoggedInWith([productA, productB]);
   mockUpdateTargetProductPrice.mockRejectedValueOnce(
-    new Error(ERROR_MESSAGE.SELLERS_FETCH_FAILED, {
-      cause: new UnexpectedCatalogPageError(ERROR_MESSAGE.CATALOG_BLOCKED),
+    new Error(ERROR_MESSAGE.sellersFetchFailed, {
+      cause: new UnexpectedCatalogPageError(ERROR_MESSAGE.catalogBlocked),
     }),
   );
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -671,7 +671,7 @@ it('치명적 실패로 중단하면 원인 에러의 메시지를 담아 끝난
     currentIndex: null,
     isPreparing: false,
     isRunning: false,
-    errorMessage: ERROR_MESSAGE.CATALOG_BLOCKED,
+    errorMessage: ERROR_MESSAGE.catalogBlocked,
   });
 });
 
@@ -690,7 +690,7 @@ it('순회를 끝내면 errorMessage가 null인 끝난 상태를 보낸다', asy
 
 it('실패한 뒤 다시 시작하면 이전 실패 이유를 지운 준비 중 상태부터 보낸다', async () => {
   mockFetchedTargetProducts([productA]);
-  mockFetchTargetProducts.mockRejectedValueOnce(new Error(ERROR_MESSAGE.SHEET_FETCH_FAILED));
+  mockFetchTargetProducts.mockRejectedValueOnce(new Error(ERROR_MESSAGE.sheetFetchFailed));
   mockGetLoggedInPage.mockResolvedValue(fakePage);
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -780,7 +780,7 @@ describe('재실행 간격을 넘겨 시작하면', () => {
   });
 
   it('실패로 끝나면 재실행을 예약하지 않는다', async () => {
-    mockFetchTargetProducts.mockRejectedValue(new Error(ERROR_MESSAGE.SHEET_FETCH_FAILED));
+    mockFetchTargetProducts.mockRejectedValue(new Error(ERROR_MESSAGE.sheetFetchFailed));
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const startUpdate = createStartUpdate(createUpdateScheduler());
@@ -788,7 +788,7 @@ describe('재실행 간격을 넘겨 시작하면', () => {
     await vi.advanceTimersByTimeAsync(restartDelayMilliseconds);
 
     expect(getLastSentState()).toMatchObject({
-      errorMessage: ERROR_MESSAGE.SHEET_FETCH_FAILED,
+      errorMessage: ERROR_MESSAGE.sheetFetchFailed,
       nextRunAt: null,
     });
     expect(mockFetchTargetProducts).toHaveBeenCalledTimes(1);

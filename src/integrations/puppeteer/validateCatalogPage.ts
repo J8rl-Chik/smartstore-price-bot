@@ -20,7 +20,7 @@ const validateCatalogPage = async (page: Page): Promise<void> => {
     (await isRequiredLogin(page)) ||
     (await isRequiredSecureCheck(page))
   ) {
-    throw new UnexpectedCatalogPageError(ERROR_MESSAGE.CATALOG_BLOCKED);
+    throw new UnexpectedCatalogPageError(ERROR_MESSAGE.catalogBlocked);
   }
 };
 

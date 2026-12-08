@@ -145,7 +145,7 @@ describe('createPage', () => {
     await expect(
       createPage('test/userData', { left: 0, top: 0, width: 960, height: 1040 }),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.BROWSER_PAGE_FAILED,
+      message: ERROR_MESSAGE.browserPageFailed,
       cause: boundsError,
     });
   });
@@ -154,7 +154,7 @@ describe('createPage', () => {
     mockLaunch.mockResolvedValue({ pages: async () => [], newPage: vi.fn() });
 
     await expect(createPage()).rejects.toMatchObject({
-      message: ERROR_MESSAGE.BROWSER_PAGE_FAILED,
+      message: ERROR_MESSAGE.browserPageFailed,
       cause: expect.objectContaining({ message: '브라우저 기본 페이지가 없습니다.' }),
     });
   });
@@ -165,7 +165,7 @@ describe('createPage', () => {
     mockLaunch.mockRejectedValue(launchError);
 
     await expect(createPage()).rejects.toMatchObject({
-      message: ERROR_MESSAGE.BROWSER_PAGE_FAILED,
+      message: ERROR_MESSAGE.browserPageFailed,
       cause: launchError,
     });
   });
@@ -179,7 +179,7 @@ describe('createPage', () => {
     });
 
     await expect(createPage()).rejects.toMatchObject({
-      message: ERROR_MESSAGE.BROWSER_PAGE_FAILED,
+      message: ERROR_MESSAGE.browserPageFailed,
       cause: createError,
     });
   });

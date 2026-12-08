@@ -74,7 +74,7 @@ describe('getSaleProducts', () => {
     mockGenerateAccessToken.mockRejectedValue(tokenError);
 
     await expect(getSaleProducts(commerceAPICredentials)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.SALE_PRODUCTS_FETCH_FAILED,
+      message: ERROR_MESSAGE.saleProductsFetchFailed,
       cause: tokenError,
     });
   });
@@ -86,7 +86,7 @@ describe('getSaleProducts', () => {
     mockGenerateAccessToken.mockResolvedValue('token-abc');
 
     await expect(getSaleProducts(commerceAPICredentials)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.SALE_PRODUCTS_FETCH_FAILED,
+      message: ERROR_MESSAGE.saleProductsFetchFailed,
       cause: networkError,
     });
   });
@@ -98,7 +98,7 @@ describe('getSaleProducts', () => {
     mockGenerateAccessToken.mockResolvedValue('token-abc');
 
     await expect(getSaleProducts(commerceAPICredentials)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.SALE_PRODUCTS_FETCH_FAILED,
+      message: ERROR_MESSAGE.saleProductsFetchFailed,
       cause: parseError,
     });
   });
@@ -110,9 +110,9 @@ describe('getSaleProducts', () => {
     });
 
     await expect(getSaleProducts(commerceAPICredentials)).rejects.toMatchObject({
-      message: ERROR_MESSAGE.SALE_PRODUCTS_FETCH_FAILED,
+      message: ERROR_MESSAGE.saleProductsFetchFailed,
       cause: expect.objectContaining({
-        message: `${ERROR_MESSAGE.SMART_STORE_API_FAILED} (message: 유효하지 않은 요청입니다.)`,
+        message: `${ERROR_MESSAGE.smartStoreAPIFailed} (message: 유효하지 않은 요청입니다.)`,
       }),
     });
   });

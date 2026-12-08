@@ -11,7 +11,7 @@ export interface SmartStoreAPIResult {
  */
 const checkSmartStoreAPISucceeded = (result: SmartStoreAPIResult): void => {
   if (result.message !== undefined && result.message !== '') {
-    throw new Error(`${ERROR_MESSAGE.SMART_STORE_API_FAILED} (message: ${result.message})`);
+    throw new Error(`${ERROR_MESSAGE.smartStoreAPIFailed} (message: ${result.message})`);
   }
 };
 

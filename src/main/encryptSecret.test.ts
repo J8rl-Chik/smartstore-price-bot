@@ -28,6 +28,6 @@ it('암호화한 값을 base64 문자열로 돌려준다', async () => {
 it('암호화할 수 없는 환경이면 암호화하지 않고 에러를 던진다', async () => {
   mockIsAsyncEncryptionAvailable.mockResolvedValue(false);
 
-  await expect(encryptSecret('secret')).rejects.toThrow(ERROR_MESSAGE.ENCRYPTION_UNAVAILABLE);
+  await expect(encryptSecret('secret')).rejects.toThrow(ERROR_MESSAGE.encryptionUnavailable);
   expect(mockEncryptStringAsync).not.toHaveBeenCalled();
 });

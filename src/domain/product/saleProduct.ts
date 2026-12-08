@@ -6,7 +6,7 @@ const getFirstChannelProduct = (saleProduct: SaleProduct): ProductChannel => {
   const [channelProduct] = saleProduct.channelProducts;
 
   if (!channelProduct) {
-    throw new Error(`${ERROR_MESSAGE.SALE_PRODUCTS_FETCH_FAILED} (channelProducts가 비어 있음)`);
+    throw new Error(`${ERROR_MESSAGE.saleProductsFetchFailed} (channelProducts가 비어 있음)`);
   }
 
   return channelProduct;

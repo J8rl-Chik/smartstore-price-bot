@@ -144,14 +144,14 @@ test('필수 설정이 없으면 시작을 막고 안내를 보여준다', async
   const screen = await customRender(<HomePage {...homePageProps} hasSettings={false} />);
 
   await expect.element(screen.getByRole('button', { name: '자동 수정 시작' })).toBeDisabled();
-  await expect.element(screen.getByText(ERROR_MESSAGE.SETTINGS_REQUIRED)).toBeVisible();
+  await expect.element(screen.getByText(ERROR_MESSAGE.settingsRequired)).toBeVisible();
 });
 
 test('필수 설정이 있으면 안내를 보여주지 않는다', async () => {
   const screen = await customRender(<HomePage {...homePageProps} />);
 
   await expect.element(screen.getByRole('button', { name: '자동 수정 시작' })).toBeEnabled();
-  await expect.element(screen.getByText(ERROR_MESSAGE.SETTINGS_REQUIRED)).not.toBeInTheDocument();
+  await expect.element(screen.getByText(ERROR_MESSAGE.settingsRequired)).not.toBeInTheDocument();
 });
 
 test('자동 시작을 예약했으면 남은 시간과 중지 버튼을 보여준다', async () => {

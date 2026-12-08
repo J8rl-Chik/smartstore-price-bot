@@ -16,14 +16,14 @@ const parseAutoStartDelay = (input: string): ParsedAutoStartDelay => {
   const autoStartDelayMinutes = Number(trimmedInput);
 
   if (trimmedInput === '' || !Number.isInteger(autoStartDelayMinutes)) {
-    return { isValid: false, errorMessage: ERROR_MESSAGE.AUTO_START_DELAY_NOT_INTEGER };
+    return { isValid: false, errorMessage: ERROR_MESSAGE.autoStartDelayNotInteger };
   }
 
   if (
     autoStartDelayMinutes < MIN_AUTO_START_DELAY_MINUTES ||
     autoStartDelayMinutes > MAX_AUTO_START_DELAY_MINUTES
   ) {
-    return { isValid: false, errorMessage: ERROR_MESSAGE.AUTO_START_DELAY_OUT_OF_RANGE };
+    return { isValid: false, errorMessage: ERROR_MESSAGE.autoStartDelayOutOfRange };
   }
 
   return { autoStartDelayMinutes, isValid: true };

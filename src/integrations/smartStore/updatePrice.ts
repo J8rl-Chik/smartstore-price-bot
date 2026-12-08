@@ -105,7 +105,7 @@ const updatePrice = async ({
 
     return result;
   } catch (error) {
-    throw new Error(ERROR_MESSAGE.PRICE_UPDATE_FAILED, { cause: error });
+    throw new Error(ERROR_MESSAGE.priceUpdateFailed, { cause: error });
   }
 };
 

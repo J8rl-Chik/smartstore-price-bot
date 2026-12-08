@@ -18,11 +18,11 @@ const parseRestartDelay = (input: string): ParsedRestartDelay => {
   const restartDelayMinutes = Number(trimmedInput);
 
   if (!Number.isInteger(restartDelayMinutes)) {
-    return { isValid: false, errorMessage: ERROR_MESSAGE.RESTART_DELAY_NOT_INTEGER };
+    return { isValid: false, errorMessage: ERROR_MESSAGE.restartDelayNotInteger };
   }
 
   if (restartDelayMinutes < MIN_RESTART_DELAY_MINUTES) {
-    return { isValid: false, errorMessage: ERROR_MESSAGE.RESTART_DELAY_TOO_SHORT };
+    return { isValid: false, errorMessage: ERROR_MESSAGE.restartDelayTooShort };
   }
 
   return { restartDelayMinutes, isValid: true };
