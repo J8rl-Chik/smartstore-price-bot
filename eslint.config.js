@@ -450,6 +450,15 @@ export default defineConfig([
       // Airbnb 12.3: 거듭제곱은 Math.pow 대신 ** 연산자를 쓴다.
       'prefer-exponentiation-operator': 'error',
 
+      // Airbnb 13.2: 변수마다 const나 let을 따로 쓴다. (const a = 1, b = 2 금지)
+      'one-var': ['error', 'never'],
+
+      // Airbnb 13.5: a = b = c처럼 대입을 이어 쓰지 않는다.
+      'no-multi-assign': 'error',
+
+      // Airbnb 13.6: ++, -- 대신 += 1, -= 1을 쓴다. 세미콜론 자동 삽입에 따라 결과가 달라질 수 있기 때문이다.
+      'no-plusplus': 'error',
+
       /**
        * Airbnb 13.8: 안 쓰는 변수를 두지 않는다. 나머지(...rest)로 키를 빼는 구조 분해의 형제 변수는 허용한다.
        * typescript-eslint recommended가 켠 규칙에 airbnb-base의 ignoreRestSiblings만 더한다.
