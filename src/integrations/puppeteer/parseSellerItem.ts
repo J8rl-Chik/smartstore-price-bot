@@ -22,15 +22,19 @@ interface DeliveryFeeAndType {
 /**
  * 네이버 가격비교 페이지에서 판매처 항목마다 필요한 텍스트를 꺼낸다.
  * page.evaluate로 브라우저 안에서 실행되고 함수 본문만 직렬화돼 전달되므로, 바깥 변수나 import를 쓰지 않는다.
+ * 클래스명의 해시 위치가 바뀔 수 있어서 SELLER_ITEM_SELECTOR처럼 이름 부분만 포함 여부로 매칭한다.
+ * 할인가 요소에도 "_include_delivery_fee" 클래스가 붙어 있어서, 배송비는 "_discount"가 들어간 요소를 뺀다.
  */
 export const collectSellerItemTexts = (selector: string): SellerItemTexts[] =>
   Array.from(document.querySelectorAll(selector), (sellerItem) => ({
-    name: sellerItem.querySelector('span[class^="product_name__"]')?.textContent ?? null,
-    price: sellerItem.querySelector('strong[class^="product_num__"]')?.textContent ?? null,
-    discountPrice:
-      sellerItem.querySelector('span[class^="discountPrice_discount_price__"] b')?.textContent ??
-      null,
-    delivery: sellerItem.querySelector('div[class^="DeliveryFee"]')?.textContent ?? null,
+    name: sellerItem.querySelector('[class*="_mall_info"] > [class*="_name"]')?.textContent ?? null,
+    price:
+      sellerItem.querySelector('[class*="_price_area"] strong[class*="_num"]')?.textContent ?? null,
+    discountPrice: sellerItem.querySelector('[class*="_discount_price"] b')?.textContent ?? null,
+    delivery:
+      sellerItem.querySelector(
+        '[class*="_price_area"] > [class*="_delivery_fee"]:not([class*="_discount"])',
+      )?.textContent ?? null,
   }));
 
 const getRequiredText = (texts: SellerItemTexts, field: keyof SellerItemTexts): string => {

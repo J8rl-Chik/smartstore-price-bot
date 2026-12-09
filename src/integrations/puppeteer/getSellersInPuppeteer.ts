@@ -5,7 +5,11 @@ import type { Seller } from '../../domain/seller/_type';
 import validateCatalogPage from './validateCatalogPage';
 import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
 
-export const SELLER_ITEM_SELECTOR = '[class^="product_seller_info_wrap__"]';
+/**
+ * 네이버가 클래스명의 해시 위치를 바꾼 적이 있어서(product_seller_info_wrap__4Prtd → YRMdEq_seller_info_wrap),
+ * 해시를 빼고 이름 부분만 포함 여부로 매칭한다.
+ */
+export const SELLER_ITEM_SELECTOR = '[class*="_seller_info_wrap"]';
 
 export const goToCatalog = async (
   page: Page,
