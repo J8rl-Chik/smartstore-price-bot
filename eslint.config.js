@@ -412,6 +412,9 @@ export default defineConfig([
        */
       'arrow-body-style': ['error', 'as-needed', { requireReturnForObjectLiteral: false }],
 
+      // Airbnb 9.5: 빈 생성자나 부모에게 그대로 넘기기만 하는 생성자를 두지 않는다. TS 매개변수 프로퍼티를 아는 규칙을 쓴다.
+      '@typescript-eslint/no-useless-constructor': 'error',
+
       // Airbnb 10.5: let처럼 바뀔 수 있는 바인딩은 export하지 않는다.
       'import/no-mutable-exports': 'error',
 
@@ -582,6 +585,18 @@ export default defineConfig([
           selector:
             'AssignmentPattern > UpdateExpression, AssignmentPattern > AssignmentExpression',
           message: '매개변수 기본값에서 값을 바꾸지 마세요. (Airbnb 7.8)',
+        },
+        {
+          // Airbnb 9.1: prototype에 직접 대입하지 않고 class를 쓴다. (Foo.prototype.bar = ...)
+          selector:
+            "AssignmentExpression > MemberExpression.left[object.property.name='prototype'], AssignmentExpression > MemberExpression.left[property.name='prototype']",
+          message: 'prototype을 직접 바꾸지 말고 class를 쓰세요. (Airbnb 9.1)',
+        },
+        {
+          // Airbnb 9.2: inherits()로 상속하지 않고 extends를 쓴다.
+          selector:
+            "CallExpression[callee.name='inherits'], CallExpression[callee.property.name='inherits']",
+          message: 'inherits() 대신 extends를 쓰세요. (Airbnb 9.2)',
         },
         {
           // Airbnb 11.1: for-in은 프로토타입 체인까지 돌므로 Object.keys/values/entries로 배열을 만들어 고차 함수로 돈다.
