@@ -447,6 +447,9 @@ export default defineConfig([
       // Airbnb 12.1: 속성 이름이 정해져 있으면 obj['key'] 대신 점 표기법을 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
       'dot-notation': ['error', { allowKeywords: true }],
 
+      // Airbnb 12.3: 거듭제곱은 Math.pow 대신 ** 연산자를 쓴다.
+      'prefer-exponentiation-operator': 'error',
+
       /**
        * Airbnb 13.8: 안 쓰는 변수를 두지 않는다. 나머지(...rest)로 키를 빼는 구조 분해의 형제 변수는 허용한다.
        * typescript-eslint recommended가 켠 규칙에 airbnb-base의 ignoreRestSiblings만 더한다.
