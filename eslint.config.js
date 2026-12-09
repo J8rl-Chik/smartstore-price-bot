@@ -586,6 +586,15 @@ export default defineConfig([
         { boolean: false, number: false, string: true, disallowTemplateShorthand: false },
       ],
 
+      // Airbnb 22.3: parseInt에는 진법(radix)을 함께 넘긴다.
+      radix: 'error',
+
+      /**
+       * Airbnb 22.4: 비트 연산을 쓰지 않는다. README는 성능 때문에 쓸 때 이유 주석을 요구하므로,
+       * 꼭 필요하면 그 줄에서만 끄고 이유를 적는다.
+       */
+      'no-bitwise': 'error',
+
       /**
        * Airbnb 23.1: 한 글자 이름 대신 무엇을 담는지 드러나는 이름을 쓴다.
        * 안 쓰는 매개변수 자리를 표시하는 _와, Electron Rectangle의 x·y처럼 외부가 정한 속성 이름은 허용한다.
