@@ -621,6 +621,17 @@ export default defineConfig([
       'no-underscore-dangle': ['error', { enforceInMethodNames: true }],
 
       /**
+       * Airbnb 29.1, 29.2: 전역 isNaN, isFinite는 인자를 숫자로 바꾼 뒤 검사하므로
+       * Number.isNaN, Number.isFinite를 쓴다.
+       * airbnb-base가 함께 넣는 confusing-browser-globals 목록은 README 항목이 아니라 넣지 않는다.
+       */
+      'no-restricted-globals': [
+        'error',
+        { name: 'isNaN', message: 'isNaN 대신 Number.isNaN을 쓰세요. (Airbnb 29.1)' },
+        { name: 'isFinite', message: 'isFinite 대신 Number.isFinite를 쓰세요. (Airbnb 29.2)' },
+      ],
+
+      /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
        */
