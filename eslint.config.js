@@ -574,6 +574,19 @@ export default defineConfig([
     },
     rules: {
       /**
+       * Airbnb 5.1, 5.2: 객체 속성을 꺼낼 때는 구조 분해를 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
+       * 선언의 배열 인덱스(const first = arr[0])는 airbnb-base처럼 검사하지 않는다.
+       * 타입 정보가 필요한 typescript-eslint 규칙이라 이 블록에 둔다. 그래서 .js 설정 파일은 검사하지 않는다.
+       */
+      '@typescript-eslint/prefer-destructuring': [
+        'error',
+        {
+          VariableDeclarator: { array: false, object: true },
+          AssignmentExpression: { array: true, object: false },
+        },
+      ],
+
+      /**
        * Airbnb 15.3: 불리언만 짧게 쓰고 문자열과 숫자는 명시적으로 비교한다. (if (name) → if (name !== ''))
        * 객체는 null이 아니면 항상 참이라 짧게 써도 헷갈리지 않아 허용한다. boolean | undefined도 불리언 단축으로 본다.
        */
