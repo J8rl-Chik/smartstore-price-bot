@@ -415,6 +415,18 @@ export default defineConfig([
       // Airbnb 9.5: 빈 생성자나 부모에게 그대로 넘기기만 하는 생성자를 두지 않는다. TS 매개변수 프로퍼티를 아는 규칙을 쓴다.
       '@typescript-eslint/no-useless-constructor': 'error',
 
+      // Airbnb 10.1: require, module.exports 대신 import/export를 쓴다.
+      'import/no-commonjs': 'error',
+
+      // Airbnb 10.2: import * as x 같은 와일드카드 import를 쓰지 않는다.
+      'import/no-namespace': 'error',
+
+      /**
+       * Airbnb 10.4: 같은 경로는 한 번만 import한다. README가 연결한 no-duplicate-imports 대신
+       * eslint-config-airbnb-base가 켜는 이 규칙을 쓴다. 경로를 풀어서 비교하고 import type은 따로 센다.
+       */
+      'import/no-duplicates': 'error',
+
       // Airbnb 10.5: let처럼 바뀔 수 있는 바인딩은 export하지 않는다.
       'import/no-mutable-exports': 'error',
 
@@ -597,6 +609,11 @@ export default defineConfig([
           selector:
             "CallExpression[callee.name='inherits'], CallExpression[callee.property.name='inherits']",
           message: 'inherits() 대신 extends를 쓰세요. (Airbnb 9.2)',
+        },
+        {
+          // Airbnb 10.3: import한 것을 export ... from으로 바로 내보내지 않고, import한 뒤 따로 export한다.
+          selector: 'ExportNamedDeclaration[source], ExportAllDeclaration',
+          message: 'export ... from 대신 import한 뒤 export하세요. (Airbnb 10.3)',
         },
         {
           // Airbnb 11.1: for-in은 프로토타입 체인까지 돌므로 Object.keys/values/entries로 배열을 만들어 고차 함수로 돈다.
