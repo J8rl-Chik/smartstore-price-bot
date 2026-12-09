@@ -602,6 +602,25 @@ export default defineConfig([
       'id-length': ['error', { min: 2, properties: 'never', exceptions: ['_'] }],
 
       /**
+       * Airbnb 23.2: 객체, 함수, 인스턴스 이름은 camelCase로 쓴다.
+       * client_id처럼 외부 API가 정한 속성 이름은 airbnb-base처럼 검사하지 않는다(properties: 'never').
+       * @googleapis/sheets가 정한 타입 이름 sheets_v4는 바꿀 수 없어 허용한다.
+       */
+      camelcase: ['error', { properties: 'never', allow: ['^sheets_v4$'] }],
+
+      /**
+       * Airbnb 23.3: new로 부르는 생성자는 PascalCase로 쓴다.
+       * StealthPlugin()처럼 라이브러리가 PascalCase로 정한 함수를 new 없이 부르는 것은 airbnb-base처럼 허용한다.
+       */
+      'new-cap': ['error', { capIsNew: false }],
+
+      /**
+       * Airbnb 23.4: 이름 앞뒤에 _를 붙이지 않는다. README가 메서드도 함께 말해 airbnb-base처럼 메서드 이름까지 검사한다.
+       * 이름이 _ 하나뿐인 안 쓰는 매개변수 자리는 이 규칙이 검사하지 않는다.
+       */
+      'no-underscore-dangle': ['error', { enforceInMethodNames: true }],
+
+      /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
        * 같은 규칙을 다른 블록에서 다시 쓰면 옵션 배열이 통째로 바뀌므로, 선택자를 더할 때는 이 배열에 추가한다.
        */
