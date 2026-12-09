@@ -634,6 +634,11 @@ export default defineConfig([
           message: '인덱스 for 대신 map, filter, reduce 같은 고차 함수를 사용하세요. (Airbnb 11.1)',
         },
         {
+          // Airbnb 11.2: 제너레이터(function*)는 쓰지 않는다. async function*도 같은 노드라 함께 잡힌다.
+          selector: 'FunctionDeclaration[generator=true], FunctionExpression[generator=true]',
+          message: '제너레이터 대신 배열과 고차 함수를 사용하세요. (Airbnb 11.2)',
+        },
+        {
           /**
            * Airbnb 22.2: 인자 없는 toString()은 문자열을 보장하지 않으므로 String()을 쓴다.
            * 타입을 볼 수 없어 대상과 상관없이 잡는다. Buffer 디코딩은 toString('utf-8')처럼 인코딩을 적는다.
