@@ -89,21 +89,25 @@ describe('parseSellerItem', () => {
 describe('collectSellerItemTexts', () => {
   it('판매처 항목마다 판매처명, 가격, 할인가, 배송비 텍스트를 꺼낸다', () => {
     document.body.innerHTML = `
-      <div class="product_seller_info_wrap__x7f2A">
-        <span class="product_name__abc">쿠팡</span>
-        <strong class="product_num__def">30,000</strong>원
-        <span class="discountPrice_discount_price__jkl"><b>27,000</b></span>
-        <div class="DeliveryFeeArea__ghi">2,500원 포함</div>
+      <div class="YRMdEq_seller_info_wrap">
+        <div class="YRMdEq_mall_info"><span class="YRMdEq_name">쿠팡</span></div>
+        <div class="YRMdEq_price_area YRMdEq_include_delivery_fee">
+          <div class="YRMdEq_price"><strong class="YRMdEq_num">30,000</strong>원</div>
+          <div class="AjGRra_coupon_discount AjGRra_include_delivery_fee YRMdEq_discount_price">
+            최대할인가 <span class="AjGRra_discount_price"><b>27,000</b>원</span>
+          </div>
+          <div class="KSevkG_delivery_fee KSevkG_include_delivery_fee YRMdEq_delivery_fee"><span class="blind">배송비</span>2,500원 포함</div>
+        </div>
       </div>
     `;
 
     expect(collectSellerItemTexts(SELLER_ITEM_SELECTOR)).toEqual([
-      { name: '쿠팡', price: '30,000', discountPrice: '27,000', delivery: '2,500원 포함' },
+      { name: '쿠팡', price: '30,000', discountPrice: '27,000', delivery: '배송비2,500원 포함' },
     ]);
   });
 
   it('항목 안에 해당 요소가 없으면 그 텍스트는 null이다', () => {
-    document.body.innerHTML = '<div class="product_seller_info_wrap__x7f2A"></div>';
+    document.body.innerHTML = '<div class="YRMdEq_seller_info_wrap"></div>';
 
     expect(collectSellerItemTexts(SELLER_ITEM_SELECTOR)).toEqual([
       { name: null, price: null, discountPrice: null, delivery: null },
