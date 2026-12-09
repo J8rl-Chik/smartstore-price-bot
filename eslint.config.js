@@ -475,6 +475,21 @@ export default defineConfig([
       ],
 
       /**
+       * Airbnb 15.1: ==, != 대신 ===, !==를 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
+       * null 비교는 undefined까지 함께 거르는 == null을 허용한다.
+       */
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+
+      // Airbnb 15.6: 삼항 연산자를 중첩하지 않는다.
+      'no-nested-ternary': 'error',
+
+      /**
+       * Airbnb 15.7: x ? true : false처럼 필요 없는 삼항을 쓰지 않는다.
+       * x ? x : y도 x || y로 쓰도록 airbnb-base처럼 defaultAssignment를 끈다.
+       */
+      'no-unneeded-ternary': ['error', { defaultAssignment: false }],
+
+      /**
        * Airbnb 18.1: 여러 줄 주석은 줄마다 *를 붙인 블록 주석으로 쓴다. 이어 쓴 //와 * 없는 블록 주석을 잡는다.
        * eslint-disable-next-line 같은 지시문은 다음 줄에만 걸려 //로 써야 하므로 묶음에서 빼고 센다.
        * 코어 규칙은 deprecated라 @stylistic 규칙을 쓴다.
