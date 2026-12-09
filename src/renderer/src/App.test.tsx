@@ -133,7 +133,7 @@ test('홈 버튼을 클릭하면 홈 화면으로 돌아온다', async () => {
 
 test('설정 화면에 있는 동안 main이 보낸 상태를 홈으로 돌아오면 보여준다', async () => {
   const screen = await render(<App />);
-  const [sendUpdateState] = mockOnUpdateState.mock.calls[0];
+  const [[sendUpdateState]] = mockOnUpdateState.mock.calls;
 
   await screen.getByRole('button', { name: '사용자 설정' }).click();
   act(() => sendUpdateState({ ...updateState, errorMessage: '스프레드시트 조회 실패' }));

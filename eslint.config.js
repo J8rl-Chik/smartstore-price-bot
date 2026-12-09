@@ -1,5 +1,3 @@
-import js from '@eslint/js';
-import globals from 'globals';
 import { defineConfig } from 'eslint/config';
 import tseslint from '@electron-toolkit/eslint-config-ts';
 import eslintConfigPrettier from '@electron-toolkit/eslint-config-prettier';
@@ -10,6 +8,71 @@ import eslintPluginReactRefresh from 'eslint-plugin-react-refresh';
 import pluginSecurity from 'eslint-plugin-security';
 import stylistic from '@stylistic/eslint-plugin';
 import path from 'node:path';
+
+// Airbnb 7.12: 호출한 객체를 바꾸는 메서드. 배열(push 등)과 Map·Set(set, delete 등)의 메서드다.
+const mutatingMethodNames = [
+  'push',
+  'pop',
+  'shift',
+  'unshift',
+  'splice',
+  'sort',
+  'reverse',
+  'fill',
+  'copyWithin',
+  'set',
+  'delete',
+  'clear',
+  'add',
+];
+
+// 이름이 가리키는 변수를 안쪽 스코프부터 바깥쪽으로 찾는다. 전역에도 없으면 undefined를 돌려준다.
+const findVariable = (scope, name) => {
+  if (scope === null) {
+    return undefined;
+  }
+
+  return scope.set.get(name) ?? findVariable(scope.upper, name);
+};
+
+/**
+ * Airbnb 7.12: 매개변수를 변경 메서드로 바꾸지 못하게 막는다. (errorMessages.push(message))
+ * no-param-reassign은 대입과 delete만 보고 메서드 호출은 잡지 않아 직접 만든다.
+ * 매개변수를 직접 부른 호출만 보고, 매개변수를 다른 변수에 담아 부른 호출은 잡지 않는다.
+ */
+const noParamMethodMutation = {
+  meta: {
+    type: 'problem',
+    messages: {
+      mutateParam:
+        '매개변수 {{name}}를 {{method}}()로 바꾸지 말고 복사본을 만들어 쓰세요. (Airbnb 7.12)',
+    },
+  },
+  create: (context) => ({
+    CallExpression: (node) => {
+      const { callee } = node;
+
+      if (
+        callee.type !== 'MemberExpression' ||
+        callee.object.type !== 'Identifier' ||
+        !mutatingMethodNames.includes(callee.property.name)
+      ) {
+        return;
+      }
+
+      const { name } = callee.object;
+      const variable = findVariable(context.sourceCode.getScope(node), name);
+
+      if (variable?.defs.some((definition) => definition.type === 'Parameter')) {
+        context.report({
+          node,
+          messageId: 'mutateParam',
+          data: { name, method: callee.property.name },
+        });
+      }
+    },
+  }),
+};
 
 // /* eslint-disable */ 같은 지시문 주석. 블록 주석으로만 쓸 수 있다.
 const directiveCommentPattern = /^\s*(eslint|global|globals|exported)\b/;
@@ -156,13 +219,6 @@ const mixedCaseAcronymPattern = '(Api|Ipc|Url|Uri|Html|Http|Json|Xml|Css|Sql|Dom
 const upperSnakeCasePattern = '^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$|^[A-Z]{2,}$';
 
 export default defineConfig([
-  {
-    files: ['**/*.{js,mjs,cjs}'],
-    plugins: { js },
-    extends: ['js/recommended'],
-    languageOptions: { globals: { ...globals.browser, ...globals.node } },
-  },
-
   pluginSecurity.configs.recommended,
 
   /**
@@ -184,6 +240,7 @@ export default defineConfig([
   /**
    * 2. TypeScript 권장 규칙 적용
    * Electron 툴킷에서 제공하는 타입스크립트용 기본 표준 규칙들을 가져와 적용합니다.
+   * 툴킷 설정이 @eslint/js recommended와 browser·node 전역을 모든 파일(.js 포함)에 함께 켜므로 따로 넣지 않는다.
    */
   tseslint.configs.recommended,
 
@@ -264,6 +321,7 @@ export default defineConfig([
       '@stylistic': stylistic,
       local: {
         rules: {
+          'no-param-method-mutation': noParamMethodMutation,
           'no-single-line-block-comment': noSingleLineBlockComment,
           'blank-line-after-block-member': blankLineAfterBlockMember,
           'default-export-matches-filename': defaultExportMatchesFilename,
@@ -286,22 +344,61 @@ export default defineConfig([
         },
       ],
 
+      // Airbnb 3.1: 객체는 new Object() 대신 리터럴로 만든다. 코어 no-new-object는 deprecated라 대체 규칙을 쓴다.
+      'no-object-constructor': 'error',
+
+      /**
+       * Airbnb 3.3, 3.4: 메서드와 속성은 단축 문법으로 쓴다.
+       * 따옴표가 필요한 키('Content-Type')는 단축할 수 없어 avoidQuotes로 긴 문법을 허용한다.
+       */
+      'object-shorthand': ['error', 'always', { avoidQuotes: true }],
+
+      // Airbnb 3.8: 얕은 복사는 Object.assign 대신 객체 스프레드를 쓴다.
+      'prefer-object-spread': 'error',
+
+      // Airbnb 4.7: 배열 메서드 콜백은 값을 반환한다. 옵션은 eslint-config-airbnb-base와 같다.
+      'array-callback-return': ['error', { allowImplicit: true }],
+
       /**
        * Airbnb 6.1: 문자열은 작은따옴표로 쓴다. 보간이 없는 템플릿 리터럴도 작은따옴표로 바꾼다.
        * Prettier는 백틱을 바꾸지 않아서 ESLint로 검사한다. 작은따옴표가 든 문자열은 큰따옴표를 허용한다.
-       * eslint-config-prettier가 끄는 규칙이라 그 뒤인 여기에서 켠다.
+       * 코어 quotes는 deprecated라 @stylistic 규칙을 쓴다. eslint-config-prettier가 끄는 규칙이라 그 뒤인 여기에서 켠다.
        */
-      quotes: ['error', 'single', { avoidEscape: true }],
+      '@stylistic/quotes': ['error', 'single', { avoidEscape: true }],
+
+      // Airbnb 6.3: 문자열을 이어 붙일 때는 + 대신 템플릿 리터럴을 쓴다.
+      'prefer-template': 'error',
+
+      // Airbnb 6.4: 문자열을 코드로 실행하는 eval()을 쓰지 않는다.
+      'no-eval': 'error',
 
       // Airbnb 7.1: 함수 선언 대신 함수 표현식(화살표 함수 포함)을 쓴다. 선언은 호이스팅돼 정의 전에 호출할 수 있기 때문이다.
       'func-style': ['error', 'expression'],
 
       /**
+       * Airbnb 7.1: 함수 표현식에는 이름을 붙인다. 화살표 함수는 검사하지 않는다.
+       * eslint-config-airbnb-base는 'warn'이지만 다른 규칙과 같이 'error'로 둔다.
+       */
+      'func-names': 'error',
+
+      // Airbnb 7.3: 반복문 안에서 바깥 변수를 참조하는 함수를 만들지 않는다.
+      'no-loop-func': 'error',
+
+      // Airbnb 7.9: 기본값이 있는 매개변수는 맨 뒤에 둔다. TS 선택 매개변수(a?: T)도 함께 보는 typescript-eslint 규칙을 쓴다.
+      '@typescript-eslint/default-param-last': 'error',
+
+      // Airbnb 7.10: 문자열로 함수를 만드는 new Function()을 쓰지 않는다.
+      'no-new-func': 'error',
+
+      /**
        * Airbnb 7.12, 7.13: 매개변수를 다시 할당하거나 속성을 바꾸지 않는다. props는 eslint-config-airbnb-base와 같다.
        * airbnb-base의 예외 이름 목록(ignorePropertyModificationsFor: acc, req 등)은 이 프로젝트에서 쓰지 않아 뺐다.
-       * arr.push()처럼 메서드로 바꾸는 것은 이 규칙이 잡지 않는다.
+       * arr.push()처럼 메서드로 바꾸는 것은 이 규칙이 잡지 않아 local/no-param-method-mutation이 맡는다.
        */
       'no-param-reassign': ['error', { props: true }],
+
+      // Airbnb 7.12: 매개변수를 push, splice, set 같은 변경 메서드로 바꾸지 않는다.
+      'local/no-param-method-mutation': 'error',
 
       /**
        * Airbnb 8.1: 익명 콜백은 화살표 함수로 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
@@ -314,6 +411,21 @@ export default defineConfig([
        * eslint-config-prettier가 prettier/prettier와 함께 쓰면 --fix가 충돌할 수 있다고 끄는 규칙이라 그 뒤인 여기에서 켠다.
        */
       'arrow-body-style': ['error', 'as-needed', { requireReturnForObjectLiteral: false }],
+
+      // Airbnb 9.5: 빈 생성자나 부모에게 그대로 넘기기만 하는 생성자를 두지 않는다. TS 매개변수 프로퍼티를 아는 규칙을 쓴다.
+      '@typescript-eslint/no-useless-constructor': 'error',
+
+      // Airbnb 10.1: require, module.exports 대신 import/export를 쓴다.
+      'import/no-commonjs': 'error',
+
+      // Airbnb 10.2: import * as x 같은 와일드카드 import를 쓰지 않는다.
+      'import/no-namespace': 'error',
+
+      /**
+       * Airbnb 10.4: 같은 경로는 한 번만 import한다. README가 연결한 no-duplicate-imports 대신
+       * eslint-config-airbnb-base가 켜는 이 규칙을 쓴다. 경로를 풀어서 비교하고 import type은 따로 센다.
+       */
+      'import/no-duplicates': 'error',
 
       // Airbnb 10.5: let처럼 바뀔 수 있는 바인딩은 export하지 않는다.
       'import/no-mutable-exports': 'error',
@@ -335,6 +447,18 @@ export default defineConfig([
       // Airbnb 12.1: 속성 이름이 정해져 있으면 obj['key'] 대신 점 표기법을 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
       'dot-notation': ['error', { allowKeywords: true }],
 
+      // Airbnb 12.3: 거듭제곱은 Math.pow 대신 ** 연산자를 쓴다.
+      'prefer-exponentiation-operator': 'error',
+
+      // Airbnb 13.2: 변수마다 const나 let을 따로 쓴다. (const a = 1, b = 2 금지)
+      'one-var': ['error', 'never'],
+
+      // Airbnb 13.5: a = b = c처럼 대입을 이어 쓰지 않는다.
+      'no-multi-assign': 'error',
+
+      // Airbnb 13.6: ++, -- 대신 += 1, -= 1을 쓴다. 세미콜론 자동 삽입에 따라 결과가 달라질 수 있기 때문이다.
+      'no-plusplus': 'error',
+
       /**
        * Airbnb 13.8: 안 쓰는 변수를 두지 않는다. 나머지(...rest)로 키를 빼는 구조 분해의 형제 변수는 허용한다.
        * typescript-eslint recommended가 켠 규칙에 airbnb-base의 ignoreRestSiblings만 더한다.
@@ -351,10 +475,29 @@ export default defineConfig([
       ],
 
       /**
+       * Airbnb 15.1: ==, != 대신 ===, !==를 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
+       * null 비교는 undefined까지 함께 거르는 == null을 허용한다.
+       */
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+
+      // Airbnb 15.6: 삼항 연산자를 중첩하지 않는다.
+      'no-nested-ternary': 'error',
+
+      /**
+       * Airbnb 15.7: x ? true : false처럼 필요 없는 삼항을 쓰지 않는다.
+       * x ? x : y도 x || y로 쓰도록 airbnb-base처럼 defaultAssignment를 끈다.
+       */
+      'no-unneeded-ternary': ['error', { defaultAssignment: false }],
+
+      // Airbnb 16.3: if 블록이 return으로 끝나면 else를 쓰지 않는다. else if도 airbnb-base처럼 막는다.
+      'no-else-return': ['error', { allowElseIf: false }],
+
+      /**
        * Airbnb 18.1: 여러 줄 주석은 줄마다 *를 붙인 블록 주석으로 쓴다. 이어 쓴 //와 * 없는 블록 주석을 잡는다.
        * eslint-disable-next-line 같은 지시문은 다음 줄에만 걸려 //로 써야 하므로 묶음에서 빼고 센다.
+       * 코어 규칙은 deprecated라 @stylistic 규칙을 쓴다.
        */
-      'multiline-comment-style': ['error', 'starred-block'],
+      '@stylistic/multiline-comment-style': ['error', 'starred-block'],
 
       // Airbnb 18.2: 한 줄 주석은 //로 쓴다.
       'local/no-single-line-block-comment': 'error',
@@ -382,6 +525,12 @@ export default defineConfig([
           allowModuleStart: true,
         },
       ],
+
+      /**
+       * Airbnb 18.3: 주석 기호(//, /*) 뒤에는 공백을 둔다. 코어 규칙은 deprecated라 @stylistic 규칙을 쓴다.
+       * /// <reference>는 이 규칙이 따로 건너뛰어 airbnb-base의 markers 옵션은 넣지 않는다.
+       */
+      '@stylistic/spaced-comment': ['error', 'always'],
 
       /**
        * Airbnb 19.7: 블록 뒤에는 빈 줄을 두고 다음 문장을 쓴다. airbnb-base는 이 규칙을 꺼 두어 README 예시에 맞춰 직접 켠다.
@@ -437,11 +586,50 @@ export default defineConfig([
         { boolean: false, number: false, string: true, disallowTemplateShorthand: false },
       ],
 
+      // Airbnb 22.3: parseInt에는 진법(radix)을 함께 넘긴다.
+      radix: 'error',
+
+      /**
+       * Airbnb 22.4: 비트 연산을 쓰지 않는다. README는 성능 때문에 쓸 때 이유 주석을 요구하므로,
+       * 꼭 필요하면 그 줄에서만 끄고 이유를 적는다.
+       */
+      'no-bitwise': 'error',
+
       /**
        * Airbnb 23.1: 한 글자 이름 대신 무엇을 담는지 드러나는 이름을 쓴다.
        * 안 쓰는 매개변수 자리를 표시하는 _와, Electron Rectangle의 x·y처럼 외부가 정한 속성 이름은 허용한다.
        */
       'id-length': ['error', { min: 2, properties: 'never', exceptions: ['_'] }],
+
+      /**
+       * Airbnb 23.2: 객체, 함수, 인스턴스 이름은 camelCase로 쓴다.
+       * client_id처럼 외부 API가 정한 속성 이름은 airbnb-base처럼 검사하지 않는다(properties: 'never').
+       * @googleapis/sheets가 정한 타입 이름 sheets_v4는 바꿀 수 없어 허용한다.
+       */
+      camelcase: ['error', { properties: 'never', allow: ['^sheets_v4$'] }],
+
+      /**
+       * Airbnb 23.3: new로 부르는 생성자는 PascalCase로 쓴다.
+       * StealthPlugin()처럼 라이브러리가 PascalCase로 정한 함수를 new 없이 부르는 것은 airbnb-base처럼 허용한다.
+       */
+      'new-cap': ['error', { capIsNew: false }],
+
+      /**
+       * Airbnb 23.4: 이름 앞뒤에 _를 붙이지 않는다. README가 메서드도 함께 말해 airbnb-base처럼 메서드 이름까지 검사한다.
+       * 이름이 _ 하나뿐인 안 쓰는 매개변수 자리는 이 규칙이 검사하지 않는다.
+       */
+      'no-underscore-dangle': ['error', { enforceInMethodNames: true }],
+
+      /**
+       * Airbnb 29.1, 29.2: 전역 isNaN, isFinite는 인자를 숫자로 바꾼 뒤 검사하므로
+       * Number.isNaN, Number.isFinite를 쓴다.
+       * airbnb-base가 함께 넣는 confusing-browser-globals 목록은 README 항목이 아니라 넣지 않는다.
+       */
+      'no-restricted-globals': [
+        'error',
+        { name: 'isNaN', message: 'isNaN 대신 Number.isNaN을 쓰세요. (Airbnb 29.1)' },
+        { name: 'isFinite', message: 'isFinite 대신 Number.isFinite를 쓰세요. (Airbnb 29.2)' },
+      ],
 
       /**
        * 해당 ESLint 규칙이 없는 Airbnb 항목을 선택자로 막는다.
@@ -458,6 +646,15 @@ export default defineConfig([
           message: '단축 속성은 객체 맨 앞에 모으세요. (Airbnb 3.5)',
         },
         {
+          /**
+           * Airbnb 4.2: 배열에 항목을 더할 때 arr[arr.length] = x 대신 push를 쓴다.
+           * esquery는 두 노드의 이름이 같은지 비교할 수 없어 인덱스가 .length인 대입을 모두 잡는다.
+           */
+          selector:
+            "AssignmentExpression > MemberExpression.left[computed=true][property.property.name='length']",
+          message: 'arr[arr.length] = x 대신 push를 쓰세요. (Airbnb 4.2)',
+        },
+        {
           // Airbnb 4.6: [...x].map은 중간 배열을 한 번 더 만들므로 Array.from(iterable, fn)을 쓴다.
           selector:
             "CallExpression[callee.property.name='map'][callee.object.type='ArrayExpression'][callee.object.elements.length=1][callee.object.elements.0.type='SpreadElement']",
@@ -469,6 +666,29 @@ export default defineConfig([
             "CallExpression[callee.property.name='map'][callee.object.callee.object.name='Array'][callee.object.callee.property.name='from'][callee.object.arguments.length=1]",
           message:
             'Array.from(iterable).map(fn) 대신 Array.from(iterable, fn)을 사용하세요. (Airbnb 4.6)',
+        },
+        {
+          // Airbnb 7.8: 매개변수 기본값에서 b++나 b = 1처럼 바깥 변수를 바꾸지 않는다.
+          selector:
+            'AssignmentPattern > UpdateExpression, AssignmentPattern > AssignmentExpression',
+          message: '매개변수 기본값에서 값을 바꾸지 마세요. (Airbnb 7.8)',
+        },
+        {
+          // Airbnb 9.1: prototype에 직접 대입하지 않고 class를 쓴다. (Foo.prototype.bar = ...)
+          selector:
+            "AssignmentExpression > MemberExpression.left[object.property.name='prototype'], AssignmentExpression > MemberExpression.left[property.name='prototype']",
+          message: 'prototype을 직접 바꾸지 말고 class를 쓰세요. (Airbnb 9.1)',
+        },
+        {
+          // Airbnb 9.2: inherits()로 상속하지 않고 extends를 쓴다.
+          selector:
+            "CallExpression[callee.name='inherits'], CallExpression[callee.property.name='inherits']",
+          message: 'inherits() 대신 extends를 쓰세요. (Airbnb 9.2)',
+        },
+        {
+          // Airbnb 10.3: import한 것을 export ... from으로 바로 내보내지 않고, import한 뒤 따로 export한다.
+          selector: 'ExportNamedDeclaration[source], ExportAllDeclaration',
+          message: 'export ... from 대신 import한 뒤 export하세요. (Airbnb 10.3)',
         },
         {
           // Airbnb 11.1: for-in은 프로토타입 체인까지 돌므로 Object.keys/values/entries로 배열을 만들어 고차 함수로 돈다.
@@ -487,6 +707,11 @@ export default defineConfig([
           // Airbnb 11.1: README 예시의 인덱스 for도 막는다. airbnb-base에는 없는 선택자다.
           selector: 'ForStatement',
           message: '인덱스 for 대신 map, filter, reduce 같은 고차 함수를 사용하세요. (Airbnb 11.1)',
+        },
+        {
+          // Airbnb 11.2: 제너레이터(function*)는 쓰지 않는다. async function*도 같은 노드라 함께 잡힌다.
+          selector: 'FunctionDeclaration[generator=true], FunctionExpression[generator=true]',
+          message: '제너레이터 대신 배열과 고차 함수를 사용하세요. (Airbnb 11.2)',
         },
         {
           /**
@@ -556,6 +781,20 @@ export default defineConfig([
       },
     },
     rules: {
+      /**
+       * Airbnb 5.1, 5.2: 객체 속성과 배열 항목을 꺼내 선언할 때는 구조 분해를 쓴다.
+       * eslint-config-airbnb-base는 선언의 배열 인덱스(const first = arr[0])를 검사하지 않지만,
+       * README 5.2가 이 형태를 막아 VariableDeclarator.array를 켠다. 대입문은 airbnb-base 옵션과 같다.
+       * 타입 정보가 필요한 typescript-eslint 규칙이라 이 블록에 둔다. 그래서 .js 설정 파일은 검사하지 않는다.
+       */
+      '@typescript-eslint/prefer-destructuring': [
+        'error',
+        {
+          VariableDeclarator: { array: true, object: true },
+          AssignmentExpression: { array: true, object: false },
+        },
+      ],
+
       /**
        * Airbnb 15.3: 불리언만 짧게 쓰고 문자열과 숫자는 명시적으로 비교한다. (if (name) → if (name !== ''))
        * 객체는 null이 아니면 항상 참이라 짧게 써도 헷갈리지 않아 허용한다. boolean | undefined도 불리언 단축으로 본다.

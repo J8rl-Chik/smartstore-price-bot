@@ -131,7 +131,7 @@ it('updateState 채널로 상태가 오면 onUpdateState에 넘긴 callback에 �
   const api = getExposedAPI();
   api.onUpdateState(callback);
 
-  const [, listener] = mockOn.mock.calls[0];
+  const [[, listener]] = mockOn.mock.calls;
   listener({ name: 'fake-ipc-event' }, state);
 
   expect(callback).toHaveBeenCalledWith(state);
@@ -142,7 +142,7 @@ it('onUpdateState가 반환한 함수를 호출하면 등록한 listener를 upda
   const unsubscribe = api.onUpdateState(vi.fn());
   unsubscribe();
 
-  const [, listener] = mockOn.mock.calls[0];
+  const [[, listener]] = mockOn.mock.calls;
 
   expect(mockRemoveListener).toHaveBeenCalledWith('updateState', listener);
 });

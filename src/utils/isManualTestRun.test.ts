@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import isManualTestRun from './isManualTestRun';
 
 describe('isManualTestRun', () => {
-  const originalArgv1 = process.argv[1];
+  const [, originalArgv1] = process.argv;
 
   afterEach(() => {
     // 테스트 실행 환경에서는 항상 실제 진입점 경로가 있으므로 string 타입으로 가정한다.

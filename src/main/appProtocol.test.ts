@@ -38,7 +38,7 @@ it('app 스킴의 요청 처리기를 등록한다', () => {
 // registerAppProtocol이 protocol.handle에 등록한 요청 처리기를 꺼내 요청 주소로 호출한다.
 const requestAppURL = (url: string): unknown => {
   registerAppProtocol();
-  const [, handler] = mockHandle.mock.calls[0];
+  const [[, handler]] = mockHandle.mock.calls;
 
   return handler({ url });
 };
