@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
  * 수동 테스트 스크립트(*.run.ts)에서 쓴다. 이 스크립트는 실제 상품 번호 같은 값이 들어가 gitignore로 로컬에만 둔다.
  */
 const isManualTestRun = (importMetaURL: string): boolean => {
-  const entryPointPath = process.argv[1];
+  const [, entryPointPath] = process.argv;
 
   if (entryPointPath === undefined || entryPointPath === '') {
     return false;

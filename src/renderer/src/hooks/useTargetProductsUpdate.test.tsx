@@ -113,7 +113,7 @@ const secondProduct = createTargetProduct({ name: '블루투스 스피커 미니
 
 // 훅이 onUpdateState에 등록한 callback을 꺼내, main이 상태를 보낸 것처럼 호출한다.
 const emitUpdateState = (state: UpdateState): void => {
-  const [callback] = mockOnUpdateState.mock.calls[0];
+  const [[callback]] = mockOnUpdateState.mock.calls;
 
   callback(state);
 };
