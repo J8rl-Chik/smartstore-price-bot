@@ -9,6 +9,71 @@ import pluginSecurity from 'eslint-plugin-security';
 import stylistic from '@stylistic/eslint-plugin';
 import path from 'node:path';
 
+// Airbnb 7.12: 호출한 객체를 바꾸는 메서드. 배열(push 등)과 Map·Set(set, delete 등)의 메서드다.
+const mutatingMethodNames = [
+  'push',
+  'pop',
+  'shift',
+  'unshift',
+  'splice',
+  'sort',
+  'reverse',
+  'fill',
+  'copyWithin',
+  'set',
+  'delete',
+  'clear',
+  'add',
+];
+
+// 이름이 가리키는 변수를 안쪽 스코프부터 바깥쪽으로 찾는다. 전역에도 없으면 undefined를 돌려준다.
+const findVariable = (scope, name) => {
+  if (scope === null) {
+    return undefined;
+  }
+
+  return scope.set.get(name) ?? findVariable(scope.upper, name);
+};
+
+/**
+ * Airbnb 7.12: 매개변수를 변경 메서드로 바꾸지 못하게 막는다. (errorMessages.push(message))
+ * no-param-reassign은 대입과 delete만 보고 메서드 호출은 잡지 않아 직접 만든다.
+ * 매개변수를 직접 부른 호출만 보고, 매개변수를 다른 변수에 담아 부른 호출은 잡지 않는다.
+ */
+const noParamMethodMutation = {
+  meta: {
+    type: 'problem',
+    messages: {
+      mutateParam:
+        '매개변수 {{name}}를 {{method}}()로 바꾸지 말고 복사본을 만들어 쓰세요. (Airbnb 7.12)',
+    },
+  },
+  create: (context) => ({
+    CallExpression: (node) => {
+      const { callee } = node;
+
+      if (
+        callee.type !== 'MemberExpression' ||
+        callee.object.type !== 'Identifier' ||
+        !mutatingMethodNames.includes(callee.property.name)
+      ) {
+        return;
+      }
+
+      const { name } = callee.object;
+      const variable = findVariable(context.sourceCode.getScope(node), name);
+
+      if (variable?.defs.some((definition) => definition.type === 'Parameter')) {
+        context.report({
+          node,
+          messageId: 'mutateParam',
+          data: { name, method: callee.property.name },
+        });
+      }
+    },
+  }),
+};
+
 // /* eslint-disable */ 같은 지시문 주석. 블록 주석으로만 쓸 수 있다.
 const directiveCommentPattern = /^\s*(eslint|global|globals|exported)\b/;
 
@@ -256,6 +321,7 @@ export default defineConfig([
       '@stylistic': stylistic,
       local: {
         rules: {
+          'no-param-method-mutation': noParamMethodMutation,
           'no-single-line-block-comment': noSingleLineBlockComment,
           'blank-line-after-block-member': blankLineAfterBlockMember,
           'default-export-matches-filename': defaultExportMatchesFilename,
@@ -310,11 +376,29 @@ export default defineConfig([
       'func-style': ['error', 'expression'],
 
       /**
+       * Airbnb 7.1: 함수 표현식에는 이름을 붙인다. 화살표 함수는 검사하지 않는다.
+       * eslint-config-airbnb-base는 'warn'이지만 다른 규칙과 같이 'error'로 둔다.
+       */
+      'func-names': 'error',
+
+      // Airbnb 7.3: 반복문 안에서 바깥 변수를 참조하는 함수를 만들지 않는다.
+      'no-loop-func': 'error',
+
+      // Airbnb 7.9: 기본값이 있는 매개변수는 맨 뒤에 둔다. TS 선택 매개변수(a?: T)도 함께 보는 typescript-eslint 규칙을 쓴다.
+      '@typescript-eslint/default-param-last': 'error',
+
+      // Airbnb 7.10: 문자열로 함수를 만드는 new Function()을 쓰지 않는다.
+      'no-new-func': 'error',
+
+      /**
        * Airbnb 7.12, 7.13: 매개변수를 다시 할당하거나 속성을 바꾸지 않는다. props는 eslint-config-airbnb-base와 같다.
        * airbnb-base의 예외 이름 목록(ignorePropertyModificationsFor: acc, req 등)은 이 프로젝트에서 쓰지 않아 뺐다.
-       * arr.push()처럼 메서드로 바꾸는 것은 이 규칙이 잡지 않는다.
+       * arr.push()처럼 메서드로 바꾸는 것은 이 규칙이 잡지 않아 local/no-param-method-mutation이 맡는다.
        */
       'no-param-reassign': ['error', { props: true }],
+
+      // Airbnb 7.12: 매개변수를 push, splice, set 같은 변경 메서드로 바꾸지 않는다.
+      'local/no-param-method-mutation': 'error',
 
       /**
        * Airbnb 8.1: 익명 콜백은 화살표 함수로 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
@@ -492,6 +576,12 @@ export default defineConfig([
             "CallExpression[callee.property.name='map'][callee.object.callee.object.name='Array'][callee.object.callee.property.name='from'][callee.object.arguments.length=1]",
           message:
             'Array.from(iterable).map(fn) 대신 Array.from(iterable, fn)을 사용하세요. (Airbnb 4.6)',
+        },
+        {
+          // Airbnb 7.8: 매개변수 기본값에서 b++나 b = 1처럼 바깥 변수를 바꾸지 않는다.
+          selector:
+            'AssignmentPattern > UpdateExpression, AssignmentPattern > AssignmentExpression',
+          message: '매개변수 기본값에서 값을 바꾸지 마세요. (Airbnb 7.8)',
         },
         {
           // Airbnb 11.1: for-in은 프로토타입 체인까지 돌므로 Object.keys/values/entries로 배열을 만들어 고차 함수로 돈다.
