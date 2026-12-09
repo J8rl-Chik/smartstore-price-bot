@@ -290,6 +290,9 @@ export default defineConfig([
       // Airbnb 3.8: 얕은 복사는 Object.assign 대신 객체 스프레드를 쓴다.
       'prefer-object-spread': 'error',
 
+      // Airbnb 4.7: 배열 메서드 콜백은 값을 반환한다. 옵션은 eslint-config-airbnb-base와 같다.
+      'array-callback-return': ['error', { allowImplicit: true }],
+
       /**
        * Airbnb 6.1: 문자열은 작은따옴표로 쓴다. 보간이 없는 템플릿 리터럴도 작은따옴표로 바꾼다.
        * Prettier는 백틱을 바꾸지 않아서 ESLint로 검사한다. 작은따옴표가 든 문자열은 큰따옴표를 허용한다.
@@ -461,6 +464,15 @@ export default defineConfig([
            */
           selector: 'ObjectExpression > Property[shorthand=false] ~ Property[shorthand=true]',
           message: '단축 속성은 객체 맨 앞에 모으세요. (Airbnb 3.5)',
+        },
+        {
+          /**
+           * Airbnb 4.2: 배열에 항목을 더할 때 arr[arr.length] = x 대신 push를 쓴다.
+           * esquery는 두 노드의 이름이 같은지 비교할 수 없어 인덱스가 .length인 대입을 모두 잡는다.
+           */
+          selector:
+            "AssignmentExpression > MemberExpression.left[computed=true][property.property.name='length']",
+          message: 'arr[arr.length] = x 대신 push를 쓰세요. (Airbnb 4.2)',
         },
         {
           // Airbnb 4.6: [...x].map은 중간 배열을 한 번 더 만들므로 Array.from(iterable, fn)을 쓴다.
