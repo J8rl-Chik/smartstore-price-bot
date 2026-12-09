@@ -415,6 +415,12 @@ export default defineConfig([
       // Airbnb 9.5: 빈 생성자나 부모에게 그대로 넘기기만 하는 생성자를 두지 않는다. TS 매개변수 프로퍼티를 아는 규칙을 쓴다.
       '@typescript-eslint/no-useless-constructor': 'error',
 
+      /**
+       * Airbnb 9.7: this를 쓰지 않는 메서드는 static이나 함수로 뺀다.
+       * 외부 API를 흉내 낸 메서드처럼 바꿀 수 없으면 그 줄에서만 끄고 이유를 적는다.
+       */
+      '@typescript-eslint/class-methods-use-this': 'error',
+
       // Airbnb 10.1: require, module.exports 대신 import/export를 쓴다.
       'import/no-commonjs': 'error',
 

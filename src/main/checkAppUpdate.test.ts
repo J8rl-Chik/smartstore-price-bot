@@ -20,6 +20,8 @@ vi.mock('electron', () => ({
       mockNotification(options);
     }
 
+    // Electron Notification의 인스턴스 메서드 show()를 흉내 내므로 this를 쓰지 않아도 static으로 바꿀 수 없다.
+    // eslint-disable-next-line @typescript-eslint/class-methods-use-this -- Airbnb 9.7 예외
     show() {
       mockShow();
     }
