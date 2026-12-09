@@ -300,6 +300,12 @@ export default defineConfig([
        */
       '@stylistic/quotes': ['error', 'single', { avoidEscape: true }],
 
+      // Airbnb 6.3: 문자열을 이어 붙일 때는 + 대신 템플릿 리터럴을 쓴다.
+      'prefer-template': 'error',
+
+      // Airbnb 6.4: 문자열을 코드로 실행하는 eval()을 쓰지 않는다.
+      'no-eval': 'error',
+
       // Airbnb 7.1: 함수 선언 대신 함수 표현식(화살표 함수 포함)을 쓴다. 선언은 호이스팅돼 정의 전에 호출할 수 있기 때문이다.
       'func-style': ['error', 'expression'],
 
