@@ -489,6 +489,9 @@ export default defineConfig([
        */
       'no-unneeded-ternary': ['error', { defaultAssignment: false }],
 
+      // Airbnb 16.3: if 블록이 return으로 끝나면 else를 쓰지 않는다. else if도 airbnb-base처럼 막는다.
+      'no-else-return': ['error', { allowElseIf: false }],
+
       /**
        * Airbnb 18.1: 여러 줄 주석은 줄마다 *를 붙인 블록 주석으로 쓴다. 이어 쓴 //와 * 없는 블록 주석을 잡는다.
        * eslint-disable-next-line 같은 지시문은 다음 줄에만 걸려 //로 써야 하므로 묶음에서 빼고 센다.
