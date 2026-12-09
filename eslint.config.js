@@ -782,14 +782,15 @@ export default defineConfig([
     },
     rules: {
       /**
-       * Airbnb 5.1, 5.2: 객체 속성을 꺼낼 때는 구조 분해를 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
-       * 선언의 배열 인덱스(const first = arr[0])는 airbnb-base처럼 검사하지 않는다.
+       * Airbnb 5.1, 5.2: 객체 속성과 배열 항목을 꺼내 선언할 때는 구조 분해를 쓴다.
+       * eslint-config-airbnb-base는 선언의 배열 인덱스(const first = arr[0])를 검사하지 않지만,
+       * README 5.2가 이 형태를 막아 VariableDeclarator.array를 켠다. 대입문은 airbnb-base 옵션과 같다.
        * 타입 정보가 필요한 typescript-eslint 규칙이라 이 블록에 둔다. 그래서 .js 설정 파일은 검사하지 않는다.
        */
       '@typescript-eslint/prefer-destructuring': [
         'error',
         {
-          VariableDeclarator: { array: false, object: true },
+          VariableDeclarator: { array: true, object: true },
           AssignmentExpression: { array: true, object: false },
         },
       ],
