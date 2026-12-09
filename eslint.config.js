@@ -278,6 +278,18 @@ export default defineConfig([
         },
       ],
 
+      // Airbnb 3.1: 객체는 new Object() 대신 리터럴로 만든다. 코어 no-new-object는 deprecated라 대체 규칙을 쓴다.
+      'no-object-constructor': 'error',
+
+      /**
+       * Airbnb 3.3, 3.4: 메서드와 속성은 단축 문법으로 쓴다.
+       * 따옴표가 필요한 키('Content-Type')는 단축할 수 없어 avoidQuotes로 긴 문법을 허용한다.
+       */
+      'object-shorthand': ['error', 'always', { avoidQuotes: true }],
+
+      // Airbnb 3.8: 얕은 복사는 Object.assign 대신 객체 스프레드를 쓴다.
+      'prefer-object-spread': 'error',
+
       /**
        * Airbnb 6.1: 문자열은 작은따옴표로 쓴다. 보간이 없는 템플릿 리터럴도 작은따옴표로 바꾼다.
        * Prettier는 백틱을 바꾸지 않아서 ESLint로 검사한다. 작은따옴표가 든 문자열은 큰따옴표를 허용한다.
