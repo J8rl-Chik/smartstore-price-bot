@@ -527,6 +527,12 @@ export default defineConfig([
       ],
 
       /**
+       * Airbnb 18.3: 주석 기호(//, /*) 뒤에는 공백을 둔다. 코어 규칙은 deprecated라 @stylistic 규칙을 쓴다.
+       * /// <reference>는 이 규칙이 따로 건너뛰어 airbnb-base의 markers 옵션은 넣지 않는다.
+       */
+      '@stylistic/spaced-comment': ['error', 'always'],
+
+      /**
        * Airbnb 19.7: 블록 뒤에는 빈 줄을 두고 다음 문장을 쓴다. airbnb-base는 이 규칙을 꺼 두어 README 예시에 맞춰 직접 켠다.
        * README의 const obj = { ... } 예시를 잡으려고 여러 줄 const/let도 넣는다. 줄바꿈된 함수 호출로 끝나는 const도 함께 잡힌다.
        * 객체·배열의 메서드 멤버 사이 빈 줄은 문장이 아니라서 이 규칙이 보지 않아 아래 local 규칙이 맡는다.
