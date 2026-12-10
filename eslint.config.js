@@ -580,12 +580,12 @@ export default defineConfig([
       'no-new-wrappers': 'error',
 
       /**
-       * Airbnb 22.2: x + ''처럼 변환 의도가 드러나지 않는 문자열 변환을 막고 String(x)을 쓴다.
-       * 숫자·불리언 변환과 템플릿 리터럴은 22.2 범위가 아니라서 끈다.
+       * Airbnb 22.2·22.3: x + ''·+x처럼 변환 의도가 드러나지 않는 변환을 막고 String(x)·Number(x)를 쓴다.
+       * 불리언 변환(!!x)은 22.6이 best로 권하고, 템플릿 리터럴은 22.2 범위가 아니라서 끈다.
        */
       'no-implicit-coercion': [
         'error',
-        { boolean: false, number: false, string: true, disallowTemplateShorthand: false },
+        { boolean: false, number: true, string: true, disallowTemplateShorthand: false },
       ],
 
       // Airbnb 22.3: parseInt에는 진법(radix)을 함께 넘긴다.
