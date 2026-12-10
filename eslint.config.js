@@ -416,6 +416,9 @@ export default defineConfig([
        */
       'arrow-body-style': ['error', 'as-needed', { requireReturnForObjectLiteral: false }],
 
+      // Airbnb 8.2: 화살표 함수가 대입을 암묵적으로 반환하지 않게 한다. Prettier가 괄호를 씌우므로 always로 켠다.
+      'no-return-assign': ['error', 'always'],
+
       // Airbnb 9.5: 빈 생성자나 부모에게 그대로 넘기기만 하는 생성자를 두지 않는다. TS 매개변수 프로퍼티를 아는 규칙을 쓴다.
       '@typescript-eslint/no-useless-constructor': 'error',
 
