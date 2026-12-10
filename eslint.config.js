@@ -351,6 +351,14 @@ export default defineConfig([
 
       // Airbnb 3.8: 얕은 복사는 Object.assign 대신 객체 스프레드를 쓴다.
       'prefer-object-spread': 'error',
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Object',
+          property: 'assign',
+          message: 'Airbnb 3.8: 객체 스프레드({ ...obj })를 쓴다.',
+        },
+      ],
 
       // Airbnb 4.7: 배열 메서드 콜백은 값을 반환한다. 옵션은 eslint-config-airbnb-base와 같다.
       'array-callback-return': ['error', { allowImplicit: true }],
