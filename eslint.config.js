@@ -822,6 +822,9 @@ export default defineConfig([
         },
       ],
 
+      // Airbnb 15.3: 불리언을 true·false와 비교하지 않고 그대로 쓴다. (isValid === true → isValid)
+      '@typescript-eslint/no-unnecessary-boolean-literal-compare': 'error',
+
       /**
        * 이름 규칙. 한 이름에는 가장 구체적인 선택자 하나만 적용되므로,
        * 23.10 선택자에도 23.9 정규식을 함께 넣어 약어 검사가 빠지지 않게 한다.
