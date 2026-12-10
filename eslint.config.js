@@ -337,12 +337,8 @@ export default defineConfig([
       'import/resolver': { node: { extensions: ['.ts', '.tsx'] } },
     },
     rules: {
-      'prettier/prettier': [
-        'error',
-        {
-          endOfLine: 'auto',
-        },
-      ],
+      // 툴킷 설정이 warn으로 켜므로, 포맷이 어긋나면 lint와 CI가 실패하도록 error로 올린다.
+      'prettier/prettier': 'error',
 
       // Airbnb 3.1: 객체는 new Object() 대신 리터럴로 만든다. 코어 no-new-object는 deprecated라 대체 규칙을 쓴다.
       'no-object-constructor': 'error',
