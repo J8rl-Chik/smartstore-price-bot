@@ -531,6 +531,13 @@ export default defineConfig([
        */
       'no-unneeded-ternary': ['error', { defaultAssignment: false }],
 
+      /**
+       * Airbnb 16.1: 본문이 두 줄로 나뉘면 중괄호로 감싼다. 한 줄 if (test) return false;는 허용한다.
+       * eslint-config-prettier가 끄는 규칙이라 그 뒤인 여기에서 켠다. 100자를 넘는 한 줄 if는
+       * Prettier가 중괄호 없이 두 줄로 나누는데, multi-line이 이 경우를 잡아 중괄호를 넣게 한다.
+       */
+      curly: ['error', 'multi-line'],
+
       // Airbnb 16.3: if 블록이 return으로 끝나면 else를 쓰지 않는다. else if도 airbnb-base처럼 막는다.
       'no-else-return': ['error', { allowElseIf: false }],
 
