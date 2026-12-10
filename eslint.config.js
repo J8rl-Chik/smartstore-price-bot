@@ -107,6 +107,34 @@ const noSingleLineBlockComment = {
   }),
 };
 
+/**
+ * Airbnb 18.3: 여러 줄 블록 주석의 안쪽 줄도 * 뒤에 공백을 둔다.
+ * spaced-comment는 주석 시작(/*, /**)과 끝만 보고 안쪽 줄은 보지 않아 직접 만든다.
+ */
+const spacedBlockCommentLine = {
+  meta: {
+    type: 'layout',
+    messages: { missingSpace: "블록 주석 줄의 '*' 뒤에 공백을 두세요. (Airbnb 18.3)" },
+  },
+  create: (context) => ({
+    Program: () => {
+      context.sourceCode
+        .getAllComments()
+        .filter((comment) => comment.type === 'Block')
+        .forEach((comment) => {
+          comment.value.split('\n').forEach((line, index) => {
+            if (index > 0 && /^\s*\*[^\s/*]/.test(line)) {
+              context.report({
+                loc: { line: comment.loc.start.line + index, column: 0 },
+                messageId: 'missingSpace',
+              });
+            }
+          });
+        });
+    },
+  }),
+};
+
 // 본문이 { } 블록인 함수. 메서드, getter/setter, 블록 본문 화살표 함수가 해당한다.
 const isBlockBodyFunction = (node) =>
   ['FunctionExpression', 'ArrowFunctionExpression'].includes(node?.type) &&
@@ -323,6 +351,7 @@ export default defineConfig([
         rules: {
           'no-param-method-mutation': noParamMethodMutation,
           'no-single-line-block-comment': noSingleLineBlockComment,
+          'spaced-block-comment-line': spacedBlockCommentLine,
           'blank-line-after-block-member': blankLineAfterBlockMember,
           'default-export-matches-filename': defaultExportMatchesFilename,
         },
@@ -351,6 +380,14 @@ export default defineConfig([
 
       // Airbnb 3.8: 얕은 복사는 Object.assign 대신 객체 스프레드를 쓴다.
       'prefer-object-spread': 'error',
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Object',
+          property: 'assign',
+          message: 'Airbnb 3.8: 객체 스프레드({ ...obj })를 쓴다.',
+        },
+      ],
 
       // Airbnb 4.7: 배열 메서드 콜백은 값을 반환한다. 옵션은 eslint-config-airbnb-base와 같다.
       'array-callback-return': ['error', { allowImplicit: true }],
@@ -407,6 +444,9 @@ export default defineConfig([
        * eslint-config-prettier가 prettier/prettier와 함께 쓰면 --fix가 충돌할 수 있다고 끄는 규칙이라 그 뒤인 여기에서 켠다.
        */
       'arrow-body-style': ['error', 'as-needed', { requireReturnForObjectLiteral: false }],
+
+      // Airbnb 8.2: 화살표 함수가 대입을 암묵적으로 반환하지 않게 한다. Prettier가 괄호를 씌우므로 always로 켠다.
+      'no-return-assign': ['error', 'always'],
 
       // Airbnb 9.5: 빈 생성자나 부모에게 그대로 넘기기만 하는 생성자를 두지 않는다. TS 매개변수 프로퍼티를 아는 규칙을 쓴다.
       '@typescript-eslint/no-useless-constructor': 'error',
@@ -534,6 +574,9 @@ export default defineConfig([
        */
       '@stylistic/spaced-comment': ['error', 'always'],
 
+      // Airbnb 18.3: 여러 줄 블록 주석의 안쪽 줄도 * 뒤에 공백을 둔다.
+      'local/spaced-block-comment-line': 'error',
+
       /**
        * Airbnb 19.7: 블록 뒤에는 빈 줄을 두고 다음 문장을 쓴다. airbnb-base는 이 규칙을 꺼 두어 README 예시에 맞춰 직접 켠다.
        * README의 const obj = { ... } 예시를 잡으려고 여러 줄 const/let도 넣는다. 줄바꿈된 함수 호출로 끝나는 const도 함께 잡힌다.
@@ -580,12 +623,12 @@ export default defineConfig([
       'no-new-wrappers': 'error',
 
       /**
-       * Airbnb 22.2: x + ''처럼 변환 의도가 드러나지 않는 문자열 변환을 막고 String(x)을 쓴다.
-       * 숫자·불리언 변환과 템플릿 리터럴은 22.2 범위가 아니라서 끈다.
+       * Airbnb 22.2·22.3: x + ''·+x처럼 변환 의도가 드러나지 않는 변환을 막고 String(x)·Number(x)를 쓴다.
+       * 불리언 변환(!!x)은 22.6이 best로 권하고, 템플릿 리터럴은 22.2 범위가 아니라서 끈다.
        */
       'no-implicit-coercion': [
         'error',
-        { boolean: false, number: false, string: true, disallowTemplateShorthand: false },
+        { boolean: false, number: true, string: true, disallowTemplateShorthand: false },
       ],
 
       // Airbnb 22.3: parseInt에는 진법(radix)을 함께 넘긴다.
@@ -810,6 +853,9 @@ export default defineConfig([
           allowNullableBoolean: true,
         },
       ],
+
+      // Airbnb 15.3: 불리언을 true·false와 비교하지 않고 그대로 쓴다. (isValid === true → isValid)
+      '@typescript-eslint/no-unnecessary-boolean-literal-compare': 'error',
 
       /**
        * 이름 규칙. 한 이름에는 가장 구체적인 선택자 하나만 적용되므로,
