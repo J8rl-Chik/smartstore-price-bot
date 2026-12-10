@@ -107,6 +107,34 @@ const noSingleLineBlockComment = {
   }),
 };
 
+/**
+ * Airbnb 18.3: 여러 줄 블록 주석의 안쪽 줄도 * 뒤에 공백을 둔다.
+ * spaced-comment는 주석 시작(/*, /**)과 끝만 보고 안쪽 줄은 보지 않아 직접 만든다.
+ */
+const spacedBlockCommentLine = {
+  meta: {
+    type: 'layout',
+    messages: { missingSpace: "블록 주석 줄의 '*' 뒤에 공백을 두세요. (Airbnb 18.3)" },
+  },
+  create: (context) => ({
+    Program: () => {
+      context.sourceCode
+        .getAllComments()
+        .filter((comment) => comment.type === 'Block')
+        .forEach((comment) => {
+          comment.value.split('\n').forEach((line, index) => {
+            if (index > 0 && /^\s*\*[^\s/*]/.test(line)) {
+              context.report({
+                loc: { line: comment.loc.start.line + index, column: 0 },
+                messageId: 'missingSpace',
+              });
+            }
+          });
+        });
+    },
+  }),
+};
+
 // 본문이 { } 블록인 함수. 메서드, getter/setter, 블록 본문 화살표 함수가 해당한다.
 const isBlockBodyFunction = (node) =>
   ['FunctionExpression', 'ArrowFunctionExpression'].includes(node?.type) &&
@@ -323,6 +351,7 @@ export default defineConfig([
         rules: {
           'no-param-method-mutation': noParamMethodMutation,
           'no-single-line-block-comment': noSingleLineBlockComment,
+          'spaced-block-comment-line': spacedBlockCommentLine,
           'blank-line-after-block-member': blankLineAfterBlockMember,
           'default-export-matches-filename': defaultExportMatchesFilename,
         },
@@ -544,6 +573,9 @@ export default defineConfig([
        * /// <reference>는 이 규칙이 따로 건너뛰어 airbnb-base의 markers 옵션은 넣지 않는다.
        */
       '@stylistic/spaced-comment': ['error', 'always'],
+
+      // Airbnb 18.3: 여러 줄 블록 주석의 안쪽 줄도 * 뒤에 공백을 둔다.
+      'local/spaced-block-comment-line': 'error',
 
       /**
        * Airbnb 19.7: 블록 뒤에는 빈 줄을 두고 다음 문장을 쓴다. airbnb-base는 이 규칙을 꺼 두어 README 예시에 맞춰 직접 켠다.
