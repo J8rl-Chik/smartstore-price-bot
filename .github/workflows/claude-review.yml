@@ -42,6 +42,7 @@ jobs:
 
             기준
             - CLAUDE.md의 협업 방식·코딩 컨벤션과 .claude/skills의 컨벤션
+            - .claude/skills/airbnb-check/SKILL.md의 규칙별 판정 기준(Airbnb 17개 항목). 이 PR이 바꾼 줄에만 적용하고 "위반"만 지적한다. 근거로 쓸 원문은 같은 폴더의 references/rules-excerpt.md에 있다
             - 버그, 잘못된 동작, 빠진 예외 처리
             - 보안 문제 (secrets 노출, 워크플로 권한 과다 등)
             - 소스를 바꿨는데 테스트 파일이 함께 바뀌지 않은 경우
