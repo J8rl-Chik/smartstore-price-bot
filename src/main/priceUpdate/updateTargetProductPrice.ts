@@ -1,6 +1,6 @@
 import type { Page } from 'puppeteer';
 import getSellersInPuppeteer from './sellerPrices/getSellersInPuppeteer';
-import updatePrice from './integrations/smartStore/updatePrice';
+import updatePrice from './storeUpdate/updatePrice';
 import buildPriceWithDeliveryFee from './priceCalculation/buildPriceWithDeliveryFee';
 import addVirtualPrice from './priceCalculation/addVirtualPrice';
 import calculateTargetPrice from './priceCalculation/calculateTargetPrice';

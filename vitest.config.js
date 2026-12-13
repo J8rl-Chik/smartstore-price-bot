@@ -12,7 +12,7 @@ export default defineConfig({
         'src/main/priceUpdate/targetProducts/**/*.ts',
         'src/main/priceUpdate/sellerPrices/**/*.ts',
         'src/main/priceUpdate/priceCalculation/**/*.ts',
-        'src/main/priceUpdate/integrations/**/*.ts',
+        'src/main/priceUpdate/storeUpdate/**/*.ts',
       ],
       exclude: ['**/*.test.ts'],
     },

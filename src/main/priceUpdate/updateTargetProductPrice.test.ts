@@ -15,7 +15,7 @@ vi.mock(import('./sellerPrices/getSellersInPuppeteer'), () => ({
   default: (...args: unknown[]) => mockGetSellersInPuppeteer(...args),
 }));
 
-vi.mock(import('./integrations/smartStore/updatePrice'), () => ({
+vi.mock(import('./storeUpdate/updatePrice'), () => ({
   default: (...args: unknown[]) => mockUpdatePrice(...args),
 }));
 
