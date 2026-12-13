@@ -7,8 +7,7 @@ import type { TargetProduct, TargetProductUpdate } from '../../common/types/prod
 const mockGetSellersInPuppeteer = vi.fn();
 const mockUpdatePrice = vi.fn();
 const mockCreateRivalPrices = vi.fn();
-const mockCalculatePrice = vi.fn();
-const mockBuildPriceWithDeliveryFee = vi.fn();
+const mockCalculatePriceWithFee = vi.fn();
 
 vi.mock(import('./getSellersInPuppeteer/getSellersInPuppeteer'), () => ({
   default: (...args: unknown[]) => mockGetSellersInPuppeteer(...args),
@@ -22,12 +21,8 @@ vi.mock(import('./createRivalPrices/createRivalPrices'), () => ({
   default: (...args: unknown[]) => mockCreateRivalPrices(...args),
 }));
 
-vi.mock(import('./calculatePrice/calculatePrice'), () => ({
-  default: (...args: unknown[]) => mockCalculatePrice(...args),
-}));
-
-vi.mock(import('./가격 수정 요청/buildPriceWithDeliveryFee'), () => ({
-  default: (...args: unknown[]) => mockBuildPriceWithDeliveryFee(...args),
+vi.mock(import('./calculatePriceWithFee/calculatePriceWithFee'), () => ({
+  default: (...args: unknown[]) => mockCalculatePriceWithFee(...args),
 }));
 
 const updateTime = 1700000000000;
@@ -40,8 +35,7 @@ beforeEach(() => {
     { name: '다른 스토어', price: 43000, deliveryFee: 0, deliveryFeeType: '무료' },
   ]);
   mockCreateRivalPrices.mockReturnValue([43000, 44000]);
-  mockCalculatePrice.mockReturnValue(42990);
-  mockBuildPriceWithDeliveryFee.mockReturnValue({
+  mockCalculatePriceWithFee.mockReturnValue({
     deliveryFee: { deliveryFeeType: 'PAID', deliveryFeePayType: 'PREPAID', baseFee: 3000 },
     salePrice: 39990,
   });
@@ -55,8 +49,7 @@ afterEach(() => {
   mockGetSellersInPuppeteer.mockReset();
   mockUpdatePrice.mockReset();
   mockCreateRivalPrices.mockReset();
-  mockCalculatePrice.mockReset();
-  mockBuildPriceWithDeliveryFee.mockReset();
+  mockCalculatePriceWithFee.mockReset();
 });
 
 const page = { name: 'fake-page' } as unknown as Page;
@@ -107,19 +100,15 @@ it('조회한 판매처와 시트 설정, 내 스토어 이름으로 경쟁 가�
   expect(mockCreateRivalPrices).toHaveBeenCalledWith(sellers, targetProduct.sheet, myStoreName);
 });
 
-it('경쟁 가격 목록과 무료배송 기준가로 목표 가격을 계산한다', async () => {
+it('경쟁 가격 목록과 시트 설정으로 판매가와 배송비를 계산한다', async () => {
   await run();
 
-  expect(mockCalculatePrice).toHaveBeenCalledWith(
-    [43000, 44000],
-    targetProduct.sheet.freeDeliveryPrice,
-  );
+  expect(mockCalculatePriceWithFee).toHaveBeenCalledWith([43000, 44000], targetProduct.sheet);
 });
 
-it('목표 가격과 배송비 설정으로 계산한 판매가와 배송비로 가격 수정을 요청한다', async () => {
+it('계산한 판매가와 배송비로 가격 수정을 요청한다', async () => {
   await run();
 
-  expect(mockBuildPriceWithDeliveryFee).toHaveBeenCalledWith(targetProduct.sheet.delivery, 42990);
   expect(mockUpdatePrice).toHaveBeenCalledWith({
     commerceAPICredentials,
     productNo: targetProduct.originProductNo,
@@ -159,7 +148,7 @@ it('테스트 모드이면 가격 수정을 요청하지 않고 계산한 판매
 });
 
 it('테스트 모드이고 배송비가 무료이면 기본 배송비를 0으로 반환한다', async () => {
-  mockBuildPriceWithDeliveryFee.mockReturnValue({
+  mockCalculatePriceWithFee.mockReturnValue({
     deliveryFee: { deliveryFeeType: 'FREE' },
     salePrice: 42990,
   });
@@ -203,7 +192,7 @@ it('배송비가 같아도 판매가가 다르면 가격 수정을 요청한다'
 });
 
 it('무료 배송이고 스토어 배송비가 0이며 판매가가 같으면 가격 수정을 요청하지 않는다', async () => {
-  mockBuildPriceWithDeliveryFee.mockReturnValue({
+  mockCalculatePriceWithFee.mockReturnValue({
     deliveryFee: { deliveryFeeType: 'FREE' },
     salePrice: 42990,
   });

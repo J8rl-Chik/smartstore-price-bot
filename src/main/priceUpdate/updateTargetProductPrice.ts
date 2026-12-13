@@ -1,9 +1,8 @@
 import type { Page } from 'puppeteer';
 import getSellersInPuppeteer from './getSellersInPuppeteer/getSellersInPuppeteer';
 import updatePrice from './updatePrice/updatePrice';
-import buildPriceWithDeliveryFee from './가격 수정 요청/buildPriceWithDeliveryFee';
 import createRivalPrices from './createRivalPrices/createRivalPrices';
-import calculatePrice from './calculatePrice/calculatePrice';
+import calculatePriceWithFee from './calculatePriceWithFee/calculatePriceWithFee';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { TargetProduct, TargetProductUpdate } from '../../common/types/product';
 import type { CommerceAPICredentials } from './common/types/updateConfig';
@@ -27,11 +26,7 @@ const updateTargetProductPrice = async (
   }
 
   const prices = createRivalPrices(sellers, targetProduct.sheet, myStoreName);
-  const targetPrice = calculatePrice(prices, targetProduct.sheet.freeDeliveryPrice);
-  const { deliveryFee, salePrice } = buildPriceWithDeliveryFee(
-    targetProduct.sheet.delivery,
-    targetPrice,
-  );
+  const { deliveryFee, salePrice } = calculatePriceWithFee(prices, targetProduct.sheet);
 
   // 무료 배송은 배송비 속성이 없어 0으로 본다.
   const baseFee = 'baseFee' in deliveryFee ? deliveryFee.baseFee : 0;
