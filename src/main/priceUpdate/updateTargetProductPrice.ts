@@ -1,6 +1,6 @@
 import type { Page } from 'puppeteer';
-import getSellersInPuppeteer from './sellerPrices/getSellersInPuppeteer';
-import updatePrice from './storeUpdate/updatePrice';
+import getSellersInPuppeteer from './getSellersInPuppeteer/getSellersInPuppeteer';
+import updatePrice from './updatePrice/updatePrice';
 import buildPriceWithDeliveryFee from './가격 수정 요청/buildPriceWithDeliveryFee';
 import createRivalPrices from './createRivalPrices/createRivalPrices';
 import calculateTargetPrice from './calculateTargetPrice/calculateTargetPrice';

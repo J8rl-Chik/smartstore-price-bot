@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WebContents } from 'electron';
 import createStartUpdate from './createStartUpdate';
 import createUpdateScheduler from './createUpdateScheduler';
-import { UnexpectedCatalogPageError } from './sellerPrices/validateCatalogPage';
+import { UnexpectedCatalogPageError } from './getSellersInPuppeteer/validateCatalogPage';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { UpdateState } from '../../common/types/product';
 import type { Settings } from '../../common/types/settings';
@@ -18,13 +18,13 @@ const mockDelaySeconds = vi.fn();
 const mockSend = vi.fn();
 const mockIsDestroyed = vi.fn();
 
-vi.mock(import('./sellerPrices/browserSession'), () => ({
+vi.mock(import('./getSellersInPuppeteer/browserSession'), () => ({
   getLoggedInPage: (...args: unknown[]) => mockGetLoggedInPage(...args),
   isPageClosed: (...args: unknown[]) => mockIsPageClosed(...args),
   closeBrowser: (...args: unknown[]) => mockCloseBrowser(...args),
 }));
 
-vi.mock(import('./targetProducts/fetchTargetProducts'), () => ({
+vi.mock(import('./fetchTargetProducts/fetchTargetProducts'), () => ({
   default: (...args: unknown[]) => mockFetchTargetProducts(...args),
 }));
 

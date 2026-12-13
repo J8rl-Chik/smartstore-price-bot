@@ -10,11 +10,11 @@ const mockCreateRivalPrices = vi.fn();
 const mockCalculateTargetPrice = vi.fn();
 const mockBuildPriceWithDeliveryFee = vi.fn();
 
-vi.mock(import('./sellerPrices/getSellersInPuppeteer'), () => ({
+vi.mock(import('./getSellersInPuppeteer/getSellersInPuppeteer'), () => ({
   default: (...args: unknown[]) => mockGetSellersInPuppeteer(...args),
 }));
 
-vi.mock(import('./storeUpdate/updatePrice'), () => ({
+vi.mock(import('./updatePrice/updatePrice'), () => ({
   default: (...args: unknown[]) => mockUpdatePrice(...args),
 }));
 
