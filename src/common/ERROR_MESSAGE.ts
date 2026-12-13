@@ -61,7 +61,7 @@ const ERROR_MESSAGE = {
   // IPC 발신자 검사 (main/ipc/registerIPCHandlers)
   ipcSenderNotAllowed: '앱 화면이 아닌 곳에서 보낸 요청은 처리하지 않습니다.',
 
-  // 비밀값 암호화·복호화 (main/encryptSecret, main/priceUpdate/createUpdateConfig)
+  // 비밀값 암호화·복호화 (main/secret/encryptSecret, main/priceUpdate/createUpdateConfig)
   encryptionUnavailable: '이 환경에서는 비밀값을 암호화할 수 없어 저장하지 못했습니다.',
   secretDecryptFailed: '저장한 비밀값을 읽지 못했습니다. 사용자 설정에서 다시 입력해주세요.',
 } as const;

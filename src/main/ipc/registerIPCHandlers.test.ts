@@ -29,7 +29,7 @@ vi.mock(import('../priceUpdate/createStopUpdate'), () => ({
   default: (...args: unknown[]) => mockCreateStopUpdate(...args),
 }));
 
-vi.mock(import('../encryptSecret'), () => ({
+vi.mock(import('../secret/encryptSecret'), () => ({
   default: (...args: unknown[]) => mockEncryptSecret(...args),
 }));
 

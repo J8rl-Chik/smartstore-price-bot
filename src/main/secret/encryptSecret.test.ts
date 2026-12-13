@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import encryptSecret from './encryptSecret';
-import ERROR_MESSAGE from '../common/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 
 const mockIsAsyncEncryptionAvailable = vi.fn();
 const mockEncryptStringAsync = vi.fn();

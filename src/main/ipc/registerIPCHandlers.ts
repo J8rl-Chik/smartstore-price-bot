@@ -10,7 +10,7 @@ import {
   START_UPDATE_CHANNEL,
   STOP_UPDATE_CHANNEL,
 } from '../../common/ipc/ipcChannel';
-import encryptSecret from '../encryptSecret';
+import encryptSecret from '../secret/encryptSecret';
 import { isOpenAtLoginEnabled, isOpenedAtLogin, setOpenAtLogin } from '../os/openAtLogin';
 import createUpdateScheduler from '../priceUpdate/createUpdateScheduler';
 import createStartUpdate from '../priceUpdate/createStartUpdate';
