@@ -3,26 +3,24 @@ import createUpdateConfig from './createUpdateConfig';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { Settings } from '../../common/types/settings';
 
-const mockDecryptStringAsync = vi.fn();
+const mockDecryptSecret = vi.fn();
 
-vi.mock('electron', () => ({
-  safeStorage: {
-    decryptStringAsync: (...args: unknown[]) => mockDecryptStringAsync(...args),
-  },
+vi.mock(import('../secret/decryptSecret'), () => ({
+  default: (...args: unknown[]) => mockDecryptSecret(...args),
 }));
 
 beforeEach(() => {
-  mockDecryptStringAsync.mockReset();
-  mockDecryptStringAsync.mockImplementation(async (encrypted: Buffer) => ({
-    shouldReEncrypt: false,
-    result: encrypted.toString('utf-8'),
-  }));
+  mockDecryptSecret.mockReset();
 });
 
 const credentials = { client_email: 'bot@example.com', private_key: 'private-key' };
 
-// 암호문을 base64로 만든 값이라고 가정하고, 복호화 결과로 평문을 그대로 돌려준다.
-const encodeSecret = (secret: string): string => Buffer.from(secret).toString('base64');
+// 암호문마다 복호화 결과로 돌려줄 평문.
+const decryptedSecrets: Record<string, string> = {
+  'encrypted-password': 'plain-password',
+  'encrypted-client-secret': 'plain-client-secret',
+  'encrypted-service-account-key': JSON.stringify(credentials),
+};
 
 const settings: Settings = {
   naverId: 'naver-id',
@@ -34,12 +32,16 @@ const settings: Settings = {
   productDelaySeconds: 20,
   autoStartDelayMinutes: 3,
   isDryRun: true,
-  encryptedNaverPassword: encodeSecret('plain-password'),
-  encryptedClientSecret: encodeSecret('plain-client-secret'),
-  encryptedServiceAccountKey: encodeSecret(JSON.stringify(credentials)),
+  encryptedNaverPassword: 'encrypted-password',
+  encryptedClientSecret: 'encrypted-client-secret',
+  encryptedServiceAccountKey: 'encrypted-service-account-key',
 };
 
 it('암호문을 복호화해 순회에 쓸 설정을 만든다', async () => {
+  mockDecryptSecret.mockImplementation(
+    async (encryptedSecret: string) => decryptedSecrets[encryptedSecret],
+  );
+
   await expect(createUpdateConfig(settings)).resolves.toEqual({
     naverAccount: { naverId: 'naver-id', naverPassword: 'plain-password' },
     commerceAPICredentials: { clientId: 'client-id', clientSecret: 'plain-client-secret' },
@@ -48,16 +50,15 @@ it('암호문을 복호화해 순회에 쓸 설정을 만든다', async () => {
 });
 
 it('복호화에 실패하면 다시 입력하라는 에러를 던진다', async () => {
-  mockDecryptStringAsync.mockRejectedValue(new Error('복호화 실패'));
+  mockDecryptSecret.mockRejectedValue(new Error('복호화 실패'));
 
   await expect(createUpdateConfig(settings)).rejects.toThrow(ERROR_MESSAGE.secretDecryptFailed);
 });
 
 it('서비스 계정 키가 JSON이 아니면 키 내용을 에러에 남기지 않는다', async () => {
-  const error = await createUpdateConfig({
-    ...settings,
-    encryptedServiceAccountKey: encodeSecret('secret-key-content'),
-  }).catch((rejectedError: unknown) => rejectedError);
+  mockDecryptSecret.mockResolvedValue('secret-key-content');
+
+  const error = await createUpdateConfig(settings).catch((rejectedError: unknown) => rejectedError);
 
   expect(error).toBeInstanceOf(Error);
   expect((error as Error).message).toBe(ERROR_MESSAGE.secretDecryptFailed);

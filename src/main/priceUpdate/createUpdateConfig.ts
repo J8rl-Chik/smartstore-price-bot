@@ -1,13 +1,7 @@
-import { safeStorage } from 'electron';
+import decryptSecret from '../secret/decryptSecret';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { Settings } from '../../common/types/settings';
 import type { UpdateConfig } from './domain/settings/_type';
-
-const decryptSecret = async (encryptedSecret: string): Promise<string> => {
-  const { result } = await safeStorage.decryptStringAsync(Buffer.from(encryptedSecret, 'base64'));
-
-  return result;
-};
 
 /**
  * 암호문을 복호화해 순회에 쓸 설정을 만든다.
