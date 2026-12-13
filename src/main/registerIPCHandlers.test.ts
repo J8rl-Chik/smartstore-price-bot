@@ -17,15 +17,15 @@ vi.mock('electron', () => ({
   ipcMain: { handle: (...args: unknown[]) => mockHandle(...args) },
 }));
 
-vi.mock(import('./createUpdateScheduler'), () => ({
+vi.mock(import('./priceUpdate/createUpdateScheduler'), () => ({
   default: (...args: unknown[]) => mockCreateUpdateScheduler(...args),
 }));
 
-vi.mock(import('./createStartUpdate'), () => ({
+vi.mock(import('./priceUpdate/createStartUpdate'), () => ({
   default: (...args: unknown[]) => mockCreateStartUpdate(...args),
 }));
 
-vi.mock(import('./createStopUpdate'), () => ({
+vi.mock(import('./priceUpdate/createStopUpdate'), () => ({
   default: (...args: unknown[]) => mockCreateStopUpdate(...args),
 }));
 

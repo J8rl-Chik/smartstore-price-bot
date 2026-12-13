@@ -7,30 +7,30 @@ const ERROR_MESSAGE = {
   // Error가 아닌 값이 던져져 메시지를 알 수 없을 때 (common/tryCatch)
   unknownError: '알 수 없는 에러가 발생했습니다.',
 
-  // 환경 설정 (main/utils/validateEnv)
+  // 환경 설정 (main/priceUpdate/utils/validateEnv)
   envNotSet: '환경 변수가 설정되지 않았습니다.',
 
-  // 스마트스토어 API (main/integrations/smartStore)
+  // 스마트스토어 API (main/priceUpdate/integrations/smartStore)
   accessTokenFailed: '네이버 접근 토큰을 발급받지 못했습니다.',
   smartStoreAPIFailed: '네이버 스마트스토어 API 요청에 실패했습니다.',
   saleProductsFetchFailed: '네이버 판매 상품 목록을 가져오지 못했습니다.',
   priceUpdateFailed: '네이버 상품 가격을 수정하지 못했습니다.',
 
-  // 구글 시트 (main/integrations/googleSheets, main/domain/product)
+  // 구글 시트 (main/priceUpdate/integrations/googleSheets, main/priceUpdate/domain/product)
   sheetFetchFailed: 'Google Sheets에서 상품 목록을 가져오지 못했습니다.',
   sheetRowParseFailed: '시트의 상품 행을 읽지 못했습니다.',
   catalogURLInvalid:
     '카탈로그 주소는 네이버 쇼핑 카탈로그(https://search.shopping.naver.com/catalog/번호)여야 합니다.',
 
-  // 가격 (main/domain/price)
+  // 가격 (main/priceUpdate/domain/price)
   priceNotNumber: '가격을 숫자로 변환할 수 없습니다.',
   priceNotInteger: '가격은 정수여야 합니다.',
   priceNotPositive: '가격은 0보다 커야 합니다.',
 
-  // 배송비 (main/domain/delivery, main/domain/product)
+  // 배송비 (main/priceUpdate/domain/delivery, main/priceUpdate/domain/product)
   unknownDeliveryFeeType: '알 수 없는 배송비 유형입니다.',
 
-  // 브라우저·네이버 쇼핑 (main/integrations/puppeteer)
+  // 브라우저·네이버 쇼핑 (main/priceUpdate/integrations/puppeteer)
   browserPageFailed: '브라우저 페이지를 생성하지 못했습니다.',
   naverLoginFailed: '네이버 로그인에 실패했습니다.',
   catalogBlocked: '네이버 쇼핑 접속이 일시적으로 제한되었습니다.',
@@ -61,7 +61,7 @@ const ERROR_MESSAGE = {
   // IPC 발신자 검사 (main/registerIPCHandlers)
   ipcSenderNotAllowed: '앱 화면이 아닌 곳에서 보낸 요청은 처리하지 않습니다.',
 
-  // 비밀값 암호화·복호화 (main/encryptSecret, main/createUpdateConfig)
+  // 비밀값 암호화·복호화 (main/encryptSecret, main/priceUpdate/createUpdateConfig)
   encryptionUnavailable: '이 환경에서는 비밀값을 암호화할 수 없어 저장하지 못했습니다.',
   secretDecryptFailed: '저장한 비밀값을 읽지 못했습니다. 사용자 설정에서 다시 입력해주세요.',
 } as const;

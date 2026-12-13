@@ -3,7 +3,7 @@ import { join } from 'path';
 import { electronApp, optimizer, is } from '@electron-toolkit/utils';
 import registerIPCHandlers from './registerIPCHandlers';
 import { installExtension, REACT_DEVELOPER_TOOLS } from 'electron-devtools-installer';
-import { closeBrowser } from './browserSession';
+import { closeBrowser } from './priceUpdate/browserSession';
 import { autoUpdater } from 'electron-updater';
 import checkAppUpdate, { hasDownloadedAppUpdate } from './checkAppUpdate';
 import tryCatch from '../common/tryCatch';

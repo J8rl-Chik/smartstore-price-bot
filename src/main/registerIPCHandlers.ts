@@ -12,9 +12,9 @@ import {
 } from '../common/ipc/ipcChannel';
 import encryptSecret from './encryptSecret';
 import { isOpenAtLoginEnabled, isOpenedAtLogin, setOpenAtLogin } from './openAtLogin';
-import createUpdateScheduler from './createUpdateScheduler';
-import createStartUpdate from './createStartUpdate';
-import createStopUpdate from './createStopUpdate';
+import createUpdateScheduler from './priceUpdate/createUpdateScheduler';
+import createStartUpdate from './priceUpdate/createStartUpdate';
+import createStopUpdate from './priceUpdate/createStopUpdate';
 
 /**
  * 요청을 보낸 프레임의 origin이 renderer 페이지의 origin과 같은지 확인한다.

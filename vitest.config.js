@@ -8,9 +8,9 @@ export default defineConfig({
       provider: 'v8',
       include: [
         'src/common/**/*.ts',
-        'src/main/domain/**/*.ts',
-        'src/main/utils/**/*.ts',
-        'src/main/integrations/**/*.ts',
+        'src/main/priceUpdate/domain/**/*.ts',
+        'src/main/priceUpdate/utils/**/*.ts',
+        'src/main/priceUpdate/integrations/**/*.ts',
       ],
       exclude: ['**/*.test.ts'],
     },
