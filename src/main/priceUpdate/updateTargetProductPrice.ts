@@ -1,9 +1,9 @@
 import type { Page } from 'puppeteer';
 import getSellersInPuppeteer from './sellerPrices/getSellersInPuppeteer';
 import updatePrice from './storeUpdate/updatePrice';
-import buildPriceWithDeliveryFee from './priceCalculation/buildPriceWithDeliveryFee';
+import buildPriceWithDeliveryFee from './가격 수정 요청/buildPriceWithDeliveryFee';
 import createRivalPrices from './createRivalPrices/createRivalPrices';
-import calculateTargetPrice from './priceCalculation/calculateTargetPrice';
+import calculateTargetPrice from './calculateTargetPrice/calculateTargetPrice';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { TargetProduct, TargetProductUpdate } from '../../common/types/product';
 import type { CommerceAPICredentials } from './common/types/updateConfig';

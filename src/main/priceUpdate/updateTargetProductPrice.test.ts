@@ -22,11 +22,11 @@ vi.mock(import('./createRivalPrices/createRivalPrices'), () => ({
   default: (...args: unknown[]) => mockCreateRivalPrices(...args),
 }));
 
-vi.mock(import('./priceCalculation/calculateTargetPrice'), () => ({
+vi.mock(import('./calculateTargetPrice/calculateTargetPrice'), () => ({
   default: (...args: unknown[]) => mockCalculateTargetPrice(...args),
 }));
 
-vi.mock(import('./priceCalculation/buildPriceWithDeliveryFee'), () => ({
+vi.mock(import('./가격 수정 요청/buildPriceWithDeliveryFee'), () => ({
   default: (...args: unknown[]) => mockBuildPriceWithDeliveryFee(...args),
 }));
 
