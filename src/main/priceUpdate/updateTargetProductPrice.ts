@@ -3,7 +3,7 @@ import getSellersInPuppeteer from './getSellersInPuppeteer/getSellersInPuppeteer
 import updatePrice from './updatePrice/updatePrice';
 import buildPriceWithDeliveryFee from './가격 수정 요청/buildPriceWithDeliveryFee';
 import createRivalPrices from './createRivalPrices/createRivalPrices';
-import calculateTargetPrice from './calculateTargetPrice/calculateTargetPrice';
+import calculatePrice from './calculatePrice/calculatePrice';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { TargetProduct, TargetProductUpdate } from '../../common/types/product';
 import type { CommerceAPICredentials } from './common/types/updateConfig';
@@ -27,7 +27,7 @@ const updateTargetProductPrice = async (
   }
 
   const prices = createRivalPrices(sellers, targetProduct.sheet, myStoreName);
-  const targetPrice = calculateTargetPrice(prices, targetProduct.sheet.freeDeliveryPrice);
+  const targetPrice = calculatePrice(prices, targetProduct.sheet.freeDeliveryPrice);
   const { deliveryFee, salePrice } = buildPriceWithDeliveryFee(
     targetProduct.sheet.delivery,
     targetPrice,

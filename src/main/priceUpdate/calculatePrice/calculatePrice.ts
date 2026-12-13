@@ -1,4 +1,4 @@
-const calculateTargetPrice = (prices: number[], freeDeliveryPrice: number): number => {
+const calculatePrice = (prices: number[], freeDeliveryPrice: number): number => {
   const sortedPrices = [...prices].sort((price1, price2) => price1 - price2);
 
   // 오름차순으로 정렬한 sortedPrices에서 freeDeliveryPrice + 10원 이상인 가격을 찾는다.
@@ -11,4 +11,4 @@ const calculateTargetPrice = (prices: number[], freeDeliveryPrice: number): numb
   return minPrice !== undefined ? minPrice - 10 : freeDeliveryPrice;
 };
 
-export default calculateTargetPrice;
+export default calculatePrice;

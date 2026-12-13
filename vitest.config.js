@@ -12,7 +12,7 @@ export default defineConfig({
         'src/main/priceUpdate/fetchTargetProducts/**/*.ts',
         'src/main/priceUpdate/getSellersInPuppeteer/**/*.ts',
         'src/main/priceUpdate/createRivalPrices/**/*.ts',
-        'src/main/priceUpdate/calculateTargetPrice/**/*.ts',
+        'src/main/priceUpdate/calculatePrice/**/*.ts',
         'src/main/priceUpdate/가격 수정 요청/**/*.ts',
         'src/main/priceUpdate/updatePrice/**/*.ts',
       ],

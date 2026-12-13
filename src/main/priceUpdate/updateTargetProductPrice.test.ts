@@ -7,7 +7,7 @@ import type { TargetProduct, TargetProductUpdate } from '../../common/types/prod
 const mockGetSellersInPuppeteer = vi.fn();
 const mockUpdatePrice = vi.fn();
 const mockCreateRivalPrices = vi.fn();
-const mockCalculateTargetPrice = vi.fn();
+const mockCalculatePrice = vi.fn();
 const mockBuildPriceWithDeliveryFee = vi.fn();
 
 vi.mock(import('./getSellersInPuppeteer/getSellersInPuppeteer'), () => ({
@@ -22,8 +22,8 @@ vi.mock(import('./createRivalPrices/createRivalPrices'), () => ({
   default: (...args: unknown[]) => mockCreateRivalPrices(...args),
 }));
 
-vi.mock(import('./calculateTargetPrice/calculateTargetPrice'), () => ({
-  default: (...args: unknown[]) => mockCalculateTargetPrice(...args),
+vi.mock(import('./calculatePrice/calculatePrice'), () => ({
+  default: (...args: unknown[]) => mockCalculatePrice(...args),
 }));
 
 vi.mock(import('./가격 수정 요청/buildPriceWithDeliveryFee'), () => ({
@@ -40,7 +40,7 @@ beforeEach(() => {
     { name: '다른 스토어', price: 43000, deliveryFee: 0, deliveryFeeType: '무료' },
   ]);
   mockCreateRivalPrices.mockReturnValue([43000, 44000]);
-  mockCalculateTargetPrice.mockReturnValue(42990);
+  mockCalculatePrice.mockReturnValue(42990);
   mockBuildPriceWithDeliveryFee.mockReturnValue({
     deliveryFee: { deliveryFeeType: 'PAID', deliveryFeePayType: 'PREPAID', baseFee: 3000 },
     salePrice: 39990,
@@ -55,7 +55,7 @@ afterEach(() => {
   mockGetSellersInPuppeteer.mockReset();
   mockUpdatePrice.mockReset();
   mockCreateRivalPrices.mockReset();
-  mockCalculateTargetPrice.mockReset();
+  mockCalculatePrice.mockReset();
   mockBuildPriceWithDeliveryFee.mockReset();
 });
 
@@ -110,7 +110,7 @@ it('조회한 판매처와 시트 설정, 내 스토어 이름으로 경쟁 가�
 it('경쟁 가격 목록과 무료배송 기준가로 목표 가격을 계산한다', async () => {
   await run();
 
-  expect(mockCalculateTargetPrice).toHaveBeenCalledWith(
+  expect(mockCalculatePrice).toHaveBeenCalledWith(
     [43000, 44000],
     targetProduct.sheet.freeDeliveryPrice,
   );
