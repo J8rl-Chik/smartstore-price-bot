@@ -10,33 +10,33 @@ const mockFindDuplicateProductNames = vi.fn();
 const mockCreateTargetProducts = vi.fn();
 const mockShuffleArray = vi.fn();
 
-vi.mock(import('./integrations/smartStore/getSaleProducts'), () => ({
+vi.mock(import('./getSaleProducts'), () => ({
   default: (...args: unknown[]) => mockGetSaleProducts(...args),
 }));
 
-vi.mock(import('./integrations/googleSheets/getProductRows'), () => ({
+vi.mock(import('./getProductRows'), () => ({
   default: (...args: unknown[]) => mockGetProductRows(...args),
 }));
 
-vi.mock(import('./domain/product/saleProduct'), () => ({
+vi.mock(import('./saleProduct'), () => ({
   excludeNewlyRegisteredProducts: (...args: unknown[]) =>
     mockExcludeNewlyRegisteredProducts(...args),
   getProductName: (...args: unknown[]) => mockGetProductName(...args),
 }));
 
-vi.mock(import('./domain/product/parseProductRow'), () => ({
+vi.mock(import('./parseProductRow'), () => ({
   parseProductRow: (...args: unknown[]) => mockParseProductRow(...args),
 }));
 
-vi.mock(import('./domain/product/findDuplicateProductNames'), () => ({
+vi.mock(import('./findDuplicateProductNames'), () => ({
   default: (...args: unknown[]) => mockFindDuplicateProductNames(...args),
 }));
 
-vi.mock(import('./domain/product/createTargetProducts'), () => ({
+vi.mock(import('./createTargetProducts'), () => ({
   default: (...args: unknown[]) => mockCreateTargetProducts(...args),
 }));
 
-vi.mock(import('./utils/shuffleArray'), () => ({
+vi.mock(import('./shuffleArray'), () => ({
   default: (...args: unknown[]) => mockShuffleArray(...args),
 }));
 

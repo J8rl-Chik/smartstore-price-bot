@@ -4,7 +4,7 @@ import delaySeconds from './common/delaySeconds';
 import tryCatch from '../../common/tryCatch';
 import findErrorInCause from './common/findErrorInCause';
 import createUpdateConfig from './createUpdateConfig';
-import fetchTargetProducts from './fetchTargetProducts';
+import fetchTargetProducts from './targetProducts/fetchTargetProducts';
 import updateTargetProductPrice from './updateTargetProductPrice';
 import createStateSender from '../ipc/createStateSender';
 import { closeBrowser, getLoggedInPage, isPageClosed } from './browserSession';

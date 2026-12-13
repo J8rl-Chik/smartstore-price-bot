@@ -24,7 +24,7 @@ vi.mock(import('./browserSession'), () => ({
   closeBrowser: (...args: unknown[]) => mockCloseBrowser(...args),
 }));
 
-vi.mock(import('./fetchTargetProducts'), () => ({
+vi.mock(import('./targetProducts/fetchTargetProducts'), () => ({
   default: (...args: unknown[]) => mockFetchTargetProducts(...args),
 }));
 

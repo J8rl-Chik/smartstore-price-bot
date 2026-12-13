@@ -1,4 +1,4 @@
-import type { ProductChannel, ProductRow } from '../../../../../common/types/product';
+import type { ProductChannel, ProductRow } from '../../../common/types/product';
 
 // COLUMN은 값이지만 ColumnKey의 typeof로만 쓰므로, 런타임에 COLUMN.js를 불러오지 않도록 import type으로 가져온다.
 import type COLUMN from './COLUMN';

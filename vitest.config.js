@@ -9,6 +9,7 @@ export default defineConfig({
       include: [
         'src/common/**/*.ts',
         'src/main/priceUpdate/common/**/*.ts',
+        'src/main/priceUpdate/targetProducts/**/*.ts',
         'src/main/priceUpdate/domain/**/*.ts',
         'src/main/priceUpdate/utils/**/*.ts',
         'src/main/priceUpdate/integrations/**/*.ts',
