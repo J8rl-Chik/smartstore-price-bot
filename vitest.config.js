@@ -11,6 +11,7 @@ export default defineConfig({
         'src/main/priceUpdate/common/**/*.ts',
         'src/main/priceUpdate/targetProducts/**/*.ts',
         'src/main/priceUpdate/sellerPrices/**/*.ts',
+        'src/main/priceUpdate/createRivalPrices/**/*.ts',
         'src/main/priceUpdate/priceCalculation/**/*.ts',
         'src/main/priceUpdate/storeUpdate/**/*.ts',
       ],

@@ -2,9 +2,8 @@ import type { Page } from 'puppeteer';
 import getSellersInPuppeteer from './sellerPrices/getSellersInPuppeteer';
 import updatePrice from './storeUpdate/updatePrice';
 import buildPriceWithDeliveryFee from './priceCalculation/buildPriceWithDeliveryFee';
-import addVirtualPrice from './priceCalculation/addVirtualPrice';
+import createRivalPrices from './createRivalPrices/createRivalPrices';
 import calculateTargetPrice from './priceCalculation/calculateTargetPrice';
-import filterExcludedSellers from './priceCalculation/filterExcludedSellers';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { TargetProduct, TargetProductUpdate } from '../../common/types/product';
 import type { CommerceAPICredentials } from './common/types/updateConfig';
@@ -27,16 +26,7 @@ const updateTargetProductPrice = async (
     throw new Error(`${ERROR_MESSAGE.sellersEmpty} (name: ${targetProduct.name})`);
   }
 
-  const filteredSellers = filterExcludedSellers(sellers, [
-    ...targetProduct.sheet.excludedSellerNames,
-    myStoreName,
-  ]);
-
-  const prices = addVirtualPrice(
-    filteredSellers.map(({ price }) => price),
-    targetProduct.sheet.virtualPrice,
-  );
-
+  const prices = createRivalPrices(sellers, targetProduct.sheet, myStoreName);
   const targetPrice = calculateTargetPrice(prices, targetProduct.sheet.freeDeliveryPrice);
   const { deliveryFee, salePrice } = buildPriceWithDeliveryFee(
     targetProduct.sheet.delivery,

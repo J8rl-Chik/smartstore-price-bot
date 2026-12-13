@@ -6,8 +6,7 @@ import type { TargetProduct, TargetProductUpdate } from '../../common/types/prod
 
 const mockGetSellersInPuppeteer = vi.fn();
 const mockUpdatePrice = vi.fn();
-const mockFilterExcludedSellers = vi.fn();
-const mockAddVirtualPrice = vi.fn();
+const mockCreateRivalPrices = vi.fn();
 const mockCalculateTargetPrice = vi.fn();
 const mockBuildPriceWithDeliveryFee = vi.fn();
 
@@ -19,12 +18,8 @@ vi.mock(import('./storeUpdate/updatePrice'), () => ({
   default: (...args: unknown[]) => mockUpdatePrice(...args),
 }));
 
-vi.mock(import('./priceCalculation/filterExcludedSellers'), () => ({
-  default: (...args: unknown[]) => mockFilterExcludedSellers(...args),
-}));
-
-vi.mock(import('./priceCalculation/addVirtualPrice'), () => ({
-  default: (...args: unknown[]) => mockAddVirtualPrice(...args),
+vi.mock(import('./createRivalPrices/createRivalPrices'), () => ({
+  default: (...args: unknown[]) => mockCreateRivalPrices(...args),
 }));
 
 vi.mock(import('./priceCalculation/calculateTargetPrice'), () => ({
@@ -44,8 +39,7 @@ beforeEach(() => {
   mockGetSellersInPuppeteer.mockResolvedValue([
     { name: '다른 스토어', price: 43000, deliveryFee: 0, deliveryFeeType: '무료' },
   ]);
-  mockFilterExcludedSellers.mockImplementation((sellers) => sellers);
-  mockAddVirtualPrice.mockReturnValue([43000, 44000]);
+  mockCreateRivalPrices.mockReturnValue([43000, 44000]);
   mockCalculateTargetPrice.mockReturnValue(42990);
   mockBuildPriceWithDeliveryFee.mockReturnValue({
     deliveryFee: { deliveryFeeType: 'PAID', deliveryFeePayType: 'PREPAID', baseFee: 3000 },
@@ -60,8 +54,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   mockGetSellersInPuppeteer.mockReset();
   mockUpdatePrice.mockReset();
-  mockFilterExcludedSellers.mockReset();
-  mockAddVirtualPrice.mockReset();
+  mockCreateRivalPrices.mockReset();
   mockCalculateTargetPrice.mockReset();
   mockBuildPriceWithDeliveryFee.mockReset();
 });
@@ -105,23 +98,18 @@ it('판매처가 없으면 가격을 수정하지 않고 에러를 던진다', a
   expect(mockUpdatePrice).not.toHaveBeenCalled();
 });
 
-it('판매처를 필터링할 때 시트의 제외 판매처와 함께 내 스토어도 제외한다', async () => {
+it('조회한 판매처와 시트 설정, 내 스토어 이름으로 경쟁 가격 목록을 만든다', async () => {
   const sellers = [{ name: '다른 스토어', price: 43000, deliveryFee: 0, deliveryFeeType: '무료' }];
   mockGetSellersInPuppeteer.mockResolvedValue(sellers);
 
   await run();
 
-  expect(mockFilterExcludedSellers).toHaveBeenCalledWith(sellers, ['제외 스토어', myStoreName]);
+  expect(mockCreateRivalPrices).toHaveBeenCalledWith(sellers, targetProduct.sheet, myStoreName);
 });
 
-it('필터링한 판매처 가격에 가상 가격을 더해 무료배송 기준가로 목표 가격을 계산한다', async () => {
-  mockFilterExcludedSellers.mockReturnValue([
-    { name: '다른 스토어', price: 43000, deliveryFee: 0, deliveryFeeType: '무료' },
-  ]);
-
+it('경쟁 가격 목록과 무료배송 기준가로 목표 가격을 계산한다', async () => {
   await run();
 
-  expect(mockAddVirtualPrice).toHaveBeenCalledWith([43000], targetProduct.sheet.virtualPrice);
   expect(mockCalculateTargetPrice).toHaveBeenCalledWith(
     [43000, 44000],
     targetProduct.sheet.freeDeliveryPrice,
