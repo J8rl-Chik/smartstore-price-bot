@@ -1,6 +1,6 @@
-import type { DeliveryFeeType } from '../../common/types/delivery';
-import DELIVERY_FEE_TYPE from '../../common/DELIVERY_FEE_TYPE';
-import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
+import type { DeliveryFeeType } from '../../../common/types/delivery';
+import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
+import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
 const validateFeeType = (feeType: string): DeliveryFeeType => {
   if (!(Object.values(DELIVERY_FEE_TYPE) as string[]).includes(feeType)) {

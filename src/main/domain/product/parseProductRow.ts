@@ -2,11 +2,11 @@ import parseToNumberFromKRW from '../price/parseToNumberFromKRW';
 import validateFeeType from '../delivery/validateFeeType';
 import validateCatalogURL from './validateCatalogURL';
 import COLUMN from './common/COLUMN';
-import type { ProductRow } from '../../common/types/product';
+import type { ProductRow } from '../../../common/types/product';
 import type { ColumnKey, ProductRowParseResult, RowValues } from './common/types';
-import DELIVERY_FEE_TYPE from '../../common/DELIVERY_FEE_TYPE';
-import type { DeliveryFeeType } from '../../common/types/delivery';
-import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
+import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
+import type { DeliveryFeeType } from '../../../common/types/delivery';
+import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
 type Price = Partial<Pick<ProductRow, 'freeDeliveryPrice' | 'productPrice' | 'baseFee'>>;
 

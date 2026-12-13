@@ -1,5 +1,5 @@
-import type { Seller } from '../../../domain/seller/_type';
-import parseToNumberFromKRW from '../../../domain/price/parseToNumberFromKRW';
+import type { Seller } from '../../domain/seller/_type';
+import parseToNumberFromKRW from '../../domain/price/parseToNumberFromKRW';
 import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
 import { DeliveryFeeType } from '../../../common/types/delivery';
 

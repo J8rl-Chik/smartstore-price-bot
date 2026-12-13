@@ -1,8 +1,8 @@
 import type { WebContents } from 'electron';
 import { UnexpectedCatalogPageError } from './integrations/puppeteer/validateCatalogPage';
-import delaySeconds from '../utils/delaySeconds';
+import delaySeconds from './utils/delaySeconds';
 import tryCatch from '../common/tryCatch';
-import findErrorInCause from '../utils/findErrorInCause';
+import findErrorInCause from './utils/findErrorInCause';
 import createUpdateConfig from './createUpdateConfig';
 import fetchTargetProducts from './fetchTargetProducts';
 import updateTargetProductPrice from './updateTargetProductPrice';

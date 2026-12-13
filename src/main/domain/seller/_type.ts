@@ -1,4 +1,4 @@
-import type { DeliveryFeeType } from '../../common/types/delivery';
+import type { DeliveryFeeType } from '../../../common/types/delivery';
 
 export interface Seller {
   name: string;

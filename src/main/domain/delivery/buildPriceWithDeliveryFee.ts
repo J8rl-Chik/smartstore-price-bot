@@ -1,7 +1,7 @@
-import type { Delivery } from '../../common/types/delivery';
+import type { Delivery } from '../../../common/types/delivery';
 import type { PriceWithDeliveryFee } from './common/types';
-import DELIVERY_FEE_TYPE from '../../common/DELIVERY_FEE_TYPE';
-import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
+import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
+import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
 const buildPriceWithDeliveryFee = (
   delivery: Delivery,

@@ -12,7 +12,7 @@ const createMockPage = () => ({
   evaluate: mockEvaluate,
 });
 
-vi.mock('../../../utils/delayRandomSeconds', () => ({ default: vi.fn() }));
+vi.mock('../../utils/delayRandomSeconds', () => ({ default: vi.fn() }));
 
 describe('loginNaver', () => {
   const naverAccount = { naverId: 'test-id', naverPassword: 'test-password' };

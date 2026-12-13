@@ -5,7 +5,7 @@ import {
   getSalePrice,
   getStockQuantity,
 } from './saleProduct';
-import type { ProductRow, TargetProduct } from '../../common/types/product';
+import type { ProductRow, TargetProduct } from '../../../common/types/product';
 import type { SaleProduct } from './common/types';
 
 /**

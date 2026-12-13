@@ -6,7 +6,7 @@ import { UnexpectedCatalogPageError } from './integrations/puppeteer/validateCat
 import ERROR_MESSAGE from '../common/ERROR_MESSAGE';
 import type { UpdateState } from '../common/types/product';
 import type { Settings } from '../common/types/settings';
-import type { UpdateConfig } from '../domain/settings/_type';
+import type { UpdateConfig } from './domain/settings/_type';
 
 const mockGetLoggedInPage = vi.fn();
 const mockIsPageClosed = vi.fn();
@@ -32,7 +32,7 @@ vi.mock(import('./createUpdateConfig'), () => ({
   default: (...args: unknown[]) => mockCreateUpdateConfig(...args),
 }));
 
-vi.mock(import('../utils/delaySeconds'), () => ({
+vi.mock(import('./utils/delaySeconds'), () => ({
   default: (...args: unknown[]) => mockDelaySeconds(...args),
 }));
 

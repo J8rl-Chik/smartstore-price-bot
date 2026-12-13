@@ -14,11 +14,11 @@
     "composite": true,
     "skipLibCheck": true
   },
-  "include": ["src/common/**/*.ts", "src/domain/**/*.ts", "src/utils/**/*.ts"],
+  "include": ["src/common/**/*.ts"],
   /**
    * common/ipc는 tsconfig.node.json과 tsconfig.web.json이 직접 포함한다.
    * _type.ts가 전역 Window에 api를 선언해서, renderer가 import하지 않아도 window.api 타입을 알려면
-   * web 쪽 검사 대상에 직접 들어가야 하기 때문이다. 이 설정의 다른 파일(domain, utils)은 ipc를 import하지 않는다.
+   * web 쪽 검사 대상에 직접 들어가야 하기 때문이다. common의 다른 파일은 ipc를 import하지 않는다.
    */
   "exclude": ["src/common/ipc/**"]
 }

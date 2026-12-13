@@ -2,9 +2,9 @@ import generateAccessToken from './generateAccessToken';
 import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
 } from './checkSmartStoreAPISucceeded';
-import { DeliveryFee } from '../../../domain/delivery/common/types';
+import { DeliveryFee } from '../../domain/delivery/common/types';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
-import type { CommerceAPICredentials } from '../../../domain/settings/_type';
+import type { CommerceAPICredentials } from '../../domain/settings/_type';
 
 interface UpdatePriceParam {
   commerceAPICredentials: CommerceAPICredentials;

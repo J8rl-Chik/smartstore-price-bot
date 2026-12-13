@@ -8,8 +8,8 @@ export default defineConfig({
       provider: 'v8',
       include: [
         'src/common/**/*.ts',
-        'src/domain/**/*.ts',
-        'src/utils/**/*.ts',
+        'src/main/domain/**/*.ts',
+        'src/main/utils/**/*.ts',
         'src/main/integrations/**/*.ts',
       ],
       exclude: ['**/*.test.ts'],
@@ -21,8 +21,6 @@ export default defineConfig({
           environment: 'node',
           include: [
             'src/common/**/*.test.ts',
-            'src/domain/**/*.test.ts',
-            'src/utils/**/*.test.ts',
             'src/main/**/*.test.ts',
             'src/preload/**/*.test.ts',
             'src/renderer/src/domain/**/*.test.ts',

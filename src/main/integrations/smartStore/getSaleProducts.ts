@@ -1,10 +1,10 @@
-import type { SaleProduct } from '../../../domain/product/common/types';
+import type { SaleProduct } from '../../domain/product/common/types';
 import generateAccessToken from './generateAccessToken';
 import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
 } from './checkSmartStoreAPISucceeded';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
-import type { CommerceAPICredentials } from '../../../domain/settings/_type';
+import type { CommerceAPICredentials } from '../../domain/settings/_type';
 
 interface SaleProductsResult extends SmartStoreAPIResult {
   contents: SaleProduct[];
