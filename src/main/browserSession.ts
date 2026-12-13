@@ -1,8 +1,8 @@
 import { join } from 'node:path';
 import { app } from 'electron';
 import type { Browser, Page } from 'puppeteer';
-import createPage from '../integrations/puppeteer/createPage';
-import loginNaver from '../integrations/puppeteer/loginNaver';
+import createPage from './integrations/puppeteer/createPage';
+import loginNaver from './integrations/puppeteer/loginNaver';
 import tryCatch from '../common/tryCatch';
 import { BROWSER_WINDOW_BOUNDS } from './windowLayout';
 import type { NaverAccount } from '../domain/settings/_type';

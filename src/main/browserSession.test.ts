@@ -12,11 +12,11 @@ vi.mock('electron', () => ({
   app: { getPath: () => userDataPath },
 }));
 
-vi.mock(import('../integrations/puppeteer/createPage'), () => ({
+vi.mock(import('./integrations/puppeteer/createPage'), () => ({
   default: (...args: unknown[]) => mockCreatePage(...args),
 }));
 
-vi.mock(import('../integrations/puppeteer/loginNaver'), () => ({
+vi.mock(import('./integrations/puppeteer/loginNaver'), () => ({
   default: (...args: unknown[]) => mockLoginNaver(...args),
 }));
 

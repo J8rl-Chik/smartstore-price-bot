@@ -10,13 +10,13 @@ const ERROR_MESSAGE = {
   // 환경 설정 (utils/validateEnv)
   envNotSet: '환경 변수가 설정되지 않았습니다.',
 
-  // 스마트스토어 API (integrations/smartStore)
+  // 스마트스토어 API (main/integrations/smartStore)
   accessTokenFailed: '네이버 접근 토큰을 발급받지 못했습니다.',
   smartStoreAPIFailed: '네이버 스마트스토어 API 요청에 실패했습니다.',
   saleProductsFetchFailed: '네이버 판매 상품 목록을 가져오지 못했습니다.',
   priceUpdateFailed: '네이버 상품 가격을 수정하지 못했습니다.',
 
-  // 구글 시트 (integrations/googleSheets, domain/product)
+  // 구글 시트 (main/integrations/googleSheets, domain/product)
   sheetFetchFailed: 'Google Sheets에서 상품 목록을 가져오지 못했습니다.',
   sheetRowParseFailed: '시트의 상품 행을 읽지 못했습니다.',
   catalogURLInvalid:
@@ -30,7 +30,7 @@ const ERROR_MESSAGE = {
   // 배송비 (domain/delivery, domain/product)
   unknownDeliveryFeeType: '알 수 없는 배송비 유형입니다.',
 
-  // 브라우저·네이버 쇼핑 (integrations/puppeteer)
+  // 브라우저·네이버 쇼핑 (main/integrations/puppeteer)
   browserPageFailed: '브라우저 페이지를 생성하지 못했습니다.',
   naverLoginFailed: '네이버 로그인에 실패했습니다.',
   catalogBlocked: '네이버 쇼핑 접속이 일시적으로 제한되었습니다.',

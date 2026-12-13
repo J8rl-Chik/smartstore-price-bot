@@ -10,11 +10,11 @@ const mockFindDuplicateProductNames = vi.fn();
 const mockCreateTargetProducts = vi.fn();
 const mockShuffleArray = vi.fn();
 
-vi.mock(import('../integrations/smartStore/getSaleProducts'), () => ({
+vi.mock(import('./integrations/smartStore/getSaleProducts'), () => ({
   default: (...args: unknown[]) => mockGetSaleProducts(...args),
 }));
 
-vi.mock(import('../integrations/googleSheets/getProductRows'), () => ({
+vi.mock(import('./integrations/googleSheets/getProductRows'), () => ({
   default: (...args: unknown[]) => mockGetProductRows(...args),
 }));
 

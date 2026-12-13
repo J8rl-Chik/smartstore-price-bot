@@ -1,8 +1,8 @@
 import { auth, sheets, type sheets_v4 } from '@googleapis/sheets';
-import COLUMN from '../../domain/product/common/COLUMN';
-import type { RowValues } from '../../domain/product/common/types';
-import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
-import type { GoogleSheetConfig } from '../../domain/settings/_type';
+import COLUMN from '../../../domain/product/common/COLUMN';
+import type { RowValues } from '../../../domain/product/common/types';
+import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
+import type { GoogleSheetConfig } from '../../../domain/settings/_type';
 
 const getSheetsResource = (
   sheetAuth: GoogleSheetConfig['auth'],
