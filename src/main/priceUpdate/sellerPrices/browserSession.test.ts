@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
-import { BROWSER_WINDOW_BOUNDS } from '../window/windowLayout';
+import { BROWSER_WINDOW_BOUNDS } from '../../window/windowLayout';
 
 const mockCreatePage = vi.fn();
 const mockLoginNaver = vi.fn();
@@ -12,11 +12,11 @@ vi.mock('electron', () => ({
   app: { getPath: () => userDataPath },
 }));
 
-vi.mock(import('./integrations/puppeteer/createPage'), () => ({
+vi.mock(import('./createPage'), () => ({
   default: (...args: unknown[]) => mockCreatePage(...args),
 }));
 
-vi.mock(import('./integrations/puppeteer/loginNaver'), () => ({
+vi.mock(import('./loginNaver'), () => ({
   default: (...args: unknown[]) => mockLoginNaver(...args),
 }));
 

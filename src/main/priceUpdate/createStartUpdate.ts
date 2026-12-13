@@ -1,5 +1,5 @@
 import type { WebContents } from 'electron';
-import { UnexpectedCatalogPageError } from './integrations/puppeteer/validateCatalogPage';
+import { UnexpectedCatalogPageError } from './sellerPrices/validateCatalogPage';
 import delaySeconds from './common/delaySeconds';
 import tryCatch from '../../common/tryCatch';
 import findErrorInCause from './common/findErrorInCause';
@@ -7,7 +7,7 @@ import createUpdateConfig from './createUpdateConfig';
 import fetchTargetProducts from './targetProducts/fetchTargetProducts';
 import updateTargetProductPrice from './updateTargetProductPrice';
 import createStateSender from '../ipc/createStateSender';
-import { closeBrowser, getLoggedInPage, isPageClosed } from './browserSession';
+import { closeBrowser, getLoggedInPage, isPageClosed } from './sellerPrices/browserSession';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { IPCInvoke } from '../../common/ipc/_type';
 import type { UpdateScheduler } from './createUpdateScheduler';

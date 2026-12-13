@@ -1,7 +1,7 @@
-import type { Seller } from '../../common/types/seller';
-import parseToNumberFromKRW from '../../common/parseToNumberFromKRW';
-import DELIVERY_FEE_TYPE from '../../../../common/DELIVERY_FEE_TYPE';
-import { DeliveryFeeType } from '../../../../common/types/delivery';
+import type { Seller } from '../common/types/seller';
+import parseToNumberFromKRW from '../common/parseToNumberFromKRW';
+import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
+import { DeliveryFeeType } from '../../../common/types/delivery';
 
 /**
  * 판매처 한 항목에서 꺼낸 텍스트. 요소가 없으면 null이다.

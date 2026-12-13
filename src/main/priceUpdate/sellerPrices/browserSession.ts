@@ -1,11 +1,11 @@
 import { join } from 'node:path';
 import { app } from 'electron';
 import type { Browser, Page } from 'puppeteer';
-import createPage from './integrations/puppeteer/createPage';
-import loginNaver from './integrations/puppeteer/loginNaver';
-import tryCatch from '../../common/tryCatch';
-import { BROWSER_WINDOW_BOUNDS } from '../window/windowLayout';
-import type { NaverAccount } from './common/types/updateConfig';
+import createPage from './createPage';
+import loginNaver from './loginNaver';
+import tryCatch from '../../../common/tryCatch';
+import { BROWSER_WINDOW_BOUNDS } from '../../window/windowLayout';
+import type { NaverAccount } from '../common/types/updateConfig';
 
 /**
  * 지금 열린 브라우저와 로그인한 페이지를 보관한다.
