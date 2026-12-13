@@ -4,7 +4,7 @@ import type { Browser, Page } from 'puppeteer';
 import createPage from './integrations/puppeteer/createPage';
 import loginNaver from './integrations/puppeteer/loginNaver';
 import tryCatch from '../../common/tryCatch';
-import { BROWSER_WINDOW_BOUNDS } from '../windowLayout';
+import { BROWSER_WINDOW_BOUNDS } from '../window/windowLayout';
 import type { NaverAccount } from './domain/settings/_type';
 
 /**

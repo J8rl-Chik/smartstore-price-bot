@@ -1,7 +1,7 @@
 import { ipcMain, type WebContents, type WebFrameMain } from 'electron';
 import { IPCInvoke } from '../../common/ipc/_type';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
-import { getRendererOrigin } from '../rendererURL';
+import { getRendererOrigin } from '../window/rendererURL';
 import {
   ENCRYPT_SECRET_CHANNEL,
   IS_OPEN_AT_LOGIN_ENABLED_CHANNEL,

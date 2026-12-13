@@ -7,9 +7,9 @@ import { closeBrowser } from './priceUpdate/browserSession';
 import { autoUpdater } from 'electron-updater';
 import checkAppUpdate, { hasDownloadedAppUpdate } from './checkAppUpdate';
 import tryCatch from '../common/tryCatch';
-import { APP_WINDOW_BOUNDS } from './windowLayout';
-import { getRendererURL } from './rendererURL';
-import { registerAppProtocol, registerAppScheme } from './appProtocol';
+import { APP_WINDOW_BOUNDS } from './window/windowLayout';
+import { getRendererURL } from './window/rendererURL';
+import { registerAppProtocol, registerAppScheme } from './window/appProtocol';
 
 // 스킴 등록은 앱이 준비되기 전에만 할 수 있어 파일을 불러올 때 바로 한다.
 registerAppScheme();

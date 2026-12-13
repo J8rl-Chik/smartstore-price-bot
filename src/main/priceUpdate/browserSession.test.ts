@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
-import { BROWSER_WINDOW_BOUNDS } from '../windowLayout';
+import { BROWSER_WINDOW_BOUNDS } from '../window/windowLayout';
 
 const mockCreatePage = vi.fn();
 const mockLoginNaver = vi.fn();

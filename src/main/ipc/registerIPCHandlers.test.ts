@@ -41,7 +41,7 @@ vi.mock(import('../openAtLogin'), () => ({
 
 const rendererOrigin = 'app://renderer';
 
-vi.mock(import('../rendererURL'), () => ({
+vi.mock(import('../window/rendererURL'), () => ({
   getRendererOrigin: () => rendererOrigin,
 }));
 
