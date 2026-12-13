@@ -5,7 +5,7 @@ import registerIPCHandlers from './ipc/registerIPCHandlers';
 import { installExtension, REACT_DEVELOPER_TOOLS } from 'electron-devtools-installer';
 import { closeBrowser } from './priceUpdate/browserSession';
 import { autoUpdater } from 'electron-updater';
-import checkAppUpdate, { hasDownloadedAppUpdate } from './checkAppUpdate';
+import checkAppUpdate, { hasDownloadedAppUpdate } from './os/checkAppUpdate';
 import tryCatch from '../common/tryCatch';
 import { APP_WINDOW_BOUNDS } from './window/windowLayout';
 import { getRendererURL } from './window/rendererURL';

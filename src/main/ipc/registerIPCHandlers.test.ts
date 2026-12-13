@@ -33,7 +33,7 @@ vi.mock(import('../encryptSecret'), () => ({
   default: (...args: unknown[]) => mockEncryptSecret(...args),
 }));
 
-vi.mock(import('../openAtLogin'), () => ({
+vi.mock(import('../os/openAtLogin'), () => ({
   isOpenAtLoginEnabled: () => mockIsOpenAtLoginEnabled(),
   setOpenAtLogin: (isEnabled: boolean) => mockSetOpenAtLogin(isEnabled),
   isOpenedAtLogin: () => mockIsOpenedAtLogin(),
