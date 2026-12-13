@@ -6,7 +6,7 @@ import createTargetProducts from './domain/product/createTargetProducts';
 import findDuplicateProductNames from './domain/product/findDuplicateProductNames';
 import shuffleArray from './utils/shuffleArray';
 import type { InvalidProductRow, TargetProduct } from '../../common/types/product';
-import type { CommerceAPICredentials, GoogleSheetConfig } from './domain/settings/_type';
+import type { CommerceAPICredentials, GoogleSheetConfig } from './common/types/updateConfig';
 
 // 네이버 판매 상품과 구글 시트 행을 합쳐 가격 수정 대상 목록, 중복된 상품명, 변환에 실패한 시트 행을 만든다.
 const fetchTargetProducts = async (

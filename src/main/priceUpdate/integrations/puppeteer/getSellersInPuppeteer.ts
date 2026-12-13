@@ -1,7 +1,7 @@
 import type { Page } from 'puppeteer';
 
 import parseSellerItem, { collectSellerItemTexts, type SellerItemTexts } from './parseSellerItem';
-import type { Seller } from '../../domain/seller/_type';
+import type { Seller } from '../../common/types/seller';
 import validateCatalogPage from './validateCatalogPage';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 

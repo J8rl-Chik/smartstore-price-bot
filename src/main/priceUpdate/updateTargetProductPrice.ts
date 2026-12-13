@@ -7,7 +7,7 @@ import calculateTargetPrice from './domain/price/calculateTargetPrice';
 import filterExcludedSellers from './domain/seller/filterExcludedSellers';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { TargetProduct, TargetProductUpdate } from '../../common/types/product';
-import type { CommerceAPICredentials } from './domain/settings/_type';
+import type { CommerceAPICredentials } from './common/types/updateConfig';
 
 // 판매처 조회부터 가격 수정까지 상품 하나를 처리하고, 수정 결과를 complete 상태로 반환한다.
 const updateTargetProductPrice = async (

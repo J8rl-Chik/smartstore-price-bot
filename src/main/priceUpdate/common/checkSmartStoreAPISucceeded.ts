@@ -1,4 +1,4 @@
-import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
 export interface SmartStoreAPIResult {
   message?: string;

@@ -7,10 +7,10 @@ const ERROR_MESSAGE = {
   // Error가 아닌 값이 던져져 메시지를 알 수 없을 때 (common/tryCatch)
   unknownError: '알 수 없는 에러가 발생했습니다.',
 
-  // 환경 설정 (main/priceUpdate/utils/validateEnv)
+  // 환경 설정 (main/priceUpdate/common/validateEnv)
   envNotSet: '환경 변수가 설정되지 않았습니다.',
 
-  // 스마트스토어 API (main/priceUpdate/integrations/smartStore)
+  // 스마트스토어 API (main/priceUpdate/common, main/priceUpdate/integrations/smartStore)
   accessTokenFailed: '네이버 접근 토큰을 발급받지 못했습니다.',
   smartStoreAPIFailed: '네이버 스마트스토어 API 요청에 실패했습니다.',
   saleProductsFetchFailed: '네이버 판매 상품 목록을 가져오지 못했습니다.',
@@ -22,7 +22,7 @@ const ERROR_MESSAGE = {
   catalogURLInvalid:
     '카탈로그 주소는 네이버 쇼핑 카탈로그(https://search.shopping.naver.com/catalog/번호)여야 합니다.',
 
-  // 가격 (main/priceUpdate/domain/price)
+  // 가격 (main/priceUpdate/common/parseToNumberFromKRW)
   priceNotNumber: '가격을 숫자로 변환할 수 없습니다.',
   priceNotInteger: '가격은 정수여야 합니다.',
   priceNotPositive: '가격은 0보다 커야 합니다.',

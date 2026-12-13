@@ -1,7 +1,7 @@
 import decryptSecret from '../secret/decryptSecret';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { Settings } from '../../common/types/settings';
-import type { UpdateConfig } from './domain/settings/_type';
+import type { UpdateConfig } from './common/types/updateConfig';
 
 /**
  * 암호문을 복호화해 순회에 쓸 설정을 만든다.

@@ -1,4 +1,4 @@
-import parseToNumberFromKRW from '../price/parseToNumberFromKRW';
+import parseToNumberFromKRW from '../../common/parseToNumberFromKRW';
 import validateFeeType from '../delivery/validateFeeType';
 import validateCatalogURL from './validateCatalogURL';
 import COLUMN from './common/COLUMN';

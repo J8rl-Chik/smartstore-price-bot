@@ -9,7 +9,7 @@ import getSellersInPuppeteer, {
 import { UnexpectedCatalogPageError } from './validateCatalogPage';
 import { collectSellerItemTexts, type SellerItemTexts } from './parseSellerItem';
 import DELIVERY_FEE_TYPE from '../../../../common/DELIVERY_FEE_TYPE';
-import type { Seller } from '../../domain/seller/_type';
+import type { Seller } from '../../common/types/seller';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 
 const mockValidateCatalogPage = vi.fn();

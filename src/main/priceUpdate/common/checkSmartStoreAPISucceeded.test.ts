@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import checkSmartStoreAPISucceeded from './checkSmartStoreAPISucceeded';
-import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
 describe('checkSmartStoreAPISucceeded', () => {
   it('message가 없으면 통과한다(에러를 던지지 않는다)', () => {

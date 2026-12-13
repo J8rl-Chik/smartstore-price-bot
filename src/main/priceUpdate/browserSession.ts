@@ -5,7 +5,7 @@ import createPage from './integrations/puppeteer/createPage';
 import loginNaver from './integrations/puppeteer/loginNaver';
 import tryCatch from '../../common/tryCatch';
 import { BROWSER_WINDOW_BOUNDS } from '../window/windowLayout';
-import type { NaverAccount } from './domain/settings/_type';
+import type { NaverAccount } from './common/types/updateConfig';
 
 /**
  * 지금 열린 브라우저와 로그인한 페이지를 보관한다.
