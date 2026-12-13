@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import exposeAPI from './exposeAPI';
-import type { UpdateState } from '../domain/product/common/types';
-import type { Settings } from '../domain/settings/_type';
-import type { IPCInvoke, IPCListener } from './_type';
+import type { UpdateState } from '../common/types/product';
+import type { Settings } from '../common/types/settings';
+import type { IPCInvoke, IPCListener } from '../common/ipc/_type';
 
 // preload가 renderer에 노출하는 api의 형태. IPCInvoke와 IPCListener를 합친 모양이다.
 type API = IPCInvoke & IPCListener;

@@ -2,8 +2,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { renderHook } from 'vitest-browser-react';
 import useAutoStart from './useAutoStart';
 import { saveSettings } from '../domain/settingsStorage';
-import type { IPCInvoke, IPCListener } from '../../../preload/_type';
-import type { Settings } from '../../../domain/settings/_type';
+import type { IPCInvoke, IPCListener } from '../../../common/ipc/_type';
+import type { Settings } from '../../../common/types/settings';
 
 const mockStartUpdate = vi.fn<IPCInvoke['startUpdate']>();
 const mockIsOpenedAtLogin = vi.fn<IPCInvoke['isOpenedAtLogin']>();

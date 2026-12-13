@@ -1,5 +1,6 @@
-import type { ProductChannel, SaleProduct } from './common/types';
-import ERROR_MESSAGE from '../error/ERROR_MESSAGE';
+import type { ProductChannel } from '../../common/types/product';
+import type { SaleProduct } from './common/types';
+import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 
 // 현재 단일 채널로만 상품을 판매하므로 channelProducts는 요소가 1개다.
 const getFirstChannelProduct = (saleProduct: SaleProduct): ProductChannel => {

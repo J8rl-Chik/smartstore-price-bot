@@ -3,7 +3,7 @@ import generateAccessToken from './generateAccessToken';
 import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
 } from './checkSmartStoreAPISucceeded';
-import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { CommerceAPICredentials } from '../../domain/settings/_type';
 
 interface SaleProductsResult extends SmartStoreAPIResult {

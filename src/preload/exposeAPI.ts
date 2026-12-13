@@ -5,8 +5,8 @@
  * 이 파일을 import해도 아무것도 실행되지 않으므로, 테스트는 mock을 준비한 뒤 원하는 시점에 exposeAPI()를 호출한다.
  */
 import { contextBridge, ipcRenderer } from 'electron';
-import type { UpdateState } from '../domain/product/common/types';
-import type { IPCInvoke, IPCListener } from './_type';
+import type { UpdateState } from '../common/types/product';
+import type { IPCInvoke, IPCListener } from '../common/ipc/_type';
 import {
   ENCRYPT_SECRET_CHANNEL,
   IS_OPEN_AT_LOGIN_ENABLED_CHANNEL,
@@ -15,7 +15,7 @@ import {
   START_UPDATE_CHANNEL,
   STOP_UPDATE_CHANNEL,
   UPDATE_STATE_CHANNEL,
-} from './ipcChannel';
+} from '../common/ipc/ipcChannel';
 
 // 이 프로젝트에서 renderer에 직접 노출할 커스텀 API.
 const api: IPCInvoke & IPCListener = {

@@ -3,9 +3,10 @@ import type { WebContents } from 'electron';
 import createStartUpdate from './createStartUpdate';
 import createUpdateScheduler from './createUpdateScheduler';
 import { UnexpectedCatalogPageError } from '../integrations/puppeteer/validateCatalogPage';
-import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
-import type { UpdateState } from '../domain/product/common/types';
-import type { Settings, UpdateConfig } from '../domain/settings/_type';
+import ERROR_MESSAGE from '../common/ERROR_MESSAGE';
+import type { UpdateState } from '../common/types/product';
+import type { Settings } from '../common/types/settings';
+import type { UpdateConfig } from '../domain/settings/_type';
 
 const mockGetLoggedInPage = vi.fn();
 const mockIsPageClosed = vi.fn();

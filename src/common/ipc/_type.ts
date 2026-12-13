@@ -1,5 +1,5 @@
-import type { UpdateState } from '../domain/product/common/types';
-import type { Settings } from '../domain/settings/_type';
+import type { UpdateState } from '../types/product';
+import type { Settings } from '../types/settings';
 
 /**
  * main <-> renderer가 양방향(invoke/handle)으로 주고받는 IPC 채널을 함수 형태로 정의한다.

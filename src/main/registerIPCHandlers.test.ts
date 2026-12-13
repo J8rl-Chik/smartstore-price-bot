@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import registerIPCHandlers from './registerIPCHandlers';
-import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../common/ERROR_MESSAGE';
 
 const mockHandle = vi.fn();
 const mockCreateUpdateScheduler = vi.fn();

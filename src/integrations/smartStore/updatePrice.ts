@@ -3,7 +3,7 @@ import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
 } from './checkSmartStoreAPISucceeded';
 import { DeliveryFee } from '../../domain/delivery/common/types';
-import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { CommerceAPICredentials } from '../../domain/settings/_type';
 
 interface UpdatePriceParam {

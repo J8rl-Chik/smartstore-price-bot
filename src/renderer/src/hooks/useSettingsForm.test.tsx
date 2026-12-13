@@ -1,11 +1,11 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { renderHook } from 'vitest-browser-react';
 import useSettingsForm from './useSettingsForm';
-import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 import { MIN_PRODUCT_DELAY_SECONDS } from '../domain/parseProductDelay';
 import { DEFAULT_SETTINGS, readSettings, saveSettings } from '../domain/settingsStorage';
-import type { IPCInvoke, IPCListener } from '../../../preload/_type';
-import type { Settings } from '../../../domain/settings/_type';
+import type { IPCInvoke, IPCListener } from '../../../common/ipc/_type';
+import type { Settings } from '../../../common/types/settings';
 
 const mockEncryptSecret = vi.fn<IPCInvoke['encryptSecret']>();
 const mockIsOpenAtLoginEnabled = vi.fn<IPCInvoke['isOpenAtLoginEnabled']>();

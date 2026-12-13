@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import validateEnv from './validateEnv';
-import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../common/ERROR_MESSAGE';
 
 describe('validateEnv', () => {
   afterEach(() => {

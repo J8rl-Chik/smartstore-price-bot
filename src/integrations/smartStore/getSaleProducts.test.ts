@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import getSaleProducts from './getSaleProducts';
 import { type SaleProduct } from '../../domain/product/common/types';
-import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 
 const mockFetch = vi.fn();
 const mockGenerateAccessToken = vi.fn();

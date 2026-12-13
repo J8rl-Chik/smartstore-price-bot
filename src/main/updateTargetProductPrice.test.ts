@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
 import updateTargetProductPrice from './updateTargetProductPrice';
-import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
-import type { TargetProduct, TargetProductUpdate } from '../domain/product/common/types';
+import ERROR_MESSAGE from '../common/ERROR_MESSAGE';
+import type { TargetProduct, TargetProductUpdate } from '../common/types/product';
 
 const mockGetSellersInPuppeteer = vi.fn();
 const mockUpdatePrice = vi.fn();

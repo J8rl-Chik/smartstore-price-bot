@@ -1,4 +1,4 @@
-import type { Settings } from '../../../domain/settings/_type';
+import type { Settings } from '../../../common/types/settings';
 
 // 순회에 꼭 필요한 값이 모두 있는지 확인한다. 순회 간격, 대기 시간, 테스트 모드는 기본값이 있어 필수가 아니다.
 const hasRequiredSettings = ({

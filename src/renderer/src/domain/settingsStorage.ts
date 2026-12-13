@@ -1,5 +1,5 @@
 import { MIN_PRODUCT_DELAY_SECONDS } from './parseProductDelay';
-import type { Settings } from '../../../domain/settings/_type';
+import type { Settings } from '../../../common/types/settings';
 
 const settingsStorageKey = 'settings';
 

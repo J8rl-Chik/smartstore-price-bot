@@ -1,15 +1,15 @@
 import type { WebContents } from 'electron';
 import { UnexpectedCatalogPageError } from '../integrations/puppeteer/validateCatalogPage';
 import delaySeconds from '../utils/delaySeconds';
-import tryCatch from '../utils/tryCatch';
+import tryCatch from '../common/tryCatch';
 import findErrorInCause from '../utils/findErrorInCause';
 import createUpdateConfig from './createUpdateConfig';
 import fetchTargetProducts from './fetchTargetProducts';
 import updateTargetProductPrice from './updateTargetProductPrice';
 import createStateSender from './createStateSender';
 import { closeBrowser, getLoggedInPage, isPageClosed } from './browserSession';
-import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
-import type { IPCInvoke } from '../preload/_type';
+import ERROR_MESSAGE from '../common/ERROR_MESSAGE';
+import type { IPCInvoke } from '../common/ipc/_type';
 import type { UpdateScheduler } from './createUpdateScheduler';
 
 // ipcMain.handle에 등록하는 핸들러. 요청한 창(sender)은 renderer가 보낸 인자 뒤에 붙어 온다.

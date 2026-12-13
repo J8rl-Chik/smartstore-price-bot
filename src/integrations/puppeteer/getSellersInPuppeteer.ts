@@ -3,7 +3,7 @@ import type { Page } from 'puppeteer';
 import parseSellerItem, { collectSellerItemTexts, type SellerItemTexts } from './parseSellerItem';
 import type { Seller } from '../../domain/seller/_type';
 import validateCatalogPage from './validateCatalogPage';
-import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 
 /**
  * 네이버가 클래스명의 해시 위치를 바꾼 적이 있어서(product_seller_info_wrap__4Prtd → YRMdEq_seller_info_wrap),

@@ -8,7 +8,7 @@ import {
 } from './parseProductRow';
 import COLUMN from './common/COLUMN';
 import type { ColumnKey, RowValues } from './common/types';
-import ERROR_MESSAGE from '../error/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 
 // 카탈로그 주소 검사(validateCatalogURL)를 통과하는 네이버 쇼핑 카탈로그 주소.
 const naverCatalogURL = 'https://search.shopping.naver.com/catalog/111';

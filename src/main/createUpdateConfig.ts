@@ -1,6 +1,7 @@
 import { safeStorage } from 'electron';
-import ERROR_MESSAGE from '../domain/error/ERROR_MESSAGE';
-import type { Settings, UpdateConfig } from '../domain/settings/_type';
+import ERROR_MESSAGE from '../common/ERROR_MESSAGE';
+import type { Settings } from '../common/types/settings';
+import type { UpdateConfig } from '../domain/settings/_type';
 
 const decryptSecret = async (encryptedSecret: string): Promise<string> => {
   const { result } = await safeStorage.decryptStringAsync(Buffer.from(encryptedSecret, 'base64'));

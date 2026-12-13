@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import reuseUnchangedProducts from './reuseUnchangedProducts';
-import type { TargetProductWithUpdate, UpdateState } from '../../../domain/product/common/types';
+import type { TargetProductWithUpdate, UpdateState } from '../../../common/types/product';
 
 const createTargetProduct = (
   overrides: Partial<TargetProductWithUpdate> = {},

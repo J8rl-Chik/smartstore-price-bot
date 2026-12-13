@@ -6,7 +6,12 @@ export default defineConfig({
   test: {
     coverage: {
       provider: 'v8',
-      include: ['src/domain/**/*.ts', 'src/utils/**/*.ts', 'src/integrations/**/*.ts'],
+      include: [
+        'src/common/**/*.ts',
+        'src/domain/**/*.ts',
+        'src/utils/**/*.ts',
+        'src/integrations/**/*.ts',
+      ],
       exclude: ['**/*.test.ts'],
     },
     projects: [
@@ -15,6 +20,7 @@ export default defineConfig({
           name: 'unit',
           environment: 'node',
           include: [
+            'src/common/**/*.test.ts',
             'src/domain/**/*.test.ts',
             'src/utils/**/*.test.ts',
             'src/integrations/**/*.test.ts',

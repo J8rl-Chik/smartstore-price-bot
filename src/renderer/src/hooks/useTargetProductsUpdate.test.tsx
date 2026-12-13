@@ -5,9 +5,9 @@ import type {
   TargetProduct,
   TargetProductWithUpdate,
   UpdateState,
-} from '../../../domain/product/common/types';
-import type { IPCInvoke, IPCListener } from '../../../preload/_type';
-import type { Settings } from '../../../domain/settings/_type';
+} from '../../../common/types/product';
+import type { IPCInvoke, IPCListener } from '../../../common/ipc/_type';
+import type { Settings } from '../../../common/types/settings';
 
 const mockStartUpdate = vi.fn<IPCInvoke['startUpdate']>();
 const mockStopUpdate = vi.fn<IPCInvoke['stopUpdate']>();

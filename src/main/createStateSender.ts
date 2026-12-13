@@ -1,6 +1,6 @@
 import type { WebContents } from 'electron';
-import type { TargetProductUpdate, UpdateState } from '../domain/product/common/types';
-import { UPDATE_STATE_CHANNEL } from '../preload/ipcChannel';
+import type { TargetProductUpdate, UpdateState } from '../common/types/product';
+import { UPDATE_STATE_CHANNEL } from '../common/ipc/ipcChannel';
 
 interface StateSender {
   sendState: (nextState: Partial<UpdateState>) => void;

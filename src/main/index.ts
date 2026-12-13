@@ -6,7 +6,7 @@ import { installExtension, REACT_DEVELOPER_TOOLS } from 'electron-devtools-insta
 import { closeBrowser } from './browserSession';
 import { autoUpdater } from 'electron-updater';
 import checkAppUpdate, { hasDownloadedAppUpdate } from './checkAppUpdate';
-import tryCatch from '../utils/tryCatch';
+import tryCatch from '../common/tryCatch';
 import { APP_WINDOW_BOUNDS } from './windowLayout';
 import { getRendererURL } from './rendererURL';
 import { registerAppProtocol, registerAppScheme } from './appProtocol';

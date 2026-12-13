@@ -1,6 +1,6 @@
 import { app, Notification } from 'electron';
 import { autoUpdater } from 'electron-updater';
-import tryCatch from '../utils/tryCatch';
+import tryCatch from '../common/tryCatch';
 
 // 새 버전을 다 내려받았는지 보관한다. 앱을 끌 때 quitAndInstall로 설치할지 정하는 데 쓴다.
 let isUpdateDownloaded = false;

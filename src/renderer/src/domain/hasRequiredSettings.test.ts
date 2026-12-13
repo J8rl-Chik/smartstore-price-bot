@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import hasRequiredSettings from './hasRequiredSettings';
-import type { Settings } from '../../../domain/settings/_type';
+import type { Settings } from '../../../common/types/settings';
 
 const settings: Settings = {
   naverId: 'naver-id',

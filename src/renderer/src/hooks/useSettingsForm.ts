@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import ERROR_MESSAGE from '../../../domain/error/ERROR_MESSAGE';
-import tryCatch from '../../../utils/tryCatch';
+import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
+import tryCatch from '../../../common/tryCatch';
 import parseAutoStartDelay from '../domain/parseAutoStartDelay';
 import parseProductDelay from '../domain/parseProductDelay';
 import parseRestartDelay from '../domain/parseRestartDelay';
 import { readSettings, saveSettings } from '../domain/settingsStorage';
-import type { Settings } from '../../../domain/settings/_type';
+import type { Settings } from '../../../common/types/settings';
 
 // 숫자 입력칸은 비우거나 잘못 입력한 값도 들고 있어야 하므로, 저장 전까지 문자열로 다룬다.
 type SettingsForm = Omit<
