@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import registerIPCHandlers from './registerIPCHandlers';
-import ERROR_MESSAGE from '../common/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 
 const mockHandle = vi.fn();
 const mockCreateUpdateScheduler = vi.fn();
@@ -17,23 +17,23 @@ vi.mock('electron', () => ({
   ipcMain: { handle: (...args: unknown[]) => mockHandle(...args) },
 }));
 
-vi.mock(import('./priceUpdate/createUpdateScheduler'), () => ({
+vi.mock(import('../priceUpdate/createUpdateScheduler'), () => ({
   default: (...args: unknown[]) => mockCreateUpdateScheduler(...args),
 }));
 
-vi.mock(import('./priceUpdate/createStartUpdate'), () => ({
+vi.mock(import('../priceUpdate/createStartUpdate'), () => ({
   default: (...args: unknown[]) => mockCreateStartUpdate(...args),
 }));
 
-vi.mock(import('./priceUpdate/createStopUpdate'), () => ({
+vi.mock(import('../priceUpdate/createStopUpdate'), () => ({
   default: (...args: unknown[]) => mockCreateStopUpdate(...args),
 }));
 
-vi.mock(import('./encryptSecret'), () => ({
+vi.mock(import('../encryptSecret'), () => ({
   default: (...args: unknown[]) => mockEncryptSecret(...args),
 }));
 
-vi.mock(import('./openAtLogin'), () => ({
+vi.mock(import('../openAtLogin'), () => ({
   isOpenAtLoginEnabled: () => mockIsOpenAtLoginEnabled(),
   setOpenAtLogin: (isEnabled: boolean) => mockSetOpenAtLogin(isEnabled),
   isOpenedAtLogin: () => mockIsOpenedAtLogin(),
@@ -41,7 +41,7 @@ vi.mock(import('./openAtLogin'), () => ({
 
 const rendererOrigin = 'app://renderer';
 
-vi.mock(import('./rendererURL'), () => ({
+vi.mock(import('../rendererURL'), () => ({
   getRendererOrigin: () => rendererOrigin,
 }));
 

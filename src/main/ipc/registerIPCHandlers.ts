@@ -1,7 +1,7 @@
 import { ipcMain, type WebContents, type WebFrameMain } from 'electron';
-import { IPCInvoke } from '../common/ipc/_type';
-import ERROR_MESSAGE from '../common/ERROR_MESSAGE';
-import { getRendererOrigin } from './rendererURL';
+import { IPCInvoke } from '../../common/ipc/_type';
+import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
+import { getRendererOrigin } from '../rendererURL';
 import {
   ENCRYPT_SECRET_CHANNEL,
   IS_OPEN_AT_LOGIN_ENABLED_CHANNEL,
@@ -9,12 +9,12 @@ import {
   SET_OPEN_AT_LOGIN_CHANNEL,
   START_UPDATE_CHANNEL,
   STOP_UPDATE_CHANNEL,
-} from '../common/ipc/ipcChannel';
-import encryptSecret from './encryptSecret';
-import { isOpenAtLoginEnabled, isOpenedAtLogin, setOpenAtLogin } from './openAtLogin';
-import createUpdateScheduler from './priceUpdate/createUpdateScheduler';
-import createStartUpdate from './priceUpdate/createStartUpdate';
-import createStopUpdate from './priceUpdate/createStopUpdate';
+} from '../../common/ipc/ipcChannel';
+import encryptSecret from '../encryptSecret';
+import { isOpenAtLoginEnabled, isOpenedAtLogin, setOpenAtLogin } from '../openAtLogin';
+import createUpdateScheduler from '../priceUpdate/createUpdateScheduler';
+import createStartUpdate from '../priceUpdate/createStartUpdate';
+import createStopUpdate from '../priceUpdate/createStopUpdate';
 
 /**
  * 요청을 보낸 프레임의 origin이 renderer 페이지의 origin과 같은지 확인한다.
