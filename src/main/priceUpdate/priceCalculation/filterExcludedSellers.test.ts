@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import filterExcludedSellers from './filterExcludedSellers';
-import type { Seller } from '../../common/types/seller';
+import type { Seller } from '../common/types/seller';
 
 const sellers: Seller[] = [
   { name: '내 스토어', price: 10000, deliveryFee: 0, deliveryFeeType: '무료' },

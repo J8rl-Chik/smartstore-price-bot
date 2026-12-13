@@ -27,7 +27,7 @@ const ERROR_MESSAGE = {
   priceNotInteger: '가격은 정수여야 합니다.',
   priceNotPositive: '가격은 0보다 커야 합니다.',
 
-  // 배송비 (main/priceUpdate/domain/delivery, main/priceUpdate/targetProducts)
+  // 배송비 (main/priceUpdate/priceCalculation, main/priceUpdate/targetProducts)
   unknownDeliveryFeeType: '알 수 없는 배송비 유형입니다.',
 
   // 브라우저·네이버 쇼핑 (main/priceUpdate/sellerPrices, main/priceUpdate/updateTargetProductPrice)

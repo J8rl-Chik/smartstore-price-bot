@@ -11,7 +11,7 @@ export default defineConfig({
         'src/main/priceUpdate/common/**/*.ts',
         'src/main/priceUpdate/targetProducts/**/*.ts',
         'src/main/priceUpdate/sellerPrices/**/*.ts',
-        'src/main/priceUpdate/domain/**/*.ts',
+        'src/main/priceUpdate/priceCalculation/**/*.ts',
         'src/main/priceUpdate/integrations/**/*.ts',
       ],
       exclude: ['**/*.test.ts'],

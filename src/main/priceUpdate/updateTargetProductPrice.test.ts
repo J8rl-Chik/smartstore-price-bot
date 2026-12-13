@@ -19,19 +19,19 @@ vi.mock(import('./integrations/smartStore/updatePrice'), () => ({
   default: (...args: unknown[]) => mockUpdatePrice(...args),
 }));
 
-vi.mock(import('./domain/seller/filterExcludedSellers'), () => ({
+vi.mock(import('./priceCalculation/filterExcludedSellers'), () => ({
   default: (...args: unknown[]) => mockFilterExcludedSellers(...args),
 }));
 
-vi.mock(import('./domain/price/addVirtualPrice'), () => ({
+vi.mock(import('./priceCalculation/addVirtualPrice'), () => ({
   default: (...args: unknown[]) => mockAddVirtualPrice(...args),
 }));
 
-vi.mock(import('./domain/price/calculateTargetPrice'), () => ({
+vi.mock(import('./priceCalculation/calculateTargetPrice'), () => ({
   default: (...args: unknown[]) => mockCalculateTargetPrice(...args),
 }));
 
-vi.mock(import('./domain/delivery/buildPriceWithDeliveryFee'), () => ({
+vi.mock(import('./priceCalculation/buildPriceWithDeliveryFee'), () => ({
   default: (...args: unknown[]) => mockBuildPriceWithDeliveryFee(...args),
 }));
 

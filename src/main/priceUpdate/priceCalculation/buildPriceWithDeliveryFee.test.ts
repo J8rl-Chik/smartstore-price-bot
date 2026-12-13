@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import buildPriceWithDeliveryFee from './buildPriceWithDeliveryFee';
-import type { Delivery } from '../../../../common/types/delivery';
-import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
+import type { Delivery } from '../../../common/types/delivery';
+import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
 // baseFee는 parseProductRow 함수에서 검증했으므로, 10의 배수 값이라는 전제로 테스트했습니다.
 
