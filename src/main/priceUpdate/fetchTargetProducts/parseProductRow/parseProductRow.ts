@@ -1,9 +1,10 @@
 import parseToNumberFromKRW from '../../common/parseToNumberFromKRW';
 import validateFeeType from './validateFeeType';
 import validateCatalogURL from './validateCatalogURL';
-import COLUMN from './COLUMN';
+import COLUMN from '../getProductRows/COLUMN';
 import type { ProductRow } from '../../../../common/types/product';
-import type { ColumnKey, ProductRowParseResult, RowValues } from './types';
+import type { RowValues } from '../getProductRows/types';
+import type { ColumnKey, ProductRowParseResult } from './types';
 import DELIVERY_FEE_TYPE from '../../../../common/DELIVERY_FEE_TYPE';
 import type { DeliveryFeeType } from '../../../../common/types/delivery';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';

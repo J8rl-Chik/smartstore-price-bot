@@ -6,8 +6,9 @@ import {
   parseProductRow,
   parseVirtualPrice,
 } from './parseProductRow';
-import COLUMN from './COLUMN';
-import type { ColumnKey, RowValues } from './types';
+import COLUMN from '../getProductRows/COLUMN';
+import type { RowValues } from '../getProductRows/types';
+import type { ColumnKey } from './types';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 
 // 카탈로그 주소 검사(validateCatalogURL)를 통과하는 네이버 쇼핑 카탈로그 주소.
