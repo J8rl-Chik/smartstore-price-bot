@@ -2,9 +2,18 @@ import generateAccessToken from '../generateAccessToken/generateAccessToken';
 import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
 } from '../checkSmartStoreAPISucceeded/checkSmartStoreAPISucceeded';
+import getProduct from './getProduct';
 import createUpdateRequestBody from './createUpdateRequestBody';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
-import type { ProductResult, UpdatePriceParam } from './types';
+import type { DeliveryFee } from '../common/types/deliveryFee';
+import type { CommerceAPICredentials } from '../common/types/updateConfig';
+
+interface UpdatePriceParam {
+  commerceAPICredentials: CommerceAPICredentials;
+  productNo: number;
+  deliveryFee: DeliveryFee;
+  salePrice: number;
+}
 
 // 수정 결과는 응답 최상위가 아니라 originProduct 안에 담겨 온다.
 interface UpdatePriceResult extends SmartStoreAPIResult {
@@ -43,15 +52,6 @@ const updatePrice = async ({
   } catch (error) {
     throw new Error(ERROR_MESSAGE.priceUpdateFailed, { cause: error });
   }
-};
-
-const getProduct = async (
-  productURL: string,
-  headers: Record<string, string>,
-): Promise<ProductResult> => {
-  const readResponse = await fetch(productURL, { headers, method: 'GET' });
-
-  return (await readResponse.json()) as ProductResult;
 };
 
 export default updatePrice;

@@ -1,13 +1,3 @@
-import type { DeliveryFee } from '../common/types/deliveryFee';
-import type { CommerceAPICredentials } from '../common/types/updateConfig';
-
-export interface UpdatePriceParam {
-  commerceAPICredentials: CommerceAPICredentials;
-  productNo: number;
-  deliveryFee: DeliveryFee;
-  salePrice: number;
-}
-
 export interface OriginProduct {
   detailContent?: unknown;
   stockQuantity?: unknown;
@@ -24,3 +14,14 @@ export interface ProductResult {
   smartstoreChannelProduct: unknown;
   windowChannelProduct: unknown;
 }
+
+const getProduct = async (
+  productURL: string,
+  headers: Record<string, string>,
+): Promise<ProductResult> => {
+  const response = await fetch(productURL, { headers, method: 'GET' });
+
+  return (await response.json()) as ProductResult;
+};
+
+export default getProduct;

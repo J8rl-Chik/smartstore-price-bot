@@ -1,8 +1,9 @@
-import type { OriginProduct, ProductResult, UpdatePriceParam } from './types';
+import type { OriginProduct, ProductResult } from './getProduct';
+import type { DeliveryFee } from '../common/types/deliveryFee';
 
 const createUpdateRequestBody = (
   { originProduct, smartstoreChannelProduct, windowChannelProduct }: ProductResult,
-  { salePrice, deliveryFee }: Pick<UpdatePriceParam, 'salePrice' | 'deliveryFee'>,
+  { salePrice, deliveryFee }: { salePrice: number; deliveryFee: DeliveryFee },
 ): ProductResult => {
   const sanitizedProduct = sanitizeProductForUpdate(originProduct);
 
