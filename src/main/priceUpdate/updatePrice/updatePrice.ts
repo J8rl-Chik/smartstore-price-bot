@@ -2,61 +2,17 @@ import generateAccessToken from '../generateAccessToken/generateAccessToken';
 import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
 } from '../checkSmartStoreAPISucceeded/checkSmartStoreAPISucceeded';
-import { DeliveryFee } from '../common/types/deliveryFee';
+import createUpdateRequestBody from './createUpdateRequestBody';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
-import type { CommerceAPICredentials } from '../common/types/updateConfig';
-
-interface UpdatePriceParam {
-  commerceAPICredentials: CommerceAPICredentials;
-  productNo: number;
-  deliveryFee: DeliveryFee;
-  salePrice: number;
-}
+import type { ProductResult, UpdatePriceParam } from './types';
 
 // 수정 결과는 응답 최상위가 아니라 originProduct 안에 담겨 온다.
-export interface UpdatePriceResult extends SmartStoreAPIResult {
+interface UpdatePriceResult extends SmartStoreAPIResult {
   originProduct: {
     salePrice: number;
     deliveryInfo: { deliveryFee: { baseFee: number } };
   };
 }
-
-interface OriginProduct {
-  detailContent?: unknown;
-  stockQuantity?: unknown;
-  deliveryInfo?: {
-    deliveryFee?: Record<string, unknown>;
-    [key: string]: unknown;
-  };
-
-  [key: string]: unknown;
-}
-
-export interface ProductResult {
-  originProduct: OriginProduct;
-  smartstoreChannelProduct: unknown;
-  windowChannelProduct: unknown;
-}
-
-const getProduct = async (
-  productURL: string,
-  headers: Record<string, string>,
-): Promise<ProductResult> => {
-  const readResponse = await fetch(productURL, { headers, method: 'GET' });
-
-  return (await readResponse.json()) as ProductResult;
-};
-
-/**
- * 조회한 원본 상품 데이터를 수정 요청 바디에 그대로 사용할 경우, 특정 키가 문제를 일으켜 제거한다.
- * detailContent: 그대로 보내면 네이버 쪽에서 HTML이 강제로 수정됨
- * stockQuantity: 그대로 보내면 재고 오차가 발생할 수 있음
- */
-const sanitizeProductForUpdate = (product: OriginProduct): OriginProduct => {
-  const { detailContent, stockQuantity, ...sanitizedProduct } = product;
-
-  return sanitizedProduct;
-};
 
 const updatePrice = async ({
   commerceAPICredentials,
@@ -72,31 +28,11 @@ const updatePrice = async ({
       'Content-Type': 'application/json',
     };
 
-    const { originProduct, smartstoreChannelProduct, windowChannelProduct } = await getProduct(
-      productURL,
-      headers,
-    );
-
-    const sanitizedProduct = sanitizeProductForUpdate(originProduct);
+    const product = await getProduct(productURL, headers);
     const response = await fetch(productURL, {
       headers,
       method: 'PUT',
-      body: JSON.stringify({
-        smartstoreChannelProduct,
-        windowChannelProduct,
-        originProduct: {
-          ...sanitizedProduct,
-          salePrice,
-          deliveryInfo: {
-            ...sanitizedProduct.deliveryInfo,
-            deliveryFee: {
-              ...sanitizedProduct.deliveryInfo?.deliveryFee,
-              ...deliveryFee,
-              differentialFeeByArea: '3000',
-            },
-          },
-        },
-      }),
+      body: JSON.stringify(createUpdateRequestBody(product, { salePrice, deliveryFee })),
     });
 
     const result = (await response.json()) as UpdatePriceResult;
@@ -107,6 +43,15 @@ const updatePrice = async ({
   } catch (error) {
     throw new Error(ERROR_MESSAGE.priceUpdateFailed, { cause: error });
   }
+};
+
+const getProduct = async (
+  productURL: string,
+  headers: Record<string, string>,
+): Promise<ProductResult> => {
+  const readResponse = await fetch(productURL, { headers, method: 'GET' });
+
+  return (await readResponse.json()) as ProductResult;
 };
 
 export default updatePrice;
