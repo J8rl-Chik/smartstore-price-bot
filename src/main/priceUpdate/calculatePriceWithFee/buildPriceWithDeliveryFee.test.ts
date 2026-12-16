@@ -3,8 +3,6 @@ import buildPriceWithDeliveryFee from './buildPriceWithDeliveryFee';
 import type { Delivery } from '../../../common/types/delivery';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
-// baseFee는 parseProductRow 함수에서 검증했으므로, 10의 배수 값이라는 전제로 테스트했습니다.
-
 it('무료 배송이면 deliveryFeeType만 FREE로 설정하고 salePrice는 targetPrice 그대로다', () => {
   const result = buildPriceWithDeliveryFee({ feeType: '무료' }, 10000);
 

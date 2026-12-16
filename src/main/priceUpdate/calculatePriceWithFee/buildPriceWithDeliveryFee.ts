@@ -7,7 +7,6 @@ const buildPriceWithDeliveryFee = (
   delivery: Delivery,
   targetPrice: number,
 ): PriceWithDeliveryFee => {
-  // TODO: 현재는 조건문으로 처리하고 있지만 리팩토링 시 팩토리(Factory) + 전략(Strategy) 패턴 고려.
   if (delivery.feeType === DELIVERY_FEE_TYPE.free) {
     return { deliveryFee: { deliveryFeeType: 'FREE' }, salePrice: targetPrice };
   }
