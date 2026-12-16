@@ -1,11 +1,7 @@
-import type { ProductChannel, ProductRow } from '../../../common/types/product';
+import type { ProductRow } from '../../../../common/types/product';
 
 // COLUMN은 값이지만 ColumnKey의 typeof로만 쓰므로, 런타임에 COLUMN.js를 불러오지 않도록 import type으로 가져온다.
 import type COLUMN from './COLUMN';
-
-export interface SaleProduct {
-  channelProducts: ProductChannel[];
-}
 
 /**
  * 시트 행 하나를 ProductRow로 변환한 결과.
@@ -22,10 +18,7 @@ export type ProductRowParseResult =
 
 export type ColumnKey = keyof typeof COLUMN;
 
-// 값이 빈 셀은 행에 포함되지 않는다. 그래서 크기가 고정이 아니다.
-export type EmptyRowValues = string[];
-
-// 값이 빈 셀로 인해 크기를 고정시키는 과정을 거칠 경우 아래 타입이된다.
+// 시트 행은 빈 셀이 빠져 길이가 다르다. 빈 셀을 채워 12칸으로 고정하면 이 타입이 된다.
 export type RowValues = [
   string,
   string,

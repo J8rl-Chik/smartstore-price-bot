@@ -4,9 +4,9 @@ import {
   getProductName,
   getSalePrice,
   getStockQuantity,
-} from './saleProduct';
+} from './getSaleProducts/saleProduct';
 import type { ProductRow, TargetProduct } from '../../../common/types/product';
-import type { SaleProduct } from './types';
+import type { SaleProduct } from './getSaleProducts/types';
 
 /**
  * saleProducts마다 이름이 같은 첫 번째 productRow를 찾아 TargetProduct로 만든다.

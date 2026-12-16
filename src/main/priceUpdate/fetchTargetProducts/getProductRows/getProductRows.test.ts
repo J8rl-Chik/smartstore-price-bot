@@ -2,7 +2,7 @@ import { auth } from '@googleapis/sheets';
 import { afterEach, expect, it, vi } from 'vitest';
 import getProductRows from './getProductRows';
 import COLUMN from './COLUMN';
-import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 
 const mockValuesGet = vi.fn();
 

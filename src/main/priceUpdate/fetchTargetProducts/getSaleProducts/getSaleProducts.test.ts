@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import getSaleProducts from './getSaleProducts';
 import { type SaleProduct } from './types';
-import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 
 const mockFetch = vi.fn();
 const mockGenerateAccessToken = vi.fn();
 
 vi.stubGlobal('fetch', mockFetch);
 
-vi.mock(import('../common/generateAccessToken'), () => ({
+vi.mock(import('../../common/generateAccessToken'), () => ({
   default: (...args: unknown[]) => mockGenerateAccessToken(...args),
 }));
 
