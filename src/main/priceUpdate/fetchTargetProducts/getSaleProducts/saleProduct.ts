@@ -4,7 +4,7 @@ import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 
 // 현재 단일 채널로만 상품을 판매하므로 channelProducts는 요소가 1개다.
 const getFirstChannelProduct = (saleProduct: SaleProduct): ProductChannel => {
-  const [channelProduct] = saleProduct.channelProducts;
+  const channelProduct = saleProduct.channelProducts.at(0);
 
   if (!channelProduct) {
     throw new Error(`${ERROR_MESSAGE.saleProductsFetchFailed} (channelProducts가 비어 있음)`);

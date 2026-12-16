@@ -55,7 +55,8 @@ const createPage = async (
       defaultViewport: null,
     });
 
-    const [blankPage] = await browser.pages();
+    const pages = await browser.pages();
+    const blankPage = pages.at(0);
 
     if (!blankPage) {
       throw new Error('브라우저 기본 페이지가 없습니다.');
