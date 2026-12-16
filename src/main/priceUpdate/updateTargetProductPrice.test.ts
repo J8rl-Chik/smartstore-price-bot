@@ -5,16 +5,12 @@ import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { TargetProduct, TargetProductUpdate } from '../../common/types/product';
 
 const mockGetSellersInPuppeteer = vi.fn();
-const mockUpdatePrice = vi.fn();
 const mockCreateRivalPrices = vi.fn();
 const mockCalculatePriceWithFee = vi.fn();
+const mockRequestPriceUpdate = vi.fn();
 
 vi.mock(import('./getSellersInPuppeteer/getSellersInPuppeteer'), () => ({
   default: (...args: unknown[]) => mockGetSellersInPuppeteer(...args),
-}));
-
-vi.mock(import('./updatePrice/updatePrice'), () => ({
-  default: (...args: unknown[]) => mockUpdatePrice(...args),
 }));
 
 vi.mock(import('./createRivalPrices/createRivalPrices'), () => ({
@@ -29,7 +25,6 @@ const updateTime = 1700000000000;
 
 beforeEach(() => {
   vi.spyOn(Date, 'now').mockReturnValue(updateTime);
-  vi.spyOn(console, 'log').mockImplementation(() => {});
 
   mockGetSellersInPuppeteer.mockResolvedValue([
     { name: '다른 스토어', price: 43000, deliveryFee: 0, deliveryFeeType: '무료' },
@@ -39,17 +34,15 @@ beforeEach(() => {
     deliveryFee: { deliveryFeeType: 'PAID', deliveryFeePayType: 'PREPAID', baseFee: 3000 },
     salePrice: 39990,
   });
-  mockUpdatePrice.mockResolvedValue({
-    originProduct: { salePrice: 39990, deliveryInfo: { deliveryFee: { baseFee: 3000 } } },
-  });
+  mockRequestPriceUpdate.mockResolvedValue({ price: 39990, baseFee: 3000 });
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
   mockGetSellersInPuppeteer.mockReset();
-  mockUpdatePrice.mockReset();
   mockCreateRivalPrices.mockReset();
   mockCalculatePriceWithFee.mockReset();
+  mockRequestPriceUpdate.mockReset();
 });
 
 const page = { name: 'fake-page' } as unknown as Page;
@@ -69,10 +62,8 @@ const targetProduct: TargetProduct = {
   },
 };
 
-const commerceAPICredentials = { clientId: 'test-client-id', clientSecret: 'test-client-secret' };
-
-const run = (isDryRun = false, product = targetProduct): Promise<TargetProductUpdate> =>
-  updateTargetProductPrice(page, product, myStoreName, commerceAPICredentials, isDryRun);
+const run = (product = targetProduct): Promise<TargetProductUpdate> =>
+  updateTargetProductPrice(page, product, myStoreName, mockRequestPriceUpdate);
 
 it('상품의 카탈로그 URL과 상품명으로 판매처를 조회한다', async () => {
   await run();
@@ -88,7 +79,7 @@ it('판매처가 없으면 가격을 수정하지 않고 에러를 던진다', a
   mockGetSellersInPuppeteer.mockResolvedValue([]);
 
   await expect(run()).rejects.toThrow(`${ERROR_MESSAGE.sellersEmpty} (name: 상품A)`);
-  expect(mockUpdatePrice).not.toHaveBeenCalled();
+  expect(mockRequestPriceUpdate).not.toHaveBeenCalled();
 });
 
 it('조회한 판매처와 시트 설정, 내 스토어 이름으로 경쟁 가격 목록을 만든다', async () => {
@@ -109,18 +100,15 @@ it('경쟁 가격 목록과 시트 설정으로 판매가와 배송비를 계산
 it('계산한 판매가와 배송비로 가격 수정을 요청한다', async () => {
   await run();
 
-  expect(mockUpdatePrice).toHaveBeenCalledWith({
-    commerceAPICredentials,
+  expect(mockRequestPriceUpdate).toHaveBeenCalledWith({
     productNo: targetProduct.originProductNo,
     deliveryFee: { deliveryFeeType: 'PAID', deliveryFeePayType: 'PREPAID', baseFee: 3000 },
     salePrice: 39990,
   });
 });
 
-it('가격 수정에 성공하면 응답 originProduct의 판매가와 기본 배송비로 complete 상태를 반환한다', async () => {
-  mockUpdatePrice.mockResolvedValue({
-    originProduct: { salePrice: 38990, deliveryInfo: { deliveryFee: { baseFee: 2500 } } },
-  });
+it('가격 수정에 성공하면 요청 결과의 판매가와 기본 배송비로 complete 상태를 반환한다', async () => {
+  mockRequestPriceUpdate.mockResolvedValue({ price: 38990, baseFee: 2500 });
 
   expect(await run()).toEqual({
     status: 'complete',
@@ -132,33 +120,9 @@ it('가격 수정에 성공하면 응답 originProduct의 판매가와 기본 �
 
 it('가격 수정 요청이 실패하면 에러를 그대로 던진다', async () => {
   const error = new Error('가격 수정 실패');
-  mockUpdatePrice.mockRejectedValue(error);
+  mockRequestPriceUpdate.mockRejectedValue(error);
 
   await expect(run()).rejects.toBe(error);
-});
-
-it('테스트 모드이면 가격 수정을 요청하지 않고 계산한 판매가와 기본 배송비로 complete 상태를 반환한다', async () => {
-  expect(await run(true)).toEqual({
-    status: 'complete',
-    price: 39990,
-    baseFee: 3000,
-    time: updateTime,
-  });
-  expect(mockUpdatePrice).not.toHaveBeenCalled();
-});
-
-it('테스트 모드이고 배송비가 무료이면 기본 배송비를 0으로 반환한다', async () => {
-  mockCalculatePriceWithFee.mockReturnValue({
-    deliveryFee: { deliveryFeeType: 'FREE' },
-    salePrice: 42990,
-  });
-
-  expect(await run(true)).toEqual({
-    status: 'complete',
-    price: 42990,
-    baseFee: 0,
-    time: updateTime,
-  });
 });
 
 const unchangedProduct: TargetProduct = {
@@ -167,28 +131,25 @@ const unchangedProduct: TargetProduct = {
 };
 
 it('계산한 판매가와 배송비가 스토어의 현재 값과 같으면 가격 수정을 요청하지 않고 complete 상태를 반환한다', async () => {
-  expect(await run(false, unchangedProduct)).toEqual({
+  expect(await run(unchangedProduct)).toEqual({
     status: 'complete',
     price: 39990,
     baseFee: 3000,
     time: updateTime,
   });
-  expect(mockUpdatePrice).not.toHaveBeenCalled();
+  expect(mockRequestPriceUpdate).not.toHaveBeenCalled();
 });
 
 it('판매가가 같아도 배송비가 다르면 가격 수정을 요청한다', async () => {
-  await run(false, {
-    ...unchangedProduct,
-    store: { ...unchangedProduct.store, deliveryFee: 2500 },
-  });
+  await run({ ...unchangedProduct, store: { ...unchangedProduct.store, deliveryFee: 2500 } });
 
-  expect(mockUpdatePrice).toHaveBeenCalled();
+  expect(mockRequestPriceUpdate).toHaveBeenCalled();
 });
 
 it('배송비가 같아도 판매가가 다르면 가격 수정을 요청한다', async () => {
-  await run(false, { ...unchangedProduct, store: { ...unchangedProduct.store, salePrice: 45000 } });
+  await run({ ...unchangedProduct, store: { ...unchangedProduct.store, salePrice: 45000 } });
 
-  expect(mockUpdatePrice).toHaveBeenCalled();
+  expect(mockRequestPriceUpdate).toHaveBeenCalled();
 });
 
 it('무료 배송이고 스토어 배송비가 0이며 판매가가 같으면 가격 수정을 요청하지 않는다', async () => {
@@ -197,10 +158,7 @@ it('무료 배송이고 스토어 배송비가 0이며 판매가가 같으면 �
     salePrice: 42990,
   });
 
-  await run(false, {
-    ...targetProduct,
-    store: { salePrice: 42990, stockQuantity: 10, deliveryFee: 0 },
-  });
+  await run({ ...targetProduct, store: { salePrice: 42990, stockQuantity: 10, deliveryFee: 0 } });
 
-  expect(mockUpdatePrice).not.toHaveBeenCalled();
+  expect(mockRequestPriceUpdate).not.toHaveBeenCalled();
 });

@@ -5,6 +5,7 @@ import tryCatch from '../../common/tryCatch';
 import findErrorInCause from './common/findErrorInCause';
 import createUpdateConfig from './createUpdateConfig';
 import fetchTargetProducts from './fetchTargetProducts/fetchTargetProducts';
+import createRequestPriceUpdate from './createRequestPriceUpdate';
 import updateTargetProductPrice from './updateTargetProductPrice';
 import createStateSender from '../ipc/createStateSender';
 import { closeBrowser, getLoggedInPage, isPageClosed } from './browserSession/browserSession';
@@ -78,6 +79,12 @@ const createStartUpdate = (scheduler: UpdateScheduler): StartUpdateHandler => {
         isRunning: true,
       });
 
+      // 테스트 모드 여부는 순회하는 동안 바뀌지 않으므로, 상품마다 확인하지 않고 수정 요청 함수를 한 번만 정한다.
+      const requestPriceUpdate = createRequestPriceUpdate({
+        commerceAPICredentials,
+        isDryRun: settings.isDryRun,
+      });
+
       /**
        * 상품 하나의 실패는 그 상품만 error로 반영하고 계속하며,
        * 네이버 쇼핑 접속 제한(UnexpectedCatalogPageError)처럼 다음 상품도 실패할 치명적 실패는
@@ -90,13 +97,7 @@ const createStartUpdate = (scheduler: UpdateScheduler): StartUpdateHandler => {
         sendState({ currentIndex: index });
 
         const { error, value: update } = await tryCatch(
-          updateTargetProductPrice(
-            page,
-            targetProduct,
-            settings.storeName,
-            commerceAPICredentials,
-            settings.isDryRun,
-          ),
+          updateTargetProductPrice(page, targetProduct, settings.storeName, requestPriceUpdate),
         );
 
         if (error) {

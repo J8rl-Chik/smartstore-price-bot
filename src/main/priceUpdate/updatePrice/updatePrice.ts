@@ -8,7 +8,7 @@ import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 import type { DeliveryFee } from '../common/types/deliveryFee';
 import type { CommerceAPICredentials } from '../common/types/updateConfig';
 
-interface UpdatePriceParam {
+export interface UpdatePriceParam {
   commerceAPICredentials: CommerceAPICredentials;
   productNo: number;
   deliveryFee: DeliveryFee;

@@ -13,6 +13,7 @@ const mockIsPageClosed = vi.fn();
 const mockCloseBrowser = vi.fn();
 const mockFetchTargetProducts = vi.fn();
 const mockCreateUpdateConfig = vi.fn();
+const mockCreateRequestPriceUpdate = vi.fn();
 const mockUpdateTargetProductPrice = vi.fn();
 const mockDelaySeconds = vi.fn();
 const mockSend = vi.fn();
@@ -30,6 +31,10 @@ vi.mock(import('./fetchTargetProducts/fetchTargetProducts'), () => ({
 
 vi.mock(import('./createUpdateConfig'), () => ({
   default: (...args: unknown[]) => mockCreateUpdateConfig(...args),
+}));
+
+vi.mock(import('./createRequestPriceUpdate'), () => ({
+  default: (...args: unknown[]) => mockCreateRequestPriceUpdate(...args),
 }));
 
 vi.mock(import('./common/delaySeconds'), () => ({
@@ -50,8 +55,12 @@ const updateConfig: UpdateConfig = {
   },
 };
 
+// 수정 요청 함수 자리에 넘기는 가짜 함수
+const fakeRequestPriceUpdate = vi.fn();
+
 beforeEach(() => {
   mockCreateUpdateConfig.mockResolvedValue(updateConfig);
+  mockCreateRequestPriceUpdate.mockReturnValue(fakeRequestPriceUpdate);
 });
 
 afterEach(() => {
@@ -61,6 +70,7 @@ afterEach(() => {
   mockCloseBrowser.mockReset();
   mockFetchTargetProducts.mockReset();
   mockCreateUpdateConfig.mockReset();
+  mockCreateRequestPriceUpdate.mockReset();
   mockUpdateTargetProductPrice.mockReset();
   mockDelaySeconds.mockReset();
   mockSend.mockReset();
@@ -110,7 +120,7 @@ const productB = { name: '상품B', originProductNo: 222 };
 // 로그인한 페이지 자리에 넘기는 가짜 page. 닫힘 여부는 mockIsPageClosed로 정한다.
 const fakePage = {};
 
-it('상품마다 로그인한 페이지, 상품, 내 스토어 이름, 인증 정보, 테스트 모드로 가격 수정을 처리한다', async () => {
+it('상품마다 로그인한 페이지, 상품, 내 스토어 이름, 수정 요청 함수로 가격 수정을 처리한다', async () => {
   mockFetchedTargetProducts([productA, productB]);
   mockGetLoggedInPage.mockResolvedValue(fakePage);
 
@@ -125,17 +135,28 @@ it('상품마다 로그인한 페이지, 상품, 내 스토어 이름, 인증 �
     fakePage,
     productA,
     '내 스토어',
-    updateConfig.commerceAPICredentials,
-    false,
+    fakeRequestPriceUpdate,
   );
   expect(mockUpdateTargetProductPrice).toHaveBeenNthCalledWith(
     2,
     fakePage,
     productB,
     '내 스토어',
-    updateConfig.commerceAPICredentials,
-    false,
+    fakeRequestPriceUpdate,
   );
+});
+
+it('수정 요청 함수는 순회마다 인증 정보와 테스트 모드 여부로 한 번만 만든다', async () => {
+  mockFetchedTargetProducts([productA, productB]);
+  mockGetLoggedInPage.mockResolvedValue(fakePage);
+
+  await runStartUpdate();
+
+  expect(mockCreateRequestPriceUpdate).toHaveBeenCalledTimes(1);
+  expect(mockCreateRequestPriceUpdate).toHaveBeenCalledWith({
+    commerceAPICredentials: updateConfig.commerceAPICredentials,
+    isDryRun: false,
+  });
 });
 
 it('받은 설정으로 순회 설정을 만들고 네이버 계정으로 로그인한 페이지를 요청한다', async () => {
@@ -148,19 +169,16 @@ it('받은 설정으로 순회 설정을 만들고 네이버 계정으로 로그
   expect(mockGetLoggedInPage).toHaveBeenCalledWith(updateConfig.naverAccount);
 });
 
-it('설정의 테스트 모드를 가격 수정에 넘긴다', async () => {
+it('설정의 테스트 모드로 수정 요청 함수를 만든다', async () => {
   mockFetchedTargetProducts([productA]);
   mockGetLoggedInPage.mockResolvedValue(fakePage);
 
   await createStartUpdate(createUpdateScheduler())({ ...settings, isDryRun: true }, fakeSender);
 
-  expect(mockUpdateTargetProductPrice).toHaveBeenCalledWith(
-    fakePage,
-    productA,
-    '내 스토어',
-    updateConfig.commerceAPICredentials,
-    true,
-  );
+  expect(mockCreateRequestPriceUpdate).toHaveBeenCalledWith({
+    commerceAPICredentials: updateConfig.commerceAPICredentials,
+    isDryRun: true,
+  });
 });
 
 it('복호화에 실패하면 순회를 시작하지 않고 실패 이유를 보낸다', async () => {
