@@ -1,6 +1,6 @@
 import getSaleProducts from './getSaleProducts/getSaleProducts';
 import getProductRows from './getProductRows/getProductRows';
-import { excludeNewlyRegisteredProducts, getProductName } from './getSaleProducts/saleProduct';
+import { excludeNewlyRegisteredProducts, getProductName } from './saleProduct';
 import { parseProductRow } from './parseProductRow/parseProductRow';
 import createTargetProducts from './createTargetProducts';
 import findDuplicateProductNames from './findDuplicateProductNames';

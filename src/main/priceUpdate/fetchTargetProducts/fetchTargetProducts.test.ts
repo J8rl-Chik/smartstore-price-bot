@@ -18,7 +18,7 @@ vi.mock(import('./getProductRows/getProductRows'), () => ({
   default: (...args: unknown[]) => mockGetProductRows(...args),
 }));
 
-vi.mock(import('./getSaleProducts/saleProduct'), () => ({
+vi.mock(import('./saleProduct'), () => ({
   excludeNewlyRegisteredProducts: (...args: unknown[]) =>
     mockExcludeNewlyRegisteredProducts(...args),
   getProductName: (...args: unknown[]) => mockGetProductName(...args),

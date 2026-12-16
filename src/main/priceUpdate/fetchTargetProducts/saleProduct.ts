@@ -1,6 +1,6 @@
-import type { ProductChannel } from '../../../../common/types/product';
-import type { SaleProduct } from './types';
-import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
+import type { ProductChannel } from '../../../common/types/product';
+import type { SaleProduct } from './getSaleProducts/types';
+import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
 export const getProductName = (saleProduct: SaleProduct): string =>
   getFirstChannelProduct(saleProduct).name;
