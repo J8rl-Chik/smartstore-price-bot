@@ -10,7 +10,10 @@ const ERROR_MESSAGE = {
   // 환경 설정 (main/priceUpdate/common/validateEnv)
   envNotSet: '환경 변수가 설정되지 않았습니다.',
 
-  // 스마트스토어 API (main/priceUpdate의 common, fetchTargetProducts, updatePrice)
+  /**
+   * 스마트스토어 API (main/priceUpdate의 generateAccessToken, checkSmartStoreAPISucceeded,
+   * fetchTargetProducts, updatePrice)
+   */
   accessTokenFailed: '네이버 접근 토큰을 발급받지 못했습니다.',
   smartStoreAPIFailed: '네이버 스마트스토어 API 요청에 실패했습니다.',
   saleProductsFetchFailed: '네이버 판매 상품 목록을 가져오지 못했습니다.',

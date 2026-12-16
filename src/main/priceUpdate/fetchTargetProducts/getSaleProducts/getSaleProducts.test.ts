@@ -8,7 +8,7 @@ const mockGenerateAccessToken = vi.fn();
 
 vi.stubGlobal('fetch', mockFetch);
 
-vi.mock(import('../../common/generateAccessToken'), () => ({
+vi.mock(import('../../generateAccessToken/generateAccessToken'), () => ({
   default: (...args: unknown[]) => mockGenerateAccessToken(...args),
 }));
 

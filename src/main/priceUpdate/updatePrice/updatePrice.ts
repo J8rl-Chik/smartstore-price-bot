@@ -1,7 +1,7 @@
-import generateAccessToken from '../common/generateAccessToken';
+import generateAccessToken from '../generateAccessToken/generateAccessToken';
 import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
-} from '../common/checkSmartStoreAPISucceeded';
+} from '../checkSmartStoreAPISucceeded/checkSmartStoreAPISucceeded';
 import { DeliveryFee } from '../common/types/deliveryFee';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 import type { CommerceAPICredentials } from '../common/types/updateConfig';
