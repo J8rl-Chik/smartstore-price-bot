@@ -4,46 +4,6 @@ import type { RowValues } from './types';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 import type { GoogleSheetConfig } from '../../common/types/updateConfig';
 
-const getSheetsResource = (
-  sheetAuth: GoogleSheetConfig['auth'],
-): sheets_v4.Resource$Spreadsheets => {
-  const googleAuth = new auth.GoogleAuth({
-    ...sheetAuth,
-    scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
-  });
-
-  const { spreadsheets: sheetsResource } = sheets({ version: 'v4', auth: googleAuth });
-
-  return sheetsResource;
-};
-
-const getSheetValues = async (
-  sheetsResource: sheets_v4.Resource$Spreadsheets,
-  spreadsheetId: string,
-  range: string,
-): Promise<{ data: sheets_v4.Schema$ValueRange }> =>
-  sheetsResource.values.get({ spreadsheetId, range });
-
-/**
- * Sheets API는 행 끝의 빈 셀을 생략해 행마다 길이가 다르다.
- * range의 A~L 12칸에 맞춰 부족한 칸을 빈 문자열로 채운다.
- */
-const fillEmptyCell = (row: string[]): RowValues => {
-  const columnLength = 12;
-  const filledRowValues = Array.from(
-    { length: columnLength },
-    (_, columnIndex) => row.at(columnIndex) ?? '',
-  );
-
-  return filledRowValues as RowValues;
-};
-
-/**
- * 시트의 activate 칸이 TRUE인 행만 가격 수정 대상이다.
- * 도메인 규칙이지만, 쓰지 않을 행까지 빈 셀을 채우지 않도록 시트를 읽는 단계에서 먼저 거른다.
- */
-const isActiveRow = (row: string[]): boolean => row[COLUMN.activate] === 'TRUE';
-
 const getProductRows = async ({
   sheetId,
   sheetName,
@@ -64,6 +24,39 @@ const getProductRows = async ({
   } catch (error) {
     throw new Error(ERROR_MESSAGE.sheetFetchFailed, { cause: error });
   }
+};
+
+const getSheetsResource = (
+  sheetAuth: GoogleSheetConfig['auth'],
+): sheets_v4.Resource$Spreadsheets => {
+  const googleAuth = new auth.GoogleAuth({
+    ...sheetAuth,
+    scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
+  });
+
+  const { spreadsheets: sheetsResource } = sheets({ version: 'v4', auth: googleAuth });
+
+  return sheetsResource;
+};
+
+const getSheetValues = async (
+  sheetsResource: sheets_v4.Resource$Spreadsheets,
+  spreadsheetId: string,
+  range: string,
+): Promise<{ data: sheets_v4.Schema$ValueRange }> =>
+  sheetsResource.values.get({ spreadsheetId, range });
+
+const isActiveRow = (row: string[]): boolean => row[COLUMN.activate] === 'TRUE';
+
+// range의 A~L 12칸에 맞춰 부족한 칸을 빈 문자열로 채운다.
+const fillEmptyCell = (row: string[]): RowValues => {
+  const columnLength = 12;
+  const filledRowValues = Array.from(
+    { length: columnLength },
+    (_, columnIndex) => row.at(columnIndex) ?? '',
+  );
+
+  return filledRowValues as RowValues;
 };
 
 export default getProductRows;
