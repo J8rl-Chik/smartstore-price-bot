@@ -508,12 +508,14 @@ export default defineConfig([
       '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
 
       /**
-       * Airbnb 14.5: 변수, 클래스, 함수는 정의한 뒤에 쓴다. 옵션은 eslint-config-airbnb-base와 같다.
+       * Airbnb 14.5: 변수, 클래스, 함수는 정의한 뒤에 쓴다.
+       * 진입 함수를 보조 함수보다 위에 두려고 airbnb-base와 달리 variables를 끈다. 함수 안에서 아래쪽 const를
+       * 쓰는 것만 허용되고, 같은 스코프에서 정의 전에 바로 쓰는 것은 계속 에러다.
        * TS 타입·enum을 구분하는 typescript-eslint 규칙을 쓴다. 코어 규칙과 함께 켜지 않는다.
        */
       '@typescript-eslint/no-use-before-define': [
         'error',
-        { functions: true, classes: true, variables: true },
+        { functions: true, classes: true, variables: false },
       ],
 
       /**
