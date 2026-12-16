@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { app } from 'electron';
 import type { Browser, Page } from 'puppeteer';
 import createPage from './createPage';
-import loginNaver from './loginNaver';
+import loginNaver from './loginNaver/loginNaver';
 import tryCatch from '../../../common/tryCatch';
 import { BROWSER_WINDOW_BOUNDS } from '../../window/windowLayout';
 import type { NaverAccount } from '../common/types/updateConfig';

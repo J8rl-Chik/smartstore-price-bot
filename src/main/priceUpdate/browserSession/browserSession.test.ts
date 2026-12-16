@@ -16,7 +16,7 @@ vi.mock(import('./createPage'), () => ({
   default: (...args: unknown[]) => mockCreatePage(...args),
 }));
 
-vi.mock(import('./loginNaver'), () => ({
+vi.mock(import('./loginNaver/loginNaver'), () => ({
   default: (...args: unknown[]) => mockLoginNaver(...args),
 }));
 

@@ -12,6 +12,7 @@ export default defineConfig({
         'src/main/priceUpdate/generateAccessToken/**/*.ts',
         'src/main/priceUpdate/checkSmartStoreAPISucceeded/**/*.ts',
         'src/main/priceUpdate/fetchTargetProducts/**/*.ts',
+        'src/main/priceUpdate/browserSession/**/*.ts',
         'src/main/priceUpdate/getSellersInPuppeteer/**/*.ts',
         'src/main/priceUpdate/createRivalPrices/**/*.ts',
         'src/main/priceUpdate/calculatePriceWithFee/**/*.ts',

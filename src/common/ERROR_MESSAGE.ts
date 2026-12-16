@@ -33,7 +33,10 @@ const ERROR_MESSAGE = {
   // 배송비 (main/priceUpdate의 calculatePriceWithFee, fetchTargetProducts)
   unknownDeliveryFeeType: '알 수 없는 배송비 유형입니다.',
 
-  // 브라우저·네이버 쇼핑 (main/priceUpdate의 getSellersInPuppeteer, updateTargetProductPrice)
+  /**
+   * 브라우저·네이버 쇼핑 (main/priceUpdate의 browserSession, getSellersInPuppeteer,
+   * updateTargetProductPrice)
+   */
   browserPageFailed: '브라우저 페이지를 생성하지 못했습니다.',
   naverLoginFailed: '네이버 로그인에 실패했습니다.',
   catalogBlocked: '네이버 쇼핑 접속이 일시적으로 제한되었습니다.',

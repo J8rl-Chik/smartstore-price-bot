@@ -18,7 +18,7 @@ const mockDelaySeconds = vi.fn();
 const mockSend = vi.fn();
 const mockIsDestroyed = vi.fn();
 
-vi.mock(import('./getSellersInPuppeteer/browserSession'), () => ({
+vi.mock(import('./browserSession/browserSession'), () => ({
   getLoggedInPage: (...args: unknown[]) => mockGetLoggedInPage(...args),
   isPageClosed: (...args: unknown[]) => mockIsPageClosed(...args),
   closeBrowser: (...args: unknown[]) => mockCloseBrowser(...args),

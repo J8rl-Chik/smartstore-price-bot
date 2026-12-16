@@ -7,11 +7,7 @@ import createUpdateConfig from './createUpdateConfig';
 import fetchTargetProducts from './fetchTargetProducts/fetchTargetProducts';
 import updateTargetProductPrice from './updateTargetProductPrice';
 import createStateSender from '../ipc/createStateSender';
-import {
-  closeBrowser,
-  getLoggedInPage,
-  isPageClosed,
-} from './getSellersInPuppeteer/browserSession';
+import { closeBrowser, getLoggedInPage, isPageClosed } from './browserSession/browserSession';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { IPCInvoke } from '../../common/ipc/_type';
 import type { UpdateScheduler } from './createUpdateScheduler';
