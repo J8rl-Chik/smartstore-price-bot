@@ -1,13 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
-import getSellersInPuppeteer, {
-  goToCatalog,
-  getSellerItemTexts,
-  createReferer,
-  SELLER_ITEM_SELECTOR,
-} from './getSellersInPuppeteer';
+import getSellersInPuppeteer, { createReferer, goToCatalog } from './getSellersInPuppeteer';
 import { UnexpectedCatalogPageError } from './validateCatalogPage';
-import { collectSellerItemTexts, type SellerItemTexts } from './parseSellerItem';
+import type { SellerItemTexts } from './getSellerItemTexts/getSellerItemTexts';
 import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
 import type { Seller } from '../common/types/seller';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
@@ -25,14 +20,23 @@ vi.mock('./validateCatalogPage', async () => {
 
 const mockParseSellerItem = vi.fn();
 
-vi.mock(import('./parseSellerItem'), async (importOriginal) => ({
-  ...(await importOriginal()),
+vi.mock(import('./parseSellerItem'), () => ({
   default: (...args: unknown[]) => mockParseSellerItem(...args),
 }));
 
 afterEach(() => {
   mockValidateCatalogPage.mockReset();
   mockParseSellerItem.mockReset();
+});
+
+describe('createReferer', () => {
+  it('제품명의 괄호는 별도로 인코딩해(%28, %29) referer에 반영한다', async () => {
+    const productName = '이어폰(블랙)';
+
+    expect(createReferer(productName)).toBe(
+      'https://search.shopping.naver.com/search/all?query=%EC%9D%B4%EC%96%B4%ED%8F%B0%28%EB%B8%94%EB%9E%99%29&vertical=search',
+    );
+  });
 });
 
 describe('goToCatalog', () => {
@@ -64,37 +68,29 @@ describe('goToCatalog', () => {
   });
 });
 
-describe('createReferer', () => {
-  it('제품명의 괄호는 별도로 인코딩해(%28, %29) referer에 반영한다', async () => {
-    const productName = '이어폰(블랙)';
-
-    expect(createReferer(productName)).toBe(
-      'https://search.shopping.naver.com/search/all?query=%EC%9D%B4%EC%96%B4%ED%8F%B0%28%EB%B8%94%EB%9E%99%29&vertical=search',
-    );
-  });
-});
-
-describe('getSellerItemTexts', () => {
+describe('getSellersInPuppeteer', () => {
   const catalogURL = 'https://example.com/catalog';
-  const referer = 'https://search.shopping.naver.com/search/all?query=productName&vertical=search';
+  const productName = '제품';
 
   const createMockPage = (sellerItemTexts: SellerItemTexts[] = []) => ({
     goto: vi.fn(),
     evaluate: vi.fn().mockResolvedValue(sellerItemTexts),
   });
 
-  it('goToCatalog 함수에 catalogURL과 referer를 전달해 catalogURL로 이동한다', async () => {
+  it('제품명으로 만든 referer와 함께 catalogURL로 이동한다', async () => {
     const mockPage = createMockPage();
 
-    await getSellerItemTexts(mockPage as unknown as Page, catalogURL, referer);
+    await getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName);
 
-    expect(mockPage.goto).toHaveBeenCalledWith(catalogURL, { referer });
+    expect(mockPage.goto).toHaveBeenCalledWith(catalogURL, {
+      referer: createReferer(productName),
+    });
   });
 
-  it('이동한 뒤에 카탈로그 페이지인지 validateCatalogPage 함수로 검증한다', async () => {
+  it('카탈로그로 이동한 뒤에 카탈로그 페이지인지 검증한다', async () => {
     const mockPage = createMockPage();
 
-    await getSellerItemTexts(mockPage as unknown as Page, catalogURL, referer);
+    await getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName);
 
     expect(mockValidateCatalogPage).toHaveBeenCalledTimes(1);
     expect(mockValidateCatalogPage).toHaveBeenCalledWith(mockPage);
@@ -105,40 +101,15 @@ describe('getSellerItemTexts', () => {
     expect(gotoOrder).toBeLessThan(validateOrder as number);
   });
 
-  it('카탈로그 페이지가 아니면 판매처 데이터를 수집하지 않고 에러를 던진다.', async () => {
+  it('카탈로그 페이지가 아니면 판매처 텍스트를 수집하지 않는다', async () => {
     const mockPage = createMockPage();
-    const validateError = new UnexpectedCatalogPageError('접속 제한');
 
-    mockValidateCatalogPage.mockRejectedValue(validateError);
+    mockValidateCatalogPage.mockRejectedValue(new UnexpectedCatalogPageError('접속 제한'));
 
     await expect(
-      getSellerItemTexts(mockPage as unknown as Page, catalogURL, referer),
-    ).rejects.toThrow(validateError);
+      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
+    ).rejects.toThrow(ERROR_MESSAGE.sellersFetchFailed);
     expect(mockPage.evaluate).not.toHaveBeenCalled();
-  });
-
-  const sellerItemTexts: SellerItemTexts[] = [
-    { name: '판매처1', price: '1,000', discountPrice: null, delivery: '무료배송' },
-    { name: '판매처2', price: '2,000', discountPrice: '1,800', delivery: '2,500원 포함' },
-  ];
-
-  it('카탈로그 페이지면 SELLER_ITEM_SELECTOR로 collectSellerItemTexts를 브라우저에서 실행해 그 결과를 반환한다', async () => {
-    const mockPage = createMockPage(sellerItemTexts);
-    const result = await getSellerItemTexts(mockPage as unknown as Page, catalogURL, referer);
-
-    expect(mockPage.evaluate).toHaveBeenCalledTimes(1);
-    expect(mockPage.evaluate).toHaveBeenCalledWith(collectSellerItemTexts, SELLER_ITEM_SELECTOR);
-    expect(result).toEqual(sellerItemTexts);
-  });
-});
-
-describe('getSellersInPuppeteer', () => {
-  const catalogURL = 'https://example.com/catalog';
-  const productName = '제품';
-
-  const createMockPage = (sellerItemTexts: SellerItemTexts[] = []) => ({
-    goto: vi.fn(),
-    evaluate: vi.fn().mockResolvedValue(sellerItemTexts),
   });
 
   const createSellerItemTexts = (name: string): SellerItemTexts => ({
