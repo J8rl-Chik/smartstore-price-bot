@@ -4,7 +4,7 @@ import createRivalPrices from './createRivalPrices/createRivalPrices';
 import calculatePriceWithFee from './calculatePriceWithFee/calculatePriceWithFee';
 import getBaseFee from './common/getBaseFee';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
-import type { RequestPriceUpdate } from './createRequestPriceUpdate';
+import type { RequestPriceUpdate } from './createRequestPriceUpdate/createRequestPriceUpdate';
 import type { TargetProduct, TargetProductUpdate } from '../../common/types/product';
 
 // 판매처 조회부터 가격 수정까지 상품 하나를 처리하고, 수정 결과를 complete 상태로 반환한다.

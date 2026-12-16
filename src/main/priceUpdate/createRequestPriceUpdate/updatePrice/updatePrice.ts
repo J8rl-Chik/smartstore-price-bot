@@ -1,12 +1,12 @@
-import generateAccessToken from '../generateAccessToken/generateAccessToken';
+import generateAccessToken from '../../generateAccessToken/generateAccessToken';
 import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
-} from '../checkSmartStoreAPISucceeded/checkSmartStoreAPISucceeded';
+} from '../../checkSmartStoreAPISucceeded/checkSmartStoreAPISucceeded';
 import getProduct from './getProduct';
 import createUpdateRequestBody from './createUpdateRequestBody';
-import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
-import type { DeliveryFee } from '../common/types/deliveryFee';
-import type { CommerceAPICredentials } from '../common/types/updateConfig';
+import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
+import type { DeliveryFee } from '../../common/types/deliveryFee';
+import type { CommerceAPICredentials } from '../../common/types/updateConfig';
 
 export interface UpdatePriceParam {
   commerceAPICredentials: CommerceAPICredentials;

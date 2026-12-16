@@ -1,6 +1,6 @@
 import updatePrice, { type UpdatePriceParam } from './updatePrice/updatePrice';
-import getBaseFee from './common/getBaseFee';
-import type { CommerceAPICredentials } from './common/types/updateConfig';
+import getBaseFee from '../common/getBaseFee';
+import type { CommerceAPICredentials } from '../common/types/updateConfig';
 
 // 상품 하나의 가격 수정을 요청하고, 수정된 판매가와 기본 배송비를 반환한다.
 export type RequestPriceUpdate = (

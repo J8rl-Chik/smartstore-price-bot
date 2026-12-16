@@ -12,7 +12,7 @@ const ERROR_MESSAGE = {
 
   /**
    * 스마트스토어 API (main/priceUpdate의 generateAccessToken, checkSmartStoreAPISucceeded,
-   * fetchTargetProducts, updatePrice)
+   * fetchTargetProducts, createRequestPriceUpdate)
    */
   accessTokenFailed: '네이버 접근 토큰을 발급받지 못했습니다.',
   smartStoreAPIFailed: '네이버 스마트스토어 API 요청에 실패했습니다.',

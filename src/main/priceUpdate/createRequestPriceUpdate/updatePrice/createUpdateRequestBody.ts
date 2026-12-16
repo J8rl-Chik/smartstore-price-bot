@@ -1,5 +1,5 @@
 import type { OriginProduct, ProductResult } from './getProduct';
-import type { DeliveryFee } from '../common/types/deliveryFee';
+import type { DeliveryFee } from '../../common/types/deliveryFee';
 
 const createUpdateRequestBody = (
   { originProduct, smartstoreChannelProduct, windowChannelProduct }: ProductResult,

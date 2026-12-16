@@ -16,7 +16,7 @@ export default defineConfig({
         'src/main/priceUpdate/getSellersInPuppeteer/**/*.ts',
         'src/main/priceUpdate/createRivalPrices/**/*.ts',
         'src/main/priceUpdate/calculatePriceWithFee/**/*.ts',
-        'src/main/priceUpdate/updatePrice/**/*.ts',
+        'src/main/priceUpdate/createRequestPriceUpdate/**/*.ts',
       ],
       exclude: ['**/*.test.ts'],
     },

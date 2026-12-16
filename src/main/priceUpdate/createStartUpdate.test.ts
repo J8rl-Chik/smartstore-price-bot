@@ -33,7 +33,7 @@ vi.mock(import('./createUpdateConfig'), () => ({
   default: (...args: unknown[]) => mockCreateUpdateConfig(...args),
 }));
 
-vi.mock(import('./createRequestPriceUpdate'), () => ({
+vi.mock(import('./createRequestPriceUpdate/createRequestPriceUpdate'), () => ({
   default: (...args: unknown[]) => mockCreateRequestPriceUpdate(...args),
 }));
 

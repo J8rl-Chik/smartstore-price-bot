@@ -5,7 +5,7 @@ import tryCatch from '../../common/tryCatch';
 import findErrorInCause from './common/findErrorInCause';
 import createUpdateConfig from './createUpdateConfig';
 import fetchTargetProducts from './fetchTargetProducts/fetchTargetProducts';
-import createRequestPriceUpdate from './createRequestPriceUpdate';
+import createRequestPriceUpdate from './createRequestPriceUpdate/createRequestPriceUpdate';
 import updateTargetProductPrice from './updateTargetProductPrice';
 import createStateSender from '../ipc/createStateSender';
 import { closeBrowser, getLoggedInPage, isPageClosed } from './browserSession/browserSession';
