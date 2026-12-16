@@ -1,7 +1,6 @@
 import calculatePrice from './calculatePrice';
-import buildPriceWithDeliveryFee from './buildPriceWithDeliveryFee';
+import buildPriceWithDeliveryFee, { type PriceWithDeliveryFee } from './buildPriceWithDeliveryFee';
 import type { TargetProduct } from '../../../common/types/product';
-import type { PriceWithDeliveryFee } from '../common/types/deliveryFee';
 
 const calculatePriceWithFee = (
   prices: number[],
