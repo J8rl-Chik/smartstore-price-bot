@@ -255,53 +255,20 @@ it('가격 수정에 성공하면 그 상품의 인덱스로 반환된 수정 �
   expect(mockSendUpdate.mock.calls).toEqual([[0, completeUpdate]]);
 });
 
-it('상품 하나에서 에러가 나면 콘솔에 로깅하고 그 상품만 error로 보낸 뒤 다음 상품을 처리한다', async () => {
-  const error = new Error('가격 수정 실패');
+it('상품 하나에서 에러가 나면 그 상품만 error로 보낸 뒤 다음 상품을 처리한다', async () => {
   mockFetchedTargetProducts([productA, productB]);
-  mockUpdateTargetProductPrice.mockRejectedValueOnce(error).mockResolvedValueOnce(completeUpdate);
+  mockUpdateTargetProductPrice
+    .mockRejectedValueOnce(new Error('가격 수정 실패'))
+    .mockResolvedValueOnce(completeUpdate);
   vi.spyOn(Date, 'now').mockReturnValue(updateTime);
-  const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
 
   await updateTargetProducts(settings, stateSender);
 
-  expect(consoleErrorSpy).toHaveBeenCalledWith(error);
   expect(mockSendUpdate.mock.calls).toEqual([
     [0, { status: 'error', message: '가격 수정 실패', time: updateTime }],
     [1, completeUpdate],
   ]);
-});
-
-it('원인 에러를 cause로 감싼 에러가 나면 가장 바깥 에러의 메시지만 담아 보낸다', async () => {
-  const error = new Error('네이버 상품 가격을 수정하지 못했습니다.', {
-    cause: new Error('네이버 접근 토큰을 발급받지 못했습니다.'),
-  });
-  mockFetchedTargetProducts([productA]);
-  mockUpdateTargetProductPrice.mockRejectedValueOnce(error);
-  vi.spyOn(Date, 'now').mockReturnValue(updateTime);
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-
-  await updateTargetProducts(settings, stateSender);
-
-  expect(mockSendUpdate).toHaveBeenCalledWith(0, {
-    status: 'error',
-    message: '네이버 상품 가격을 수정하지 못했습니다.',
-    time: updateTime,
-  });
-});
-
-it('Error가 아닌 값이 던져지면 알 수 없는 에러 메시지를 담아 보낸다', async () => {
-  mockFetchedTargetProducts([productA]);
-  mockUpdateTargetProductPrice.mockRejectedValueOnce('문자열 에러');
-  vi.spyOn(Date, 'now').mockReturnValue(updateTime);
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-
-  await updateTargetProducts(settings, stateSender);
-
-  expect(mockSendUpdate).toHaveBeenCalledWith(0, {
-    status: 'error',
-    message: ERROR_MESSAGE.unknownError,
-    time: updateTime,
-  });
 });
 
 it('UnexpectedCatalogPageError가 나면 그 상품을 error로 보내고 다음 상품은 처리하지 않고 던진다', async () => {
@@ -312,23 +279,6 @@ it('UnexpectedCatalogPageError가 나면 그 상품을 error로 보내고 다음
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
   await expect(updateTargetProducts(settings, stateSender)).rejects.toBe(error);
-
-  expect(mockUpdateTargetProductPrice).toHaveBeenCalledTimes(1);
-  expect(mockSendUpdate.mock.calls).toEqual([
-    [0, { status: 'error', message: ERROR_MESSAGE.catalogBlocked, time: updateTime }],
-  ]);
-});
-
-it('cause로 감싼 UnexpectedCatalogPageError가 나면 원인 에러의 메시지를 보내고 원인 에러를 던진다', async () => {
-  const cause = new UnexpectedCatalogPageError(ERROR_MESSAGE.catalogBlocked);
-  mockFetchedTargetProducts([productA, productB]);
-  mockUpdateTargetProductPrice.mockRejectedValueOnce(
-    new Error(ERROR_MESSAGE.sellersFetchFailed, { cause }),
-  );
-  vi.spyOn(Date, 'now').mockReturnValue(updateTime);
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-
-  await expect(updateTargetProducts(settings, stateSender)).rejects.toBe(cause);
 
   expect(mockUpdateTargetProductPrice).toHaveBeenCalledTimes(1);
   expect(mockSendUpdate.mock.calls).toEqual([

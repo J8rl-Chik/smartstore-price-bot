@@ -1,11 +1,9 @@
-import { UnexpectedCatalogPageError } from '../getSellersInPuppeteer/validateCatalogPage';
 import delaySeconds from '../common/delaySeconds';
-import tryCatch from '../../../common/tryCatch';
-import findErrorInCause from '../common/findErrorInCause';
 import createUpdateConfig from '../createUpdateConfig';
 import fetchTargetProducts from '../fetchTargetProducts/fetchTargetProducts';
 import createRequestPriceUpdate from '../createRequestPriceUpdate/createRequestPriceUpdate';
 import updateTargetProductPrice from './updateTargetProductPrice';
+import getUpdateResult from './getUpdateResult';
 import { getLoggedInPage, isPageClosed } from '../browserSession/browserSession';
 import type { StateSender } from '../../ipc/createStateSender';
 import type { Settings } from '../../../common/types/settings';
@@ -50,22 +48,11 @@ const updateTargetProducts = async (
   for (const [index, targetProduct] of targetProducts.entries()) {
     sendState({ currentIndex: index });
 
-    const { error, value: update } = await tryCatch(
+    const { update, fatalError } = await getUpdateResult(
       updateTargetProductPrice(page, targetProduct, settings.storeName, requestPriceUpdate),
     );
 
-    if (error) {
-      console.error(error);
-    }
-
-    const fatalError = findErrorInCause(error, UnexpectedCatalogPageError);
-
-    sendUpdate(
-      index,
-      error
-        ? { status: 'error', message: (fatalError ?? error).message, time: Date.now() }
-        : update,
-    );
+    sendUpdate(index, update);
 
     if (fatalError) {
       throw fatalError;
