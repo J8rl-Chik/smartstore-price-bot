@@ -1,22 +1,20 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
-import getSellersInPuppeteer, { createReferer, goToCatalog } from './getSellersInPuppeteer';
-import { UnexpectedCatalogPageError } from './validateCatalogPage';
+import getSellersInPuppeteer, {
+  createReferer,
+  goToCatalog,
+  UnexpectedCatalogPageError,
+} from './getSellersInPuppeteer';
 import type { SellerItemTexts } from './getSellerItemTexts';
 import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
 import type { Seller } from '../common/types/seller';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
-const mockValidateCatalogPage = vi.fn();
+const mockIsCatalogBlocked = vi.fn();
 
-vi.mock('./validateCatalogPage', async () => {
-  const originalModule = await vi.importActual('./validateCatalogPage');
-
-  return {
-    ...originalModule,
-    default: (...args: unknown[]) => mockValidateCatalogPage(...args),
-  };
-});
+vi.mock(import('./isCatalogBlocked'), () => ({
+  default: (...args: unknown[]) => mockIsCatalogBlocked(...args),
+}));
 
 const mockParseSellerItem = vi.fn();
 
@@ -25,7 +23,7 @@ vi.mock(import('./parseSellerItem'), () => ({
 }));
 
 afterEach(() => {
-  mockValidateCatalogPage.mockReset();
+  mockIsCatalogBlocked.mockReset();
   mockParseSellerItem.mockReset();
 });
 
@@ -87,24 +85,24 @@ describe('getSellersInPuppeteer', () => {
     });
   });
 
-  it('카탈로그로 이동한 뒤에 카탈로그 페이지인지 검증한다', async () => {
+  it('카탈로그로 이동한 뒤에 접속이 막혔는지 확인한다', async () => {
     const mockPage = createMockPage();
 
     await getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName);
 
-    expect(mockValidateCatalogPage).toHaveBeenCalledTimes(1);
-    expect(mockValidateCatalogPage).toHaveBeenCalledWith(mockPage);
+    expect(mockIsCatalogBlocked).toHaveBeenCalledTimes(1);
+    expect(mockIsCatalogBlocked).toHaveBeenCalledWith(mockPage);
 
-    // 이동 전에 검증하면 이전 페이지를 검사하게 되므로 순서가 중요하다.
+    // 이동 전에 확인하면 이전 페이지를 검사하게 되므로 순서가 중요하다.
     const [gotoOrder] = mockPage.goto.mock.invocationCallOrder;
-    const [validateOrder] = mockValidateCatalogPage.mock.invocationCallOrder;
-    expect(gotoOrder).toBeLessThan(validateOrder as number);
+    const [checkOrder] = mockIsCatalogBlocked.mock.invocationCallOrder;
+    expect(gotoOrder).toBeLessThan(checkOrder as number);
   });
 
-  it('카탈로그 페이지가 아니면 판매처 텍스트를 수집하지 않는다', async () => {
+  it('접속이 막혔으면 판매처 텍스트를 수집하지 않는다', async () => {
     const mockPage = createMockPage();
 
-    mockValidateCatalogPage.mockRejectedValue(new UnexpectedCatalogPageError('접속 제한'));
+    mockIsCatalogBlocked.mockResolvedValue(true);
 
     await expect(
       getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
@@ -191,25 +189,32 @@ describe('getSellersInPuppeteer', () => {
   });
 
   // 호출하는 쪽은 findErrorInCause로 cause를 따라가 UnexpectedCatalogPageError를 구분한다.
-  it('카탈로그 검증 에러(UnexpectedCatalogPageError)도 cause에 담아 감싸서 던진다', async () => {
+  it('접속이 막혔으면 접속 제한 메시지의 UnexpectedCatalogPageError를 cause에 담아 던진다', async () => {
     const mockPage = createMockPage();
-    const catalogError = new UnexpectedCatalogPageError('접속 제한');
 
-    mockValidateCatalogPage.mockRejectedValue(catalogError);
+    mockIsCatalogBlocked.mockResolvedValue(true);
 
-    await expect(
-      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
-    ).rejects.toMatchObject({
+    const sellersPromise = getSellersInPuppeteer(
+      mockPage as unknown as Page,
+      catalogURL,
+      productName,
+    );
+
+    await expect(sellersPromise).rejects.toMatchObject({
       message: ERROR_MESSAGE.sellersFetchFailed,
-      cause: catalogError,
+      cause: expect.any(UnexpectedCatalogPageError),
     });
+    await expect(sellersPromise).rejects.toHaveProperty(
+      'cause.message',
+      ERROR_MESSAGE.catalogBlocked,
+    );
   });
 
-  it('카탈로그 검증 중 그 외 에러가 나면 원인을 보존한 채 감싸서 던진다', async () => {
+  it('접속이 막혔는지 확인하다 에러가 나면 원인을 보존한 채 감싸서 던진다', async () => {
     const mockPage = createMockPage();
     const evaluateError = new Error('Execution context was destroyed');
 
-    mockValidateCatalogPage.mockRejectedValue(evaluateError);
+    mockIsCatalogBlocked.mockRejectedValue(evaluateError);
 
     await expect(
       getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),

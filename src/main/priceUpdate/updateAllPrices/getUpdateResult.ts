@@ -1,4 +1,4 @@
-import { UnexpectedCatalogPageError } from '../getSellersInPuppeteer/validateCatalogPage';
+import { UnexpectedCatalogPageError } from '../getSellersInPuppeteer/getSellersInPuppeteer';
 import tryCatch from '../../../common/tryCatch';
 import findErrorInCause from '../common/findErrorInCause';
 import type { TargetProductUpdate } from '../../../common/types/product';

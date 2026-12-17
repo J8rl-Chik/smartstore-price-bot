@@ -1,13 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
-import validateCatalogPage, {
+import isCatalogBlocked, {
   hasTextInBody,
   isRequiredLogin,
   isRequiredSecureCheck,
   isRestrictedPage,
-  UnexpectedCatalogPageError,
-} from './validateCatalogPage';
-import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
+} from './isCatalogBlocked';
 
 const restrictedMessage = '쇼핑 서비스 접속이 일시적';
 const loginMessage = '아이디 또는 전화번호';
@@ -144,9 +142,9 @@ describe('isRequiredSecureCheck', () => {
   });
 });
 
-describe('validateCatalogPage', () => {
+describe('isCatalogBlocked', () => {
   /**
-   * validateCatalogPage는 세 판별 함수를 차례로 호출하고 각 호출은 다른 문구를 evaluate에 넘긴다.
+   * isCatalogBlocked는 세 판별 함수를 차례로 호출하고 각 호출은 다른 문구를 evaluate에 넘긴다.
    * 본문에 "표시된" 문구 목록을 받아, evaluate가 넘겨받은 문구가 그 안에 있는지로 응답한다.
    */
   const createMockPageShowing = (messagesInBody: string[]) => ({
@@ -157,16 +155,16 @@ describe('validateCatalogPage', () => {
       ),
   });
 
-  it('세 안내 문구가 모두 없으면 정상 카탈로그 페이지로 보고 아무것도 던지지 않는다', async () => {
+  it('세 안내 문구가 모두 없으면 정상 카탈로그 페이지로 보고 false를 반환한다', async () => {
     const mockPage = createMockPageShowing([]);
 
-    await expect(validateCatalogPage(mockPage as unknown as Page)).resolves.toBeUndefined();
+    await expect(isCatalogBlocked(mockPage as unknown as Page)).resolves.toBe(false);
   });
 
   it('정상 페이지면 세 판별을 모두 수행한다', async () => {
     const mockPage = createMockPageShowing([]);
 
-    await validateCatalogPage(mockPage as unknown as Page);
+    await isCatalogBlocked(mockPage as unknown as Page);
 
     expect(mockPage.evaluate).toHaveBeenCalledTimes(3);
     expect(mockPage.evaluate).toHaveBeenNthCalledWith(1, hasTextInBody, restrictedMessage);
@@ -174,42 +172,28 @@ describe('validateCatalogPage', () => {
     expect(mockPage.evaluate).toHaveBeenNthCalledWith(3, hasTextInBody, secureCheckMessage);
   });
 
-  it('"쇼핑 서비스 접속이 일시적" 안내 문구가 있으면 UnexpectedCatalogPageError를 던진다', async () => {
+  it('"쇼핑 서비스 접속이 일시적" 안내 문구가 있으면 true를 반환한다', async () => {
     const mockPage = createMockPageShowing([restrictedMessage]);
 
-    await expect(validateCatalogPage(mockPage as unknown as Page)).rejects.toThrow(
-      UnexpectedCatalogPageError,
-    );
+    await expect(isCatalogBlocked(mockPage as unknown as Page)).resolves.toBe(true);
   });
 
-  it('"아이디 또는 전화번호" 문구가 있으면 UnexpectedCatalogPageError를 던진다', async () => {
+  it('"아이디 또는 전화번호" 문구가 있으면 true를 반환한다', async () => {
     const mockPage = createMockPageShowing([loginMessage]);
 
-    await expect(validateCatalogPage(mockPage as unknown as Page)).rejects.toThrow(
-      UnexpectedCatalogPageError,
-    );
+    await expect(isCatalogBlocked(mockPage as unknown as Page)).resolves.toBe(true);
   });
 
-  it('"보안 확인을 완료해 주세요" 문구가 있으면 UnexpectedCatalogPageError를 던진다', async () => {
+  it('"보안 확인을 완료해 주세요" 문구가 있으면 true를 반환한다', async () => {
     const mockPage = createMockPageShowing([secureCheckMessage]);
 
-    await expect(validateCatalogPage(mockPage as unknown as Page)).rejects.toThrow(
-      UnexpectedCatalogPageError,
-    );
-  });
-
-  it('던지는 에러에 접속 제한 안내 메시지를 담는다', async () => {
-    const mockPage = createMockPageShowing([restrictedMessage]);
-
-    await expect(validateCatalogPage(mockPage as unknown as Page)).rejects.toThrow(
-      ERROR_MESSAGE.catalogBlocked,
-    );
+    await expect(isCatalogBlocked(mockPage as unknown as Page)).resolves.toBe(true);
   });
 
   it('앞선 판별에서 걸리면 뒤의 판별은 수행하지 않는다', async () => {
     const mockPage = createMockPageShowing([restrictedMessage]);
 
-    await expect(validateCatalogPage(mockPage as unknown as Page)).rejects.toThrow();
+    await isCatalogBlocked(mockPage as unknown as Page);
 
     expect(mockPage.evaluate).toHaveBeenCalledTimes(1);
     expect(mockPage.evaluate).toHaveBeenCalledWith(hasTextInBody, restrictedMessage);
@@ -218,16 +202,16 @@ describe('validateCatalogPage', () => {
   it('두 번째 판별에서 걸리면 세 번째 판별은 수행하지 않는다', async () => {
     const mockPage = createMockPageShowing([loginMessage]);
 
-    await expect(validateCatalogPage(mockPage as unknown as Page)).rejects.toThrow();
+    await isCatalogBlocked(mockPage as unknown as Page);
 
     expect(mockPage.evaluate).toHaveBeenCalledTimes(2);
     expect(mockPage.evaluate).not.toHaveBeenCalledWith(hasTextInBody, secureCheckMessage);
   });
 
-  it('evaluate가 실패하면 UnexpectedCatalogPageError로 감싸지 않고 원래 에러를 그대로 전파한다', async () => {
+  it('evaluate가 실패하면(페이지 닫힘 등) 에러를 그대로 전파한다', async () => {
     const evaluateError = new Error('Execution context was destroyed');
     const mockPage = { evaluate: vi.fn().mockRejectedValue(evaluateError) };
 
-    await expect(validateCatalogPage(mockPage as unknown as Page)).rejects.toThrow(evaluateError);
+    await expect(isCatalogBlocked(mockPage as unknown as Page)).rejects.toThrow(evaluateError);
   });
 });

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { WebContents } from 'electron';
 import updateTargetProducts from './updateTargetProducts';
 import createStateSender from '../../ipc/createStateSender';
-import { UnexpectedCatalogPageError } from '../getSellersInPuppeteer/validateCatalogPage';
+import { UnexpectedCatalogPageError } from '../getSellersInPuppeteer/getSellersInPuppeteer';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 import type { UpdateState } from '../../../common/types/product';
 import type { Settings } from '../../../common/types/settings';

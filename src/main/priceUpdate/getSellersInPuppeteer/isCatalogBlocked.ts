@@ -1,17 +1,9 @@
 import type { Page } from 'puppeteer';
-import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
-export class UnexpectedCatalogPageError extends Error {}
-
-const validateCatalogPage = async (page: Page): Promise<void> => {
-  if (
-    (await isRestrictedPage(page)) ||
-    (await isRequiredLogin(page)) ||
-    (await isRequiredSecureCheck(page))
-  ) {
-    throw new UnexpectedCatalogPageError(ERROR_MESSAGE.catalogBlocked);
-  }
-};
+const isCatalogBlocked = async (page: Page): Promise<boolean> =>
+  (await isRestrictedPage(page)) ||
+  (await isRequiredLogin(page)) ||
+  (await isRequiredSecureCheck(page));
 
 export const isRestrictedPage = (page: Page): Promise<boolean> =>
   page.evaluate(hasTextInBody, '쇼핑 서비스 접속이 일시적');
@@ -24,4 +16,4 @@ export const isRequiredSecureCheck = (page: Page): Promise<boolean> =>
 
 export const hasTextInBody = (text: string): boolean => document.body.innerText.includes(text);
 
-export default validateCatalogPage;
+export default isCatalogBlocked;

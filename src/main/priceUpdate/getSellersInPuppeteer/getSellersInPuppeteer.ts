@@ -2,11 +2,13 @@ import type { Page } from 'puppeteer';
 
 import getSellerItemTexts from './getSellerItemTexts';
 import parseSellerItem from './parseSellerItem';
-import validateCatalogPage from './validateCatalogPage';
+import isCatalogBlocked from './isCatalogBlocked';
 import type { Seller } from '../common/types/seller';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
 type Referer = `https://search.shopping.naver.com/search/all?query=${string}&vertical=search`;
+
+export class UnexpectedCatalogPageError extends Error {}
 
 const getSellersInPuppeteer = async (
   page: Page,
@@ -17,7 +19,10 @@ const getSellersInPuppeteer = async (
     const referer = createReferer(productName);
 
     await goToCatalog(page, catalogURL, referer);
-    await validateCatalogPage(page);
+
+    if (await isCatalogBlocked(page)) {
+      throw new UnexpectedCatalogPageError(ERROR_MESSAGE.catalogBlocked);
+    }
 
     const sellerItemTexts = await getSellerItemTexts(page);
 
