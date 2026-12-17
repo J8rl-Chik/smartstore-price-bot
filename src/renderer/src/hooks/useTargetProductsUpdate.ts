@@ -3,8 +3,8 @@ import type {
   InvalidProductRow,
   TargetProductWithUpdate,
   UpdateState,
-} from '../../../domain/product/common/types';
-import type { Settings } from '../../../domain/settings/_type';
+} from '../../../common/types/product';
+import type { Settings } from '../../../common/types/settings';
 import reuseUnchangedProducts from '../domain/reuseUnchangedProducts';
 
 export interface TargetProductsUpdate {

@@ -1,6 +1,6 @@
 import formatTime from './formatTime';
-import DELIVERY_FEE_TYPE from '../../../domain/delivery/common/DELIVERY_FEE_TYPE';
-import type { TargetProductWithUpdate } from '../../../domain/product/common/types';
+import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
+import type { TargetProductWithUpdate } from '../../../common/types/product';
 import type { TProductTableRow } from './_type';
 
 /**

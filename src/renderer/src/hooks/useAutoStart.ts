@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import tryCatch from '../../../utils/tryCatch';
+import tryCatch from '../../../common/tryCatch';
 import hasRequiredSettings from '../domain/hasRequiredSettings';
 import { readSettings } from '../domain/settingsStorage';
 

@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS, readSettings, saveSettings } from './settingsStorage';
-import type { Settings } from '../../../domain/settings/_type';
+import type { Settings } from '../../../common/types/settings';
 
 // unit 프로젝트는 node 환경이라 localStorage가 없어 Map으로 대신한다.
 const storedValues = new Map<string, string>();

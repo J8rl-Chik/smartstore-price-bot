@@ -6,7 +6,23 @@ export default defineConfig({
   test: {
     coverage: {
       provider: 'v8',
-      include: ['src/domain/**/*.ts', 'src/utils/**/*.ts', 'src/integrations/**/*.ts'],
+      include: [
+        'src/common/**/*.ts',
+        'src/main/priceUpdate/common/**/*.ts',
+        'src/main/priceUpdate/test/isManualTestRun.ts',
+        'src/main/priceUpdate/test/validateEnv.ts',
+        'src/main/priceUpdate/Scheduler.ts',
+        'src/main/priceUpdate/createUpdateConfig.ts',
+        'src/main/priceUpdate/generateAccessToken.ts',
+        'src/main/priceUpdate/checkSmartStoreAPISucceeded.ts',
+        'src/main/priceUpdate/fetchTargetProducts/**/*.ts',
+        'src/main/priceUpdate/browserSession/**/*.ts',
+        'src/main/priceUpdate/getSellersInPuppeteer/**/*.ts',
+        'src/main/priceUpdate/createRivalPrices/**/*.ts',
+        'src/main/priceUpdate/calculatePriceWithFee/**/*.ts',
+        'src/main/priceUpdate/createRequestPriceUpdate/**/*.ts',
+        'src/main/priceUpdate/updateAllPrices/**/*.ts',
+      ],
       exclude: ['**/*.test.ts'],
     },
     projects: [
@@ -15,9 +31,7 @@ export default defineConfig({
           name: 'unit',
           environment: 'node',
           include: [
-            'src/domain/**/*.test.ts',
-            'src/utils/**/*.test.ts',
-            'src/integrations/**/*.test.ts',
+            'src/common/**/*.test.ts',
             'src/main/**/*.test.ts',
             'src/preload/**/*.test.ts',
             'src/renderer/src/domain/**/*.test.ts',

@@ -2,11 +2,11 @@ import { act } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import App from './App';
-import ERROR_MESSAGE from '../../domain/error/ERROR_MESSAGE';
+import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import { saveSettings } from './domain/settingsStorage';
-import type { UpdateState } from '../../domain/product/common/types';
-import type { IPCInvoke, IPCListener } from '../../preload/_type';
-import type { Settings } from '../../domain/settings/_type';
+import type { UpdateState } from '../../common/types/product';
+import type { IPCInvoke, IPCListener } from '../../common/ipc/_type';
+import type { Settings } from '../../common/types/settings';
 
 const mockStartUpdate = vi.fn<IPCInvoke['startUpdate']>();
 const mockStopUpdate = vi.fn<IPCInvoke['stopUpdate']>();

@@ -1,0 +1,221 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import updatePrice from './updatePrice';
+import type { ProductResult } from './getProduct';
+import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
+
+const mockFetch = vi.fn();
+const mockGenerateAccessToken = vi.fn();
+
+vi.stubGlobal('fetch', mockFetch);
+
+vi.mock('../../generateAccessToken', () => ({
+  default: (...args: unknown[]) => mockGenerateAccessToken(...args),
+}));
+
+const createOriginProductResult = (): ProductResult => ({
+  originProduct: {
+    name: '기존 상품',
+    deliveryInfo: { deliveryFee: { deliveryFeeType: 'PAID', baseFee: 2500 } },
+  },
+  smartstoreChannelProduct: { channelProductNo: 1 },
+  windowChannelProduct: null,
+});
+
+afterEach(() => {
+  mockFetch.mockReset();
+  mockGenerateAccessToken.mockReset();
+});
+
+const commerceAPICredentials = { clientId: 'test-client-id', clientSecret: 'test-client-secret' };
+
+it('가격 수정 API의 응답을 그대로 반환한다', async () => {
+  const updateResult = {
+    originProductNo: 123,
+    originProduct: { salePrice: 50000, deliveryInfo: { deliveryFee: { baseFee: 3000 } } },
+  };
+
+  mockGenerateAccessToken.mockResolvedValue('token-abc');
+  mockFetch
+    .mockResolvedValueOnce({ json: () => Promise.resolve(createOriginProductResult()) })
+    .mockResolvedValueOnce({ json: () => Promise.resolve(updateResult) });
+
+  await expect(
+    updatePrice({
+      commerceAPICredentials,
+      productNo: 123,
+      deliveryFee: { deliveryFeeType: 'FREE' },
+      salePrice: 50000,
+    }),
+  ).resolves.toEqual(updateResult);
+});
+
+it('상품 조회는 GET, 가격 수정은 PUT으로 같은 상품 URL에 인증 헤더를 담아 요청한다', async () => {
+  const productURL = 'https://api.commerce.naver.com/external/v2/products/origin-products/123';
+
+  mockGenerateAccessToken.mockResolvedValue('token-abc');
+  mockFetch
+    .mockResolvedValueOnce({ json: () => Promise.resolve(createOriginProductResult()) })
+    .mockResolvedValueOnce({ json: () => Promise.resolve({ success: true }) });
+
+  await updatePrice({
+    commerceAPICredentials,
+    productNo: 123,
+    deliveryFee: { deliveryFeeType: 'FREE' },
+    salePrice: 50000,
+  });
+
+  expect(mockFetch).toHaveBeenCalledTimes(2);
+
+  const [getURL, getOption] = mockFetch.mock.calls[0] as [
+    string,
+    { method: string; headers: Record<string, string> },
+  ];
+
+  const [putURL, putOption] = mockFetch.mock.calls[1] as [
+    string,
+    { method: string; headers: Record<string, string> },
+  ];
+
+  expect(getURL).toBe(productURL);
+  expect(getOption.method).toBe('GET');
+  expect(getOption.headers.Authorization).toBe('token-abc');
+  expect(putURL).toBe(productURL);
+  expect(putOption.method).toBe('PUT');
+  expect(putOption.headers.Authorization).toBe('token-abc');
+});
+
+it('조회한 상품에 전달받은 판매가와 배송비를 반영해 수정 요청을 보낸다', async () => {
+  mockGenerateAccessToken.mockResolvedValue('token-abc');
+  mockFetch
+    .mockResolvedValueOnce({ json: () => Promise.resolve(createOriginProductResult()) })
+    .mockResolvedValueOnce({ json: () => Promise.resolve({ success: true }) });
+
+  await updatePrice({
+    commerceAPICredentials,
+    productNo: 123,
+    deliveryFee: { deliveryFeeType: 'FREE' },
+    salePrice: 50000,
+  });
+
+  const [, putOption] = mockFetch.mock.calls[1] as [string, { body: string }];
+  const putBody = JSON.parse(putOption.body);
+
+  expect(putBody.originProduct.name).toBe('기존 상품');
+  expect(putBody.originProduct.salePrice).toBe(50000);
+  expect(putBody.originProduct.deliveryInfo.deliveryFee.deliveryFeeType).toBe('FREE');
+  expect(putBody.smartstoreChannelProduct).toEqual({ channelProductNo: 1 });
+});
+
+it('accessToken 발급이 실패하면 원인을 보존한 채 에러를 던진다', async () => {
+  const tokenError = new Error('토큰 발급 실패');
+  mockGenerateAccessToken.mockRejectedValue(tokenError);
+
+  await expect(
+    updatePrice({
+      commerceAPICredentials,
+      productNo: 123,
+      deliveryFee: { deliveryFeeType: 'FREE' },
+      salePrice: 50000,
+    }),
+  ).rejects.toMatchObject({
+    message: ERROR_MESSAGE.priceUpdateFailed,
+    cause: tokenError,
+  });
+});
+
+it('원본 상품 조회(GET)가 실패하면 원인을 보존한 채 에러를 던진다', async () => {
+  mockGenerateAccessToken.mockResolvedValue('token-abc');
+  const readError = new Error('조회 실패');
+  mockFetch.mockRejectedValueOnce(readError);
+
+  await expect(
+    updatePrice({
+      commerceAPICredentials,
+      productNo: 123,
+      deliveryFee: { deliveryFeeType: 'FREE' },
+      salePrice: 50000,
+    }),
+  ).rejects.toMatchObject({
+    message: ERROR_MESSAGE.priceUpdateFailed,
+    cause: readError,
+  });
+});
+
+it('가격 수정(PUT) 요청이 실패하면 원인을 보존한 채 에러를 던진다', async () => {
+  mockGenerateAccessToken.mockResolvedValue('token-abc');
+  const updateError = new Error('수정 실패');
+  mockFetch
+    .mockResolvedValueOnce({ json: () => Promise.resolve(createOriginProductResult()) })
+    .mockRejectedValueOnce(updateError);
+
+  await expect(
+    updatePrice({
+      commerceAPICredentials,
+      productNo: 123,
+      deliveryFee: { deliveryFeeType: 'FREE' },
+      salePrice: 50000,
+    }),
+  ).rejects.toMatchObject({
+    message: ERROR_MESSAGE.priceUpdateFailed,
+    cause: updateError,
+  });
+});
+
+it('수정 응답에 message가 있으면(네이버 쪽 업데이트 실패) 원인을 보존한 채 에러를 던진다', async () => {
+  mockGenerateAccessToken.mockResolvedValue('token-abc');
+  mockFetch
+    .mockResolvedValueOnce({ json: () => Promise.resolve(createOriginProductResult()) })
+    .mockResolvedValueOnce({
+      json: () => Promise.resolve({ message: '유효하지 않은 상품입니다.' }),
+    });
+
+  await expect(
+    updatePrice({
+      commerceAPICredentials,
+      productNo: 123,
+      deliveryFee: { deliveryFeeType: 'FREE' },
+      salePrice: 50000,
+    }),
+  ).rejects.toMatchObject({
+    message: ERROR_MESSAGE.priceUpdateFailed,
+    cause: expect.objectContaining({
+      message: `${ERROR_MESSAGE.smartStoreAPIFailed} (message: 유효하지 않은 상품입니다.)`,
+    }),
+  });
+});
+
+it('응답 파싱이 실패해도 원인을 보존한 채 에러를 던진다', async () => {
+  mockGenerateAccessToken.mockResolvedValue('token-abc');
+  const parseError = new Error('잘못된 JSON');
+  mockFetch
+    .mockResolvedValueOnce({ json: () => Promise.resolve(createOriginProductResult()) })
+    .mockResolvedValueOnce({ json: () => Promise.reject(parseError) });
+
+  await expect(
+    updatePrice({
+      commerceAPICredentials,
+      productNo: 123,
+      deliveryFee: { deliveryFeeType: 'FREE' },
+      salePrice: 50000,
+    }),
+  ).rejects.toMatchObject({
+    message: ERROR_MESSAGE.priceUpdateFailed,
+    cause: parseError,
+  });
+});
+
+it('전달받은 인증 정보로 토큰을 발급받는다', async () => {
+  mockGenerateAccessToken.mockResolvedValue('token-abc');
+  mockFetch
+    .mockResolvedValueOnce({ json: async () => createOriginProductResult() })
+    .mockResolvedValueOnce({ json: async () => ({}) });
+
+  await updatePrice({
+    commerceAPICredentials,
+    productNo: 123,
+    deliveryFee: { deliveryFeeType: 'FREE' },
+    salePrice: 50000,
+  });
+
+  expect(mockGenerateAccessToken).toHaveBeenCalledWith(commerceAPICredentials);
+});
