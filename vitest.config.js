@@ -17,6 +17,7 @@ export default defineConfig({
         'src/main/priceUpdate/createRivalPrices/**/*.ts',
         'src/main/priceUpdate/calculatePriceWithFee/**/*.ts',
         'src/main/priceUpdate/createRequestPriceUpdate/**/*.ts',
+        'src/main/priceUpdate/updateAllPrices/**/*.ts',
       ],
       exclude: ['**/*.test.ts'],
     },

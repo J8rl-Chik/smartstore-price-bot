@@ -1,15 +1,15 @@
-import { UnexpectedCatalogPageError } from './getSellersInPuppeteer/validateCatalogPage';
-import delaySeconds from './common/delaySeconds';
-import tryCatch from '../../common/tryCatch';
-import findErrorInCause from './common/findErrorInCause';
-import createUpdateConfig from './createUpdateConfig';
-import fetchTargetProducts from './fetchTargetProducts/fetchTargetProducts';
-import createRequestPriceUpdate from './createRequestPriceUpdate/createRequestPriceUpdate';
+import { UnexpectedCatalogPageError } from '../getSellersInPuppeteer/validateCatalogPage';
+import delaySeconds from '../common/delaySeconds';
+import tryCatch from '../../../common/tryCatch';
+import findErrorInCause from '../common/findErrorInCause';
+import createUpdateConfig from '../createUpdateConfig';
+import fetchTargetProducts from '../fetchTargetProducts/fetchTargetProducts';
+import createRequestPriceUpdate from '../createRequestPriceUpdate/createRequestPriceUpdate';
 import updateTargetProductPrice from './updateTargetProductPrice';
-import createStateSender, { type StateSender } from '../ipc/createStateSender';
-import { closeBrowser, getLoggedInPage, isPageClosed } from './browserSession/browserSession';
-import type { UpdateJob } from './scheduler';
-import type { Settings } from '../../common/types/settings';
+import createStateSender, { type StateSender } from '../../ipc/createStateSender';
+import { closeBrowser, getLoggedInPage, isPageClosed } from '../browserSession/browserSession';
+import type { UpdateJob } from '../scheduler';
+import type { Settings } from '../../../common/types/settings';
 
 // 상품 전체의 가격을 한 번 수정한다. 실패해도 throw하지 않고 errorMessage를 담은 끝난 상태를 보낸다.
 const updateAllPrices: UpdateJob = async (settings, sender) => {

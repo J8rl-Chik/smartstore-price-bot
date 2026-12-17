@@ -35,7 +35,7 @@ const ERROR_MESSAGE = {
 
   /**
    * 브라우저·네이버 쇼핑 (main/priceUpdate의 browserSession, getSellersInPuppeteer,
-   * updateTargetProductPrice)
+   * updateAllPrices)
    */
   browserPageFailed: '브라우저 페이지를 생성하지 못했습니다.',
   naverLoginFailed: '네이버 로그인에 실패했습니다.',

@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import registerIPCHandlers from './registerIPCHandlers';
-import updateAllPrices from '../priceUpdate/updateAllPrices';
+import updateAllPrices from '../priceUpdate/updateAllPrices/updateAllPrices';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 
 const mockHandle = vi.fn();
@@ -24,7 +24,7 @@ vi.mock(import('../priceUpdate/scheduler'), () => ({
   },
 }));
 
-vi.mock(import('../priceUpdate/updateAllPrices'), () => ({ default: vi.fn() }));
+vi.mock(import('../priceUpdate/updateAllPrices/updateAllPrices'), () => ({ default: vi.fn() }));
 
 vi.mock(import('../secret/encryptSecret'), () => ({
   default: (...args: unknown[]) => mockEncryptSecret(...args),

@@ -1,23 +1,23 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
 import updateTargetProductPrice from './updateTargetProductPrice';
-import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
-import type { TargetProduct, TargetProductUpdate } from '../../common/types/product';
+import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
+import type { TargetProduct, TargetProductUpdate } from '../../../common/types/product';
 
 const mockGetSellersInPuppeteer = vi.fn();
 const mockCreateRivalPrices = vi.fn();
 const mockCalculatePriceWithFee = vi.fn();
 const mockRequestPriceUpdate = vi.fn();
 
-vi.mock(import('./getSellersInPuppeteer/getSellersInPuppeteer'), () => ({
+vi.mock(import('../getSellersInPuppeteer/getSellersInPuppeteer'), () => ({
   default: (...args: unknown[]) => mockGetSellersInPuppeteer(...args),
 }));
 
-vi.mock(import('./createRivalPrices/createRivalPrices'), () => ({
+vi.mock(import('../createRivalPrices/createRivalPrices'), () => ({
   default: (...args: unknown[]) => mockCreateRivalPrices(...args),
 }));
 
-vi.mock(import('./calculatePriceWithFee/calculatePriceWithFee'), () => ({
+vi.mock(import('../calculatePriceWithFee/calculatePriceWithFee'), () => ({
   default: (...args: unknown[]) => mockCalculatePriceWithFee(...args),
 }));
 

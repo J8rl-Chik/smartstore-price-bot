@@ -13,7 +13,7 @@ import {
 import encryptSecret from '../secret/encryptSecret';
 import { isOpenAtLoginEnabled, isOpenedAtLogin, setOpenAtLogin } from '../os/openAtLogin';
 import scheduler from '../priceUpdate/scheduler';
-import updateAllPrices from '../priceUpdate/updateAllPrices';
+import updateAllPrices from '../priceUpdate/updateAllPrices/updateAllPrices';
 
 /**
  * 요청을 보낸 프레임의 origin이 renderer 페이지의 origin과 같은지 확인한다.

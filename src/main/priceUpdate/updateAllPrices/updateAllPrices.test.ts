@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { WebContents } from 'electron';
 import updateAllPrices from './updateAllPrices';
-import type { UpdateJob } from './scheduler';
-import { UnexpectedCatalogPageError } from './getSellersInPuppeteer/validateCatalogPage';
-import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
-import type { UpdateState } from '../../common/types/product';
-import type { Settings } from '../../common/types/settings';
-import type { UpdateConfig } from './common/types/updateConfig';
+import type { UpdateJob } from '../scheduler';
+import { UnexpectedCatalogPageError } from '../getSellersInPuppeteer/validateCatalogPage';
+import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
+import type { UpdateState } from '../../../common/types/product';
+import type { Settings } from '../../../common/types/settings';
+import type { UpdateConfig } from '../common/types/updateConfig';
 
 const mockGetLoggedInPage = vi.fn();
 const mockIsPageClosed = vi.fn();
@@ -18,25 +18,25 @@ const mockUpdateTargetProductPrice = vi.fn();
 const mockDelaySeconds = vi.fn();
 const mockSend = vi.fn();
 
-vi.mock(import('./browserSession/browserSession'), () => ({
+vi.mock(import('../browserSession/browserSession'), () => ({
   getLoggedInPage: (...args: unknown[]) => mockGetLoggedInPage(...args),
   isPageClosed: (...args: unknown[]) => mockIsPageClosed(...args),
   closeBrowser: (...args: unknown[]) => mockCloseBrowser(...args),
 }));
 
-vi.mock(import('./fetchTargetProducts/fetchTargetProducts'), () => ({
+vi.mock(import('../fetchTargetProducts/fetchTargetProducts'), () => ({
   default: (...args: unknown[]) => mockFetchTargetProducts(...args),
 }));
 
-vi.mock(import('./createUpdateConfig'), () => ({
+vi.mock(import('../createUpdateConfig'), () => ({
   default: (...args: unknown[]) => mockCreateUpdateConfig(...args),
 }));
 
-vi.mock(import('./createRequestPriceUpdate/createRequestPriceUpdate'), () => ({
+vi.mock(import('../createRequestPriceUpdate/createRequestPriceUpdate'), () => ({
   default: (...args: unknown[]) => mockCreateRequestPriceUpdate(...args),
 }));
 
-vi.mock(import('./common/delaySeconds'), () => ({
+vi.mock(import('../common/delaySeconds'), () => ({
   default: (...args: unknown[]) => mockDelaySeconds(...args),
 }));
 
