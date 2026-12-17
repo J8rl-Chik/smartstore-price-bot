@@ -1,7 +1,7 @@
-import generateAccessToken from '../../generateAccessToken/generateAccessToken';
+import generateAccessToken from '../../generateAccessToken';
 import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
-} from '../../checkSmartStoreAPISucceeded/checkSmartStoreAPISucceeded';
+} from '../../checkSmartStoreAPISucceeded';
 import getProduct from './getProduct';
 import createUpdateRequestBody from './createUpdateRequestBody';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';

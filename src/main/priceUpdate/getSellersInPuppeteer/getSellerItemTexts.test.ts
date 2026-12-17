@@ -6,7 +6,7 @@ import getSellerItemTexts, {
   SELLER_ITEM_SELECTOR,
   type SellerItemTexts,
 } from './getSellerItemTexts';
-import parseSellerItem from '../parseSellerItem';
+import parseSellerItem from './parseSellerItem';
 import sellerItemsHTML from './_sellerItemsHTML.fixture';
 
 describe('getSellerItemTexts', () => {

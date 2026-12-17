@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
 import getSellersInPuppeteer, { createReferer, goToCatalog } from './getSellersInPuppeteer';
 import { UnexpectedCatalogPageError } from './validateCatalogPage';
-import type { SellerItemTexts } from './getSellerItemTexts/getSellerItemTexts';
+import type { SellerItemTexts } from './getSellerItemTexts';
 import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
 import type { Seller } from '../common/types/seller';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';

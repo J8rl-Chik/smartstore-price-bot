@@ -1,6 +1,6 @@
 import type { Page } from 'puppeteer';
 
-import getSellerItemTexts from './getSellerItemTexts/getSellerItemTexts';
+import getSellerItemTexts from './getSellerItemTexts';
 import parseSellerItem from './parseSellerItem';
 import validateCatalogPage from './validateCatalogPage';
 import type { Seller } from '../common/types/seller';

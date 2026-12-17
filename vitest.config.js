@@ -9,8 +9,8 @@ export default defineConfig({
       include: [
         'src/common/**/*.ts',
         'src/main/priceUpdate/common/**/*.ts',
-        'src/main/priceUpdate/generateAccessToken/**/*.ts',
-        'src/main/priceUpdate/checkSmartStoreAPISucceeded/**/*.ts',
+        'src/main/priceUpdate/generateAccessToken.ts',
+        'src/main/priceUpdate/checkSmartStoreAPISucceeded.ts',
         'src/main/priceUpdate/fetchTargetProducts/**/*.ts',
         'src/main/priceUpdate/browserSession/**/*.ts',
         'src/main/priceUpdate/getSellersInPuppeteer/**/*.ts',

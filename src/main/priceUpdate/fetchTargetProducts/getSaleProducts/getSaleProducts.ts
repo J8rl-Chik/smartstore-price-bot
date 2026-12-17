@@ -1,8 +1,8 @@
 import type { SaleProduct } from './types';
-import generateAccessToken from '../../generateAccessToken/generateAccessToken';
+import generateAccessToken from '../../generateAccessToken';
 import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
-} from '../../checkSmartStoreAPISucceeded/checkSmartStoreAPISucceeded';
+} from '../../checkSmartStoreAPISucceeded';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 import type { CommerceAPICredentials } from '../../common/types/updateConfig';
 
