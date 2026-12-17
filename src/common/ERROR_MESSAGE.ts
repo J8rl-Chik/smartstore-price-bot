@@ -25,7 +25,7 @@ const ERROR_MESSAGE = {
   catalogURLInvalid:
     '카탈로그 주소는 네이버 쇼핑 카탈로그(https://search.shopping.naver.com/catalog/번호)여야 합니다.',
 
-  // 가격 (main/priceUpdate/common/parseToNumberFromKRW)
+  // 가격 (main/priceUpdate/common/functions/parseToNumberFromKRW)
   priceNotNumber: '가격을 숫자로 변환할 수 없습니다.',
   priceNotInteger: '가격은 정수여야 합니다.',
   priceNotPositive: '가격은 0보다 커야 합니다.',

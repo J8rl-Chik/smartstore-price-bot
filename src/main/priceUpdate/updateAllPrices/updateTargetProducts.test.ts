@@ -34,7 +34,7 @@ vi.mock(import('../createRequestPriceUpdate/createRequestPriceUpdate'), () => ({
   default: (...args: unknown[]) => mockCreateRequestPriceUpdate(...args),
 }));
 
-vi.mock(import('../common/delaySeconds'), () => ({
+vi.mock(import('../common/functions/delaySeconds'), () => ({
   default: (...args: unknown[]) => mockDelaySeconds(...args),
 }));
 

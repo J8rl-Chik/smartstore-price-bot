@@ -2,7 +2,7 @@ import type { Page } from 'puppeteer';
 import getSellersInPuppeteer from '../getSellersInPuppeteer/getSellersInPuppeteer';
 import createRivalPrices from '../createRivalPrices/createRivalPrices';
 import calculatePriceWithFee from '../calculatePriceWithFee/calculatePriceWithFee';
-import getBaseFee from '../common/getBaseFee';
+import getBaseFee from '../common/functions/getBaseFee';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 import type { RequestPriceUpdate } from '../createRequestPriceUpdate/createRequestPriceUpdate';
 import type { TargetProduct, TargetProductUpdate } from '../../../common/types/product';

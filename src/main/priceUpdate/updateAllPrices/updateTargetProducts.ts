@@ -1,4 +1,4 @@
-import delaySeconds from '../common/delaySeconds';
+import delaySeconds from '../common/functions/delaySeconds';
 import createUpdateConfig from '../createUpdateConfig';
 import fetchTargetProducts from '../fetchTargetProducts/fetchTargetProducts';
 import createRequestPriceUpdate from '../createRequestPriceUpdate/createRequestPriceUpdate';

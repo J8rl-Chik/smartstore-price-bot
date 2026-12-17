@@ -1,5 +1,5 @@
 import type { Seller } from '../common/types/seller';
-import parseToNumberFromKRW from '../common/parseToNumberFromKRW';
+import parseToNumberFromKRW from '../common/functions/parseToNumberFromKRW';
 import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
 import { DeliveryFeeType } from '../../../common/types/delivery';
 import type { SellerItemTexts } from './getSellerItemTexts';
