@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { WebContents } from 'electron';
 import updateAllPrices from './updateAllPrices';
-import type { UpdateJob } from '../scheduler';
+import type { JobResult } from '../scheduler';
 import { UnexpectedCatalogPageError } from '../getSellersInPuppeteer/validateCatalogPage';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 import type { UpdateState } from '../../../common/types/product';
@@ -17,6 +17,7 @@ const mockCreateRequestPriceUpdate = vi.fn();
 const mockUpdateTargetProductPrice = vi.fn();
 const mockDelaySeconds = vi.fn();
 const mockSend = vi.fn();
+const mockIsDestroyed = vi.fn();
 
 vi.mock(import('../browserSession/browserSession'), () => ({
   getLoggedInPage: (...args: unknown[]) => mockGetLoggedInPage(...args),
@@ -73,10 +74,11 @@ afterEach(() => {
   mockUpdateTargetProductPrice.mockReset();
   mockDelaySeconds.mockReset();
   mockSend.mockReset();
+  mockIsDestroyed.mockReset();
 });
 
-// 상태를 보내는 send만 가진 가짜 sender
-const fakeSender = { send: mockSend } as unknown as WebContents;
+// 상태를 보내는 send와 창이 닫혔는지 확인하는 isDestroyed만 가진 가짜 sender
+const fakeSender = { send: mockSend, isDestroyed: mockIsDestroyed } as unknown as WebContents;
 
 const settings: Settings = {
   naverId: 'naver-id',
@@ -94,7 +96,7 @@ const settings: Settings = {
 };
 
 // 기본 설정으로 순회를 한 번 실행한다.
-const runUpdate = (): ReturnType<UpdateJob> => updateAllPrices(settings, fakeSender);
+const runUpdate = (): Promise<JobResult> => updateAllPrices(settings, fakeSender);
 
 // 조회할 가격 수정 대상 목록과 변환에 실패한 시트 행을 정한다.
 const mockFetchedTargetProducts = (
@@ -723,13 +725,23 @@ it('치명적 실패로 중단하면 실패로 응답한다', async () => {
   expect(isSucceeded).toBe(false);
 });
 
-it('응답받은 sendNextRunAt을 호출하면 끝난 상태에서 재실행 시각만 바꾼 상태를 보낸다', async () => {
+it('창이 닫혔으면 상태를 보내거나 상품을 조회하지 않고 실패로 응답한다', async () => {
+  mockIsDestroyed.mockReturnValue(true);
+
+  const { isSucceeded } = await runUpdate();
+
+  expect(isSucceeded).toBe(false);
+  expect(mockSend).not.toHaveBeenCalled();
+  expect(mockFetchTargetProducts).not.toHaveBeenCalled();
+});
+
+it('응답받은 notifyRestartTime을 호출하면 끝난 상태에서 재실행 시각만 바꾼 상태를 보낸다', async () => {
   mockLoggedInWith([productA]);
   mockUpdateTargetProductPrice.mockResolvedValue(completeUpdate);
 
-  const { sendNextRunAt } = await runUpdate();
+  const { notifyRestartTime } = await runUpdate();
   const endState = getLastSentState();
-  sendNextRunAt(updateTime);
+  notifyRestartTime(updateTime);
 
   expect(getLastSentState()).toEqual({ ...endState, nextRunAt: updateTime });
 });

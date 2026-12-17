@@ -1,12 +1,11 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import registerIPCHandlers from './registerIPCHandlers';
-import updateAllPrices from '../priceUpdate/updateAllPrices/updateAllPrices';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 
 const mockHandle = vi.fn();
-const mockAddJob = vi.fn();
-const mockStartJobWith = vi.fn();
+const mockStartJob = vi.fn();
 const mockCancelRestart = vi.fn();
+const mockUpdateAllPrices = vi.fn();
 const mockEncryptSecret = vi.fn();
 const mockIsOpenAtLoginEnabled = vi.fn();
 const mockSetOpenAtLogin = vi.fn();
@@ -18,13 +17,14 @@ vi.mock('electron', () => ({
 
 vi.mock(import('../priceUpdate/scheduler'), () => ({
   default: {
-    addJob: (...args: unknown[]) => mockAddJob(...args),
-    startJobWith: (...args: unknown[]) => mockStartJobWith(...args),
+    startJob: (...args: unknown[]) => mockStartJob(...args),
     cancelRestart: () => mockCancelRestart(),
   },
 }));
 
-vi.mock(import('../priceUpdate/updateAllPrices/updateAllPrices'), () => ({ default: vi.fn() }));
+vi.mock(import('../priceUpdate/updateAllPrices/updateAllPrices'), () => ({
+  default: (...args: unknown[]) => mockUpdateAllPrices(...args),
+}));
 
 vi.mock(import('../secret/encryptSecret'), () => ({
   default: (...args: unknown[]) => mockEncryptSecret(...args),
@@ -44,9 +44,9 @@ vi.mock(import('../window/rendererURL'), () => ({
 
 afterEach(() => {
   mockHandle.mockReset();
-  mockAddJob.mockReset();
-  mockStartJobWith.mockReset();
+  mockStartJob.mockReset();
   mockCancelRestart.mockReset();
+  mockUpdateAllPrices.mockReset();
   mockEncryptSecret.mockReset();
   mockIsOpenAtLoginEnabled.mockReset();
   mockSetOpenAtLogin.mockReset();
@@ -64,23 +64,30 @@ const findRegisteredCallback = (channel: string): ((...args: unknown[]) => unkno
   return call[1];
 };
 
-it('상품 전체의 가격을 수정하는 작업을 scheduler에 등록한다', () => {
-  registerIPCHandlers();
-
-  expect(mockAddJob).toHaveBeenCalledWith(updateAllPrices);
-});
-
 // 요청을 보낸 프레임. 앱 창이 띄운 renderer 페이지다.
 const senderFrame = { origin: rendererOrigin, url: `${rendererOrigin}/index.html` };
 
-it('startUpdate 채널이 호출되면 설정과 요청한 창(sender)으로 작업을 시작한다', async () => {
+it('startUpdate 채널이 호출되면 설정의 재실행 간격으로 작업을 시작한다', async () => {
+  registerIPCHandlers();
+  await findRegisteredCallback('startUpdate')(
+    { senderFrame, sender: {} },
+    { restartDelayMinutes: 30 },
+  );
+
+  expect(mockStartJob).toHaveBeenCalledWith(expect.any(Function), 30);
+});
+
+it('startUpdate 채널로 시작한 작업은 설정과 요청한 창(sender)으로 상품 전체의 가격을 수정한다', async () => {
   const sender = { send: vi.fn() };
   const settings = { naverId: 'naver-id' };
 
   registerIPCHandlers();
   await findRegisteredCallback('startUpdate')({ sender, senderFrame }, settings);
 
-  expect(mockStartJobWith).toHaveBeenCalledWith(settings, sender);
+  const [[job]] = mockStartJob.mock.calls;
+  job();
+
+  expect(mockUpdateAllPrices).toHaveBeenCalledWith(settings, sender);
 });
 
 it('stopUpdate 채널이 호출되면 예약한 재실행을 취소한다', async () => {

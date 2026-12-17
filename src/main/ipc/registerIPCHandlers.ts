@@ -44,9 +44,9 @@ const handleIPC = <E extends keyof IPCInvoke>(
 };
 
 const registerIPCHandlers = (): void => {
-  scheduler.addJob(updateAllPrices);
-
-  handleIPC(START_UPDATE_CHANNEL, scheduler.startJobWith);
+  handleIPC(START_UPDATE_CHANNEL, (settings, sender) =>
+    scheduler.startJob(() => updateAllPrices(settings, sender), settings.restartDelayMinutes),
+  );
   handleIPC(STOP_UPDATE_CHANNEL, scheduler.cancelRestart);
   handleIPC(ENCRYPT_SECRET_CHANNEL, encryptSecret);
 

@@ -1,3 +1,4 @@
+import type { WebContents } from 'electron';
 import { UnexpectedCatalogPageError } from '../getSellersInPuppeteer/validateCatalogPage';
 import delaySeconds from '../common/delaySeconds';
 import tryCatch from '../../../common/tryCatch';
@@ -8,13 +9,20 @@ import createRequestPriceUpdate from '../createRequestPriceUpdate/createRequestP
 import updateTargetProductPrice from './updateTargetProductPrice';
 import createStateSender, { type StateSender } from '../../ipc/createStateSender';
 import { closeBrowser, getLoggedInPage, isPageClosed } from '../browserSession/browserSession';
-import type { UpdateJob } from '../scheduler';
+import type { JobResult } from '../scheduler';
 import type { Settings } from '../../../common/types/settings';
 
 // 상품 전체의 가격을 한 번 수정한다. 실패해도 throw하지 않고 errorMessage를 담은 끝난 상태를 보낸다.
-const updateAllPrices: UpdateJob = async (settings, sender) => {
+const updateAllPrices = async (settings: Settings, sender: WebContents): Promise<JobResult> => {
   const stateSender = createStateSender(sender);
   const { sendState } = stateSender;
+  const notifyRestartTime = (restartTime: number | null): void =>
+    sendState({ nextRunAt: restartTime });
+
+  // 재실행을 기다리는 동안 창이 닫혔으면 상태를 보낼 곳이 없으므로 수정하지 않는다.
+  if (sender.isDestroyed()) {
+    return { notifyRestartTime, isSucceeded: false };
+  }
 
   sendState({ isPreparing: true });
 
@@ -37,10 +45,7 @@ const updateAllPrices: UpdateJob = async (settings, sender) => {
     isRunning: false,
   });
 
-  return {
-    isSucceeded: error === null,
-    sendNextRunAt: (nextRunAt) => sendState({ nextRunAt }),
-  };
+  return { notifyRestartTime, isSucceeded: error === null };
 };
 
 const updateTargetProducts = async (

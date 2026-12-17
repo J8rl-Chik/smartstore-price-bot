@@ -1,39 +1,31 @@
-import type { WebContents } from 'electron';
-import type { Settings } from '../../common/types/settings';
-
-interface UpdateJobResult {
+export interface JobResult {
   isSucceeded: boolean;
-  sendNextRunAt: (nextRunAt: number | null) => void;
+  notifyRestartTime: (restartTime: number | null) => void;
 }
 
-export type UpdateJob = (settings: Settings, sender: WebContents) => Promise<UpdateJobResult>;
+type Job = () => Promise<JobResult>;
 
-let updateJob: UpdateJob | null = null;
 let isJobRunning = false;
 let cancelScheduledRestart: (() => void) | null = null;
 
 const scheduler = {
-  addJob: (job: UpdateJob): void => {
-    updateJob = job;
-  },
-
-  startJobWith: async (settings: Settings, sender: WebContents): Promise<void> => {
+  startJob: async (job: Job, restartDelayMinutes: number | null): Promise<void> => {
     // 실행 중이거나 재실행 대기 중이면 새로 시작하지 않는다.
     if (isJobRunning || cancelScheduledRestart !== null) {
       return;
     }
 
-    if (updateJob === null) {
-      throw new Error('scheduler에 실행할 작업이 등록되지 않았습니다.');
-    }
-
     isJobRunning = true;
 
     try {
-      const { isSucceeded, sendNextRunAt } = await updateJob(settings, sender);
+      const { isSucceeded, notifyRestartTime } = await job();
 
-      if (isSucceeded) {
-        scheduleRestart(settings, sender, sendNextRunAt);
+      if (isSucceeded && restartDelayMinutes !== null) {
+        const restartTime = scheduleRestart(job, restartDelayMinutes, () =>
+          notifyRestartTime(null),
+        );
+
+        notifyRestartTime(restartTime);
       }
     } catch (error) {
       console.error(error);
@@ -47,35 +39,23 @@ const scheduler = {
   },
 };
 
-const scheduleRestart = (
-  settings: Settings,
-  sender: WebContents,
-  sendNextRunAt: UpdateJobResult['sendNextRunAt'],
-): void => {
-  if (settings.restartDelayMinutes === null) {
-    return;
-  }
-
-  const delayMilliseconds = settings.restartDelayMinutes * 60 * 1000;
+const scheduleRestart = (job: Job, restartDelayMinutes: number, onCancel: () => void): number => {
+  const delayMilliseconds = restartDelayMinutes * 60 * 1000;
 
   const restartTimer = setTimeout(() => {
     cancelScheduledRestart = null;
 
-    if (sender.isDestroyed()) {
-      return;
-    }
-
-    void scheduler.startJobWith(settings, sender);
+    void scheduler.startJob(job, restartDelayMinutes);
   }, delayMilliseconds);
 
   cancelScheduledRestart = () => {
     cancelScheduledRestart = null;
 
     clearTimeout(restartTimer);
-    sendNextRunAt(null);
+    onCancel();
   };
 
-  sendNextRunAt(Date.now() + delayMilliseconds);
+  return Date.now() + delayMilliseconds;
 };
 
 export default scheduler;
