@@ -26,6 +26,7 @@ it('가격 수정에 실패하면 콘솔에 로깅하고 가장 바깥 에러의
   const error = new Error('네이버 상품 가격을 수정하지 못했습니다.', {
     cause: new Error('네이버 접근 토큰을 발급받지 못했습니다.'),
   });
+
   vi.spyOn(Date, 'now').mockReturnValue(updateTime);
   const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
