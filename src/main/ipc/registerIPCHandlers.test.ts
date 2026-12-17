@@ -1,13 +1,12 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import registerIPCHandlers from './registerIPCHandlers';
+import updateAllPrices from '../priceUpdate/updateAllPrices';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 
 const mockHandle = vi.fn();
-const mockCreateUpdateScheduler = vi.fn();
-const mockCreateStartUpdate = vi.fn();
-const mockCreateStopUpdate = vi.fn();
-const mockStartUpdate = vi.fn();
-const mockStopUpdate = vi.fn();
+const mockAddJob = vi.fn();
+const mockStartJobWith = vi.fn();
+const mockCancelRestart = vi.fn();
 const mockEncryptSecret = vi.fn();
 const mockIsOpenAtLoginEnabled = vi.fn();
 const mockSetOpenAtLogin = vi.fn();
@@ -17,17 +16,15 @@ vi.mock('electron', () => ({
   ipcMain: { handle: (...args: unknown[]) => mockHandle(...args) },
 }));
 
-vi.mock(import('../priceUpdate/createUpdateScheduler'), () => ({
-  default: (...args: unknown[]) => mockCreateUpdateScheduler(...args),
+vi.mock(import('../priceUpdate/scheduler'), () => ({
+  default: {
+    addJob: (...args: unknown[]) => mockAddJob(...args),
+    startJobWith: (...args: unknown[]) => mockStartJobWith(...args),
+    cancelRestart: () => mockCancelRestart(),
+  },
 }));
 
-vi.mock(import('../priceUpdate/createStartUpdate'), () => ({
-  default: (...args: unknown[]) => mockCreateStartUpdate(...args),
-}));
-
-vi.mock(import('../priceUpdate/createStopUpdate'), () => ({
-  default: (...args: unknown[]) => mockCreateStopUpdate(...args),
-}));
+vi.mock(import('../priceUpdate/updateAllPrices'), () => ({ default: vi.fn() }));
 
 vi.mock(import('../secret/encryptSecret'), () => ({
   default: (...args: unknown[]) => mockEncryptSecret(...args),
@@ -47,11 +44,9 @@ vi.mock(import('../window/rendererURL'), () => ({
 
 afterEach(() => {
   mockHandle.mockReset();
-  mockCreateUpdateScheduler.mockReset();
-  mockCreateStartUpdate.mockReset();
-  mockCreateStopUpdate.mockReset();
-  mockStartUpdate.mockReset();
-  mockStopUpdate.mockReset();
+  mockAddJob.mockReset();
+  mockStartJobWith.mockReset();
+  mockCancelRestart.mockReset();
   mockEncryptSecret.mockReset();
   mockIsOpenAtLoginEnabled.mockReset();
   mockSetOpenAtLogin.mockReset();
@@ -69,39 +64,30 @@ const findRegisteredCallback = (channel: string): ((...args: unknown[]) => unkno
   return call[1];
 };
 
-const fakeScheduler = {};
-
-it('scheduler를 한 번만 만들어 startUpdate, stopUpdate 핸들러에 함께 넘긴다', () => {
-  mockCreateUpdateScheduler.mockReturnValue(fakeScheduler);
-
+it('상품 전체의 가격을 수정하는 작업을 scheduler에 등록한다', () => {
   registerIPCHandlers();
 
-  expect(mockCreateUpdateScheduler).toHaveBeenCalledOnce();
-  expect(mockCreateStartUpdate).toHaveBeenCalledWith(fakeScheduler);
-  expect(mockCreateStopUpdate).toHaveBeenCalledWith(fakeScheduler);
+  expect(mockAddJob).toHaveBeenCalledWith(updateAllPrices);
 });
 
 // 요청을 보낸 프레임. 앱 창이 띄운 renderer 페이지다.
 const senderFrame = { origin: rendererOrigin, url: `${rendererOrigin}/index.html` };
 
-it('startUpdate 채널이 호출되면 설정과 요청한 창(sender)을 핸들러에 전달한다', async () => {
+it('startUpdate 채널이 호출되면 설정과 요청한 창(sender)으로 작업을 시작한다', async () => {
   const sender = { send: vi.fn() };
   const settings = { naverId: 'naver-id' };
-  mockCreateStartUpdate.mockReturnValue(mockStartUpdate);
 
   registerIPCHandlers();
   await findRegisteredCallback('startUpdate')({ sender, senderFrame }, settings);
 
-  expect(mockStartUpdate).toHaveBeenCalledWith(settings, sender);
+  expect(mockStartJobWith).toHaveBeenCalledWith(settings, sender);
 });
 
-it('stopUpdate 채널이 호출되면 stopUpdate 핸들러를 호출한다', async () => {
-  mockCreateStopUpdate.mockReturnValue(mockStopUpdate);
-
+it('stopUpdate 채널이 호출되면 예약한 재실행을 취소한다', async () => {
   registerIPCHandlers();
   await findRegisteredCallback('stopUpdate')({ senderFrame, sender: {} });
 
-  expect(mockStopUpdate).toHaveBeenCalledOnce();
+  expect(mockCancelRestart).toHaveBeenCalledOnce();
 });
 
 it('encryptSecret 채널이 호출되면 비밀값을 핸들러에 전달하고 암호문을 응답한다', async () => {
@@ -144,8 +130,6 @@ it('isOpenedAtLogin 채널이 호출되면 시작 프로그램으로 켜졌는�
 });
 
 it('주소(url)와 관계없이 renderer와 같은 origin에서 보낸 요청은 처리한다', async () => {
-  mockCreateStopUpdate.mockReturnValue(mockStopUpdate);
-
   registerIPCHandlers();
 
   // about:blank로 연 자식 창은 url이 빈 문자열이고 origin은 부모 프레임의 origin이다.
@@ -154,7 +138,7 @@ it('주소(url)와 관계없이 renderer와 같은 origin에서 보낸 요청은
     senderFrame: { origin: rendererOrigin, url: '' },
   });
 
-  expect(mockStopUpdate).toHaveBeenCalledOnce();
+  expect(mockCancelRestart).toHaveBeenCalledOnce();
 });
 
 it('외부 페이지에서 보낸 요청은 핸들러를 호출하지 않고 에러를 던진다', async () => {

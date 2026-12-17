@@ -12,9 +12,8 @@ import {
 } from '../../common/ipc/ipcChannel';
 import encryptSecret from '../secret/encryptSecret';
 import { isOpenAtLoginEnabled, isOpenedAtLogin, setOpenAtLogin } from '../os/openAtLogin';
-import createUpdateScheduler from '../priceUpdate/createUpdateScheduler';
-import createStartUpdate from '../priceUpdate/createStartUpdate';
-import createStopUpdate from '../priceUpdate/createStopUpdate';
+import scheduler from '../priceUpdate/scheduler';
+import updateAllPrices from '../priceUpdate/updateAllPrices';
 
 /**
  * 요청을 보낸 프레임의 origin이 renderer 페이지의 origin과 같은지 확인한다.
@@ -45,11 +44,10 @@ const handleIPC = <E extends keyof IPCInvoke>(
 };
 
 const registerIPCHandlers = (): void => {
-  // stopUpdate가 startUpdate의 예약을 취소할 수 있도록 scheduler를 한 번만 만들어 함께 넘긴다.
-  const scheduler = createUpdateScheduler();
+  scheduler.addJob(updateAllPrices);
 
-  handleIPC(START_UPDATE_CHANNEL, createStartUpdate(scheduler));
-  handleIPC(STOP_UPDATE_CHANNEL, createStopUpdate(scheduler));
+  handleIPC(START_UPDATE_CHANNEL, scheduler.startJobWith);
+  handleIPC(STOP_UPDATE_CHANNEL, scheduler.cancelRestart);
   handleIPC(ENCRYPT_SECRET_CHANNEL, encryptSecret);
 
   // openAtLogin의 함수는 동기 함수라, 채널 응답 타입(Promise)에 맞게 async로 감싼다.

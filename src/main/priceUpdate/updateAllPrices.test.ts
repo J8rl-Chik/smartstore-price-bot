@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { WebContents } from 'electron';
-import createStartUpdate from './createStartUpdate';
-import createUpdateScheduler from './createUpdateScheduler';
+import updateAllPrices from './updateAllPrices';
+import type { UpdateJob } from './scheduler';
 import { UnexpectedCatalogPageError } from './getSellersInPuppeteer/validateCatalogPage';
 import ERROR_MESSAGE from '../../common/ERROR_MESSAGE';
 import type { UpdateState } from '../../common/types/product';
@@ -17,7 +17,6 @@ const mockCreateRequestPriceUpdate = vi.fn();
 const mockUpdateTargetProductPrice = vi.fn();
 const mockDelaySeconds = vi.fn();
 const mockSend = vi.fn();
-const mockIsDestroyed = vi.fn();
 
 vi.mock(import('./browserSession/browserSession'), () => ({
   getLoggedInPage: (...args: unknown[]) => mockGetLoggedInPage(...args),
@@ -74,11 +73,10 @@ afterEach(() => {
   mockUpdateTargetProductPrice.mockReset();
   mockDelaySeconds.mockReset();
   mockSend.mockReset();
-  mockIsDestroyed.mockReset();
 });
 
-// 상태를 보내는 send와 창이 닫혔는지 확인하는 isDestroyed만 가진 가짜 sender
-const fakeSender = { send: mockSend, isDestroyed: mockIsDestroyed } as unknown as WebContents;
+// 상태를 보내는 send만 가진 가짜 sender
+const fakeSender = { send: mockSend } as unknown as WebContents;
 
 const settings: Settings = {
   naverId: 'naver-id',
@@ -95,12 +93,8 @@ const settings: Settings = {
   encryptedServiceAccountKey: 'encrypted-key',
 };
 
-/**
- * 새 scheduler로 핸들러를 만들어 자동 재실행 없이 한 번 호출한다. scheduler마다 순회 중 여부가 새로 생기므로 테스트끼리 섞이지 않는다.
- * 순회 중 재호출처럼 호출 간 공유 상태를 검증할 때는 createStartUpdate()로 만든 핸들러를 여러 번 호출한다.
- */
-const runStartUpdate = (): Promise<void> =>
-  createStartUpdate(createUpdateScheduler())(settings, fakeSender);
+// 기본 설정으로 순회를 한 번 실행한다.
+const runUpdate = (): ReturnType<UpdateJob> => updateAllPrices(settings, fakeSender);
 
 // 조회할 가격 수정 대상 목록과 변환에 실패한 시트 행을 정한다.
 const mockFetchedTargetProducts = (
@@ -124,7 +118,7 @@ it('상품마다 로그인한 페이지, 상품, 내 스토어 이름, 수정 �
   mockFetchedTargetProducts([productA, productB]);
   mockGetLoggedInPage.mockResolvedValue(fakePage);
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockFetchTargetProducts).toHaveBeenCalledWith(
     updateConfig.commerceAPICredentials,
@@ -150,7 +144,7 @@ it('수정 요청 함수는 순회마다 인증 정보와 테스트 모드 여�
   mockFetchedTargetProducts([productA, productB]);
   mockGetLoggedInPage.mockResolvedValue(fakePage);
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockCreateRequestPriceUpdate).toHaveBeenCalledTimes(1);
   expect(mockCreateRequestPriceUpdate).toHaveBeenCalledWith({
@@ -163,7 +157,7 @@ it('받은 설정으로 순회 설정을 만들고 네이버 계정으로 로그
   mockFetchedTargetProducts([productA]);
   mockGetLoggedInPage.mockResolvedValue(fakePage);
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockCreateUpdateConfig).toHaveBeenCalledWith(settings);
   expect(mockGetLoggedInPage).toHaveBeenCalledWith(updateConfig.naverAccount);
@@ -173,7 +167,7 @@ it('설정의 테스트 모드로 수정 요청 함수를 만든다', async () =
   mockFetchedTargetProducts([productA]);
   mockGetLoggedInPage.mockResolvedValue(fakePage);
 
-  await createStartUpdate(createUpdateScheduler())({ ...settings, isDryRun: true }, fakeSender);
+  await updateAllPrices({ ...settings, isDryRun: true }, fakeSender);
 
   expect(mockCreateRequestPriceUpdate).toHaveBeenCalledWith({
     commerceAPICredentials: updateConfig.commerceAPICredentials,
@@ -185,7 +179,7 @@ it('복호화에 실패하면 순회를 시작하지 않고 실패 이유를 보
   mockCreateUpdateConfig.mockRejectedValue(new Error(ERROR_MESSAGE.secretDecryptFailed));
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockFetchTargetProducts).not.toHaveBeenCalled();
   expect(mockGetLoggedInPage).not.toHaveBeenCalled();
@@ -203,7 +197,7 @@ it('복호화에 실패하면 순회를 시작하지 않고 실패 이유를 보
 it('수정할 상품이 없으면 로그인과 순회를 하지 않고 빈 목록으로 끝난 상태를 보낸다', async () => {
   mockFetchedTargetProducts([]);
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockGetLoggedInPage).not.toHaveBeenCalled();
   expect(mockUpdateTargetProductPrice).not.toHaveBeenCalled();
@@ -224,7 +218,7 @@ it('변환에 실패한 시트 행을 담아 순회 시작 상태로 보낸다',
   mockFetchedTargetProducts([productA], [invalidProductRow]);
   mockGetLoggedInPage.mockResolvedValue(fakePage);
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockSend).toHaveBeenNthCalledWith(
     2,
@@ -236,7 +230,7 @@ it('변환에 실패한 시트 행을 담아 순회 시작 상태로 보낸다',
 it('수정할 상품이 없어도 변환에 실패한 시트 행을 담아 끝난 상태를 보낸다', async () => {
   mockFetchedTargetProducts([], [invalidProductRow]);
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockSend).toHaveBeenCalledWith('updateState', {
     targetProducts: [],
@@ -256,58 +250,19 @@ const getLastSentState = (): UpdateState => getSentStates().at(-1) as UpdateStat
 it('목록 조회·로그인을 시작하기 전에 isPreparing이 true인 상태를 보낸다', async () => {
   mockFetchTargetProducts.mockReturnValue(new Promise(() => {}));
 
-  void runStartUpdate();
+  void runUpdate();
   await vi.waitFor(() => expect(mockFetchTargetProducts).toHaveBeenCalled());
 
   expect(getLastSentState()).toMatchObject({ isPreparing: true });
-});
-
-it('순회가 도는 중에 다시 호출되면 새 순회를 시작하지 않는다', async () => {
-  mockFetchedTargetProducts([productA]);
-  mockGetLoggedInPage.mockResolvedValue(fakePage);
-  mockUpdateTargetProductPrice.mockReturnValue(new Promise(() => {}));
-
-  const startUpdate = createStartUpdate(createUpdateScheduler());
-  void startUpdate(settings, fakeSender);
-  await vi.waitFor(() => expect(mockUpdateTargetProductPrice).toHaveBeenCalled());
-  await startUpdate(settings, fakeSender);
-
-  expect(mockUpdateTargetProductPrice).toHaveBeenCalledTimes(1);
-});
-
-it('순회가 도는 중에 다시 호출되면 상태를 보내지 않는다', async () => {
-  mockFetchedTargetProducts([productA]);
-  mockGetLoggedInPage.mockResolvedValue(fakePage);
-  mockUpdateTargetProductPrice.mockReturnValue(new Promise(() => {}));
-
-  const startUpdate = createStartUpdate(createUpdateScheduler());
-  void startUpdate(settings, fakeSender);
-  await vi.waitFor(() => expect(mockUpdateTargetProductPrice).toHaveBeenCalled());
-  const sentCount = mockSend.mock.calls.length;
-  await startUpdate(settings, fakeSender);
-
-  expect(mockSend).toHaveBeenCalledTimes(sentCount);
-});
-
-it('순회가 끝나면 다시 호출했을 때 새 순회를 시작한다', async () => {
-  mockFetchedTargetProducts([productA]);
-  mockGetLoggedInPage.mockResolvedValue(fakePage);
-
-  const startUpdate = createStartUpdate(createUpdateScheduler());
-  await startUpdate(settings, fakeSender);
-  await startUpdate(settings, fakeSender);
-
-  expect(mockUpdateTargetProductPrice).toHaveBeenCalledTimes(2);
 });
 
 it('다시 시작하면 이전 순회의 상품 목록을 이어받지 않고 빈 상태로 준비 중 상태를 보낸다', async () => {
   mockFetchedTargetProducts([productA]);
   mockGetLoggedInPage.mockResolvedValue(fakePage);
 
-  const startUpdate = createStartUpdate(createUpdateScheduler());
-  await startUpdate(settings, fakeSender);
+  await runUpdate();
   mockSend.mockClear();
-  await startUpdate(settings, fakeSender);
+  await runUpdate();
 
   const [preparingState] = getSentStates();
 
@@ -322,27 +277,21 @@ it('다시 시작하면 이전 순회의 상품 목록을 이어받지 않고 �
   });
 });
 
-it('처리 중 예외가 발생하면 콘솔에 로깅하고, 다시 호출했을 때 새로 시작한다', async () => {
+it('목록 조회에 실패하면 콘솔에 로깅한다', async () => {
   const error = new Error('네이버 판매 상품 목록을 가져오지 못했습니다.');
-  mockFetchedTargetProducts([productA]);
-  mockFetchTargetProducts.mockRejectedValueOnce(error);
-  mockGetLoggedInPage.mockResolvedValue(fakePage);
-
+  mockFetchTargetProducts.mockRejectedValue(error);
   const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  const startUpdate = createStartUpdate(createUpdateScheduler());
-  await startUpdate(settings, fakeSender);
-  await startUpdate(settings, fakeSender);
+  await runUpdate();
 
   expect(consoleErrorSpy).toHaveBeenCalledWith(error);
-  expect(mockUpdateTargetProductPrice).toHaveBeenCalledTimes(1);
 });
 
 it('목록 조회에 실패하면 isPreparing을 false로 바꾼 상태를 보낸다', async () => {
   mockFetchTargetProducts.mockRejectedValue(new Error(ERROR_MESSAGE.sheetFetchFailed));
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(getLastSentState()).toMatchObject({ isPreparing: false });
 });
@@ -352,7 +301,7 @@ it('로그인에 실패하면 순회 상태를 보내지 않고 실패 이유를
   mockGetLoggedInPage.mockRejectedValue(new Error(ERROR_MESSAGE.naverLoginFailed));
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   // 준비 시작과 준비 끝 상태만 보내고, 순회 상태는 보내지 않는다.
   expect(getSentStates().map(({ isPreparing }) => isPreparing)).toEqual([true, false]);
@@ -368,7 +317,7 @@ it('순회를 시작하기 전에 Error가 아닌 값이 던져지면 알 수 �
   mockFetchTargetProducts.mockRejectedValue('문자열 에러');
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(getLastSentState()).toMatchObject({
     currentIndex: null,
@@ -387,7 +336,7 @@ const mockLoggedInWith = (targetProducts: unknown[]): void => {
 it('준비를 마치면 상품 전체가 wait 상태이고 isRunning이 true인 순회 시작 상태를 보낸다', async () => {
   mockLoggedInWith([productA, productB]);
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockSend).toHaveBeenNthCalledWith(2, 'updateState', {
     targetProducts: [
@@ -406,7 +355,7 @@ it('준비를 마치면 상품 전체가 wait 상태이고 isRunning이 true인 
 it('상품을 처리하기 전에 currentIndex를 그 상품의 인덱스로 바꾼 상태를 보낸다', async () => {
   mockLoggedInWith([productA, productB]);
 
-  await runStartUpdate();
+  await runUpdate();
 
   const currentIndexes = getSentStates().map(({ currentIndex }) => currentIndex);
 
@@ -422,7 +371,7 @@ it('가격 수정에 성공하면 그 상품만 반환된 수정 결과를 반�
   mockUpdateTargetProductPrice.mockResolvedValue(completeUpdate);
   mockDelaySeconds.mockReturnValueOnce(new Promise(() => {}));
 
-  void runStartUpdate();
+  void runUpdate();
   await vi.waitFor(() => expect(mockDelaySeconds).toHaveBeenCalled());
 
   expect(getLastSentState().targetProducts).toEqual([
@@ -435,7 +384,7 @@ it('수정 결과를 반영해도 이전에 보낸 상품 목록은 바꾸지 �
   mockLoggedInWith([productA]);
   mockUpdateTargetProductPrice.mockResolvedValue(completeUpdate);
 
-  await runStartUpdate();
+  await runUpdate();
 
   // 두 번째로 보낸 상태가 상품 전체를 wait로 둔 순회 시작 상태다.
   const [, initialState] = getSentStates();
@@ -450,7 +399,7 @@ it('상품 하나에서 에러가 나면 콘솔에 로깅하고 그 상품만 er
   vi.spyOn(Date, 'now').mockReturnValue(updateTime);
   const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(consoleErrorSpy).toHaveBeenCalledWith(error);
   expect(getLastSentState().targetProducts).toEqual([
@@ -468,7 +417,7 @@ it('원인 에러를 cause로 감싼 에러가 나면 가장 바깥 에러의 �
   mockUpdateTargetProductPrice.mockRejectedValueOnce(error);
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(getLastSentState().targetProducts[0].update).toMatchObject({
     status: 'error',
@@ -481,7 +430,7 @@ it('Error가 아닌 값이 던져지면 알 수 없는 에러 메시지를 담�
   mockUpdateTargetProductPrice.mockRejectedValueOnce('문자열 에러');
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(getLastSentState().targetProducts[0].update).toMatchObject({
     status: 'error',
@@ -497,7 +446,7 @@ it('UnexpectedCatalogPageError가 나면 그 상품을 error로 반영하고 다
   vi.spyOn(Date, 'now').mockReturnValue(updateTime);
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockUpdateTargetProductPrice).toHaveBeenCalledTimes(1);
   expect(getLastSentState().targetProducts).toEqual([
@@ -523,7 +472,7 @@ it('cause로 감싼 UnexpectedCatalogPageError가 나면 원인 에러의 메시
   vi.spyOn(Date, 'now').mockReturnValue(updateTime);
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockUpdateTargetProductPrice).toHaveBeenCalledTimes(1);
   expect(getLastSentState().targetProducts).toEqual([
@@ -540,7 +489,7 @@ it('사용자가 브라우저를 닫으면 다음 상품은 처리하지 않고 
   mockIsPageClosed.mockReturnValue(true);
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockIsPageClosed).toHaveBeenCalledWith(fakePage);
   expect(mockUpdateTargetProductPrice).toHaveBeenCalledTimes(1);
@@ -550,7 +499,7 @@ it('사용자가 브라우저를 닫으면 다음 상품은 처리하지 않고 
 it('상품을 처리할 때마다 설정한 대기 시간만큼 기다린다', async () => {
   mockLoggedInWith([productA, productB]);
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockDelaySeconds).toHaveBeenCalledTimes(2);
   expect(mockDelaySeconds).toHaveBeenCalledWith(20);
@@ -559,7 +508,7 @@ it('상품을 처리할 때마다 설정한 대기 시간만큼 기다린다', a
 it('순회가 끝나면 currentIndex를 null로, isRunning을 false로 바꾼 상태를 보낸다', async () => {
   mockLoggedInWith([productA]);
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(getLastSentState()).toMatchObject({ currentIndex: null, isRunning: false });
 });
@@ -571,7 +520,7 @@ it('치명적 실패로 중단해도 currentIndex를 null로, isRunning을 false
   );
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(getLastSentState()).toMatchObject({ currentIndex: null, isRunning: false });
 });
@@ -581,7 +530,7 @@ it('순회 중 예상하지 못한 에러가 나도 currentIndex를 null로, isR
   mockDelaySeconds.mockRejectedValueOnce(new Error('예상하지 못한 에러'));
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(getLastSentState()).toMatchObject({
     currentIndex: null,
@@ -593,7 +542,7 @@ it('순회 중 예상하지 못한 에러가 나도 currentIndex를 null로, isR
 it('순회가 끝나면 브라우저를 닫는다', async () => {
   mockLoggedInWith([productA]);
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockCloseBrowser).toHaveBeenCalledOnce();
 });
@@ -602,7 +551,7 @@ it('목록 조회에 실패해도 브라우저를 닫는다', async () => {
   mockFetchTargetProducts.mockRejectedValue(new Error(ERROR_MESSAGE.sheetFetchFailed));
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockCloseBrowser).toHaveBeenCalledOnce();
 });
@@ -614,7 +563,7 @@ it('치명적 실패로 중단해도 브라우저를 닫는다', async () => {
   );
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(mockCloseBrowser).toHaveBeenCalledOnce();
 });
@@ -625,7 +574,7 @@ it('브라우저를 닫지 못하면 콘솔에 로깅하고, 끝난 상태는 �
   mockCloseBrowser.mockRejectedValue(closeError);
   const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(consoleErrorSpy).toHaveBeenCalledWith(closeError);
   expect(getLastSentState()).toMatchObject({
@@ -635,28 +584,24 @@ it('브라우저를 닫지 못하면 콘솔에 로깅하고, 끝난 상태는 �
   });
 });
 
-it('브라우저를 닫지 못해도 다시 호출했을 때 새 순회를 시작한다', async () => {
+it('브라우저를 닫지 못해도 순회를 끝냈으면 성공으로 응답한다', async () => {
   mockLoggedInWith([productA]);
   mockCloseBrowser.mockRejectedValueOnce(new Error('브라우저 닫기 실패'));
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  const startUpdate = createStartUpdate(createUpdateScheduler());
-  await startUpdate(settings, fakeSender);
-  await startUpdate(settings, fakeSender);
+  const { isSucceeded } = await runUpdate();
 
-  expect(mockUpdateTargetProductPrice).toHaveBeenCalledTimes(2);
+  expect(isSucceeded).toBe(true);
 });
 
-it('브라우저를 다 닫기 전에 다시 호출되면 새 순회를 시작하지 않는다', async () => {
+it('브라우저를 다 닫기 전에는 끝난 상태를 보내지 않는다', async () => {
   mockLoggedInWith([productA]);
   mockCloseBrowser.mockReturnValue(new Promise(() => {}));
 
-  const startUpdate = createStartUpdate(createUpdateScheduler());
-  void startUpdate(settings, fakeSender);
+  void runUpdate();
   await vi.waitFor(() => expect(mockCloseBrowser).toHaveBeenCalled());
-  await startUpdate(settings, fakeSender);
 
-  expect(mockFetchTargetProducts).toHaveBeenCalledTimes(1);
+  expect(getLastSentState()).toMatchObject({ isRunning: true });
 });
 
 it('목록 조회에 실패하면 throw하지 않고 가장 바깥 에러의 메시지를 담아 끝난 상태를 보낸다', async () => {
@@ -665,7 +610,7 @@ it('목록 조회에 실패하면 throw하지 않고 가장 바깥 에러의 메
   );
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(getLastSentState()).toMatchObject({
     currentIndex: null,
@@ -684,7 +629,7 @@ it('치명적 실패로 중단하면 원인 에러의 메시지를 담아 끝난
   );
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(getLastSentState()).toMatchObject({
     currentIndex: null,
@@ -697,7 +642,7 @@ it('치명적 실패로 중단하면 원인 에러의 메시지를 담아 끝난
 it('순회를 끝내면 errorMessage가 null인 끝난 상태를 보낸다', async () => {
   mockLoggedInWith([productA]);
 
-  await runStartUpdate();
+  await runUpdate();
 
   expect(getLastSentState()).toMatchObject({
     currentIndex: null,
@@ -713,155 +658,78 @@ it('실패한 뒤 다시 시작하면 이전 실패 이유를 지운 준비 중 
   mockGetLoggedInPage.mockResolvedValue(fakePage);
   vi.spyOn(console, 'error').mockImplementation(() => {});
 
-  const startUpdate = createStartUpdate(createUpdateScheduler());
-  await startUpdate(settings, fakeSender);
+  await runUpdate();
   mockSend.mockClear();
-  await startUpdate(settings, fakeSender);
+  await runUpdate();
 
   const [preparingState] = getSentStates();
 
   expect(preparingState).toMatchObject({ isPreparing: true, errorMessage: null });
 });
 
-describe('재실행 간격을 넘겨 시작하면', () => {
-  const restartDelayMinutes = 30;
-  const restartDelayMilliseconds = restartDelayMinutes * 60 * 1000;
-  const repeatedSettings = { ...settings, restartDelayMinutes };
-  const startTime = 1700000000000;
+it('순회를 끝내면 성공으로 응답한다', async () => {
+  mockLoggedInWith([productA]);
 
-  beforeEach(() => {
-    vi.useFakeTimers();
-    vi.setSystemTime(startTime);
-    mockLoggedInWith([productA]);
-  });
+  const { isSucceeded } = await runUpdate();
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  expect(isSucceeded).toBe(true);
+});
 
-  it('순회가 끝나면 끝난 상태 뒤에 재실행 시각을 담은 상태를 보낸다', async () => {
-    const startUpdate = createStartUpdate(createUpdateScheduler());
+it('상품 하나만 실패하면 성공으로 응답한다', async () => {
+  mockLoggedInWith([productA, productB]);
+  mockUpdateTargetProductPrice.mockRejectedValueOnce(new Error('가격 수정 실패'));
+  vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    await startUpdate(repeatedSettings, fakeSender);
+  const { isSucceeded } = await runUpdate();
 
-    const [endState, scheduledState] = getSentStates().slice(-2);
+  expect(isSucceeded).toBe(true);
+});
 
-    expect(endState).toMatchObject({
-      currentIndex: null,
-      isPreparing: false,
-      isRunning: false,
-      errorMessage: null,
-      nextRunAt: null,
-    });
-    expect(scheduledState).toMatchObject({ nextRunAt: startTime + restartDelayMilliseconds });
-  });
+it('수정할 상품이 없으면 성공으로 응답한다', async () => {
+  mockFetchedTargetProducts([]);
 
-  it('재실행할 때 처음 받은 설정을 그대로 쓴다', async () => {
-    const startUpdate = createStartUpdate(createUpdateScheduler());
+  const { isSucceeded } = await runUpdate();
 
-    await startUpdate(repeatedSettings, fakeSender);
-    await vi.advanceTimersByTimeAsync(restartDelayMilliseconds);
+  expect(isSucceeded).toBe(true);
+});
 
-    expect(mockCreateUpdateConfig).toHaveBeenCalledTimes(2);
-    expect(mockCreateUpdateConfig).toHaveBeenLastCalledWith(repeatedSettings);
-  });
+it('사용자가 브라우저를 닫아 멈춰도 실패가 아니므로 성공으로 응답한다', async () => {
+  mockLoggedInWith([productA]);
+  mockIsPageClosed.mockReturnValue(true);
 
-  it('재실행 간격이 지나면 같은 창으로 빈 초기 상태부터 다시 순회한다', async () => {
-    const startUpdate = createStartUpdate(createUpdateScheduler());
+  const { isSucceeded } = await runUpdate();
 
-    await startUpdate(repeatedSettings, fakeSender);
-    mockSend.mockClear();
-    await vi.advanceTimersByTimeAsync(restartDelayMilliseconds);
-    expect(mockFetchTargetProducts).toHaveBeenCalledTimes(2);
+  expect(isSucceeded).toBe(true);
+});
 
-    const [preparingState] = getSentStates();
+it('목록 조회에 실패하면 실패로 응답한다', async () => {
+  mockFetchTargetProducts.mockRejectedValue(new Error(ERROR_MESSAGE.sheetFetchFailed));
+  vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(preparingState).toEqual({
-      targetProducts: [],
-      invalidProductRows: [],
-      currentIndex: null,
-      isPreparing: true,
-      isRunning: false,
-      errorMessage: null,
-      nextRunAt: null,
-    });
-  });
+  const { isSucceeded } = await runUpdate();
 
-  it('다시 순회한 뒤에도 실패 없이 끝나면 재실행을 다시 예약한다', async () => {
-    const startUpdate = createStartUpdate(createUpdateScheduler());
+  expect(isSucceeded).toBe(false);
+});
 
-    await startUpdate(repeatedSettings, fakeSender);
-    await vi.advanceTimersByTimeAsync(restartDelayMilliseconds);
+it('치명적 실패로 중단하면 실패로 응답한다', async () => {
+  mockLoggedInWith([productA, productB]);
+  mockUpdateTargetProductPrice.mockRejectedValueOnce(
+    new UnexpectedCatalogPageError(ERROR_MESSAGE.catalogBlocked),
+  );
+  vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(getLastSentState()).toMatchObject({
-      nextRunAt: startTime + restartDelayMilliseconds * 2,
-    });
-  });
+  const { isSucceeded } = await runUpdate();
 
-  it('실패로 끝나면 재실행을 예약하지 않는다', async () => {
-    mockFetchTargetProducts.mockRejectedValue(new Error(ERROR_MESSAGE.sheetFetchFailed));
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+  expect(isSucceeded).toBe(false);
+});
 
-    const startUpdate = createStartUpdate(createUpdateScheduler());
-    await startUpdate(repeatedSettings, fakeSender);
-    await vi.advanceTimersByTimeAsync(restartDelayMilliseconds);
+it('응답받은 sendNextRunAt을 호출하면 끝난 상태에서 재실행 시각만 바꾼 상태를 보낸다', async () => {
+  mockLoggedInWith([productA]);
+  mockUpdateTargetProductPrice.mockResolvedValue(completeUpdate);
 
-    expect(getLastSentState()).toMatchObject({
-      errorMessage: ERROR_MESSAGE.sheetFetchFailed,
-      nextRunAt: null,
-    });
-    expect(mockFetchTargetProducts).toHaveBeenCalledTimes(1);
-  });
+  const { sendNextRunAt } = await runUpdate();
+  const endState = getLastSentState();
+  sendNextRunAt(updateTime);
 
-  it('사용자가 브라우저를 닫아 멈춰도 실패가 아니므로 재실행을 예약한다', async () => {
-    mockIsPageClosed.mockReturnValue(true);
-
-    const startUpdate = createStartUpdate(createUpdateScheduler());
-    await startUpdate(repeatedSettings, fakeSender);
-
-    expect(getLastSentState()).toMatchObject({ nextRunAt: startTime + restartDelayMilliseconds });
-  });
-
-  it('재실행 간격이 null이면 재실행을 예약하지 않는다', async () => {
-    const startUpdate = createStartUpdate(createUpdateScheduler());
-
-    await startUpdate(settings, fakeSender);
-    await vi.advanceTimersByTimeAsync(restartDelayMilliseconds);
-
-    expect(getLastSentState()).toMatchObject({ nextRunAt: null });
-    expect(mockFetchTargetProducts).toHaveBeenCalledTimes(1);
-  });
-
-  it('재실행을 기다리는 중에 다시 호출되면 새 순회를 시작하지 않고 상태도 보내지 않는다', async () => {
-    const startUpdate = createStartUpdate(createUpdateScheduler());
-
-    await startUpdate(repeatedSettings, fakeSender);
-    const sentCount = mockSend.mock.calls.length;
-    await startUpdate(repeatedSettings, fakeSender);
-
-    expect(mockFetchTargetProducts).toHaveBeenCalledTimes(1);
-    expect(mockSend).toHaveBeenCalledTimes(sentCount);
-  });
-
-  it('기다리는 동안 창이 닫히면 다시 순회하지 않는다', async () => {
-    const startUpdate = createStartUpdate(createUpdateScheduler());
-
-    await startUpdate(repeatedSettings, fakeSender);
-    mockIsDestroyed.mockReturnValue(true);
-    await vi.advanceTimersByTimeAsync(restartDelayMilliseconds);
-
-    expect(mockFetchTargetProducts).toHaveBeenCalledTimes(1);
-  });
-
-  it('예약을 취소하면 재실행 시각을 지운 상태를 보내고 다시 순회하지 않는다', async () => {
-    const scheduler = createUpdateScheduler();
-    const startUpdate = createStartUpdate(scheduler);
-
-    await startUpdate(repeatedSettings, fakeSender);
-    scheduler.cancelRestart();
-    await vi.advanceTimersByTimeAsync(restartDelayMilliseconds);
-
-    expect(getLastSentState()).toMatchObject({ nextRunAt: null });
-    expect(mockFetchTargetProducts).toHaveBeenCalledTimes(1);
-  });
+  expect(getLastSentState()).toEqual({ ...endState, nextRunAt: updateTime });
 });
