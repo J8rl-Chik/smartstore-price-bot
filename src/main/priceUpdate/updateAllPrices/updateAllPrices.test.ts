@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { WebContents } from 'electron';
 import updateAllPrices from './updateAllPrices';
 import type { JobResult } from '../scheduler';
-import type { StateSender } from '../../ipc/createStateSender';
+import type { SendState } from '../../ipc/createStateSender';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 import type { UpdateState } from '../../../common/types/product';
 import type { Settings } from '../../../common/types/settings';
@@ -74,16 +74,14 @@ it('상품 수정을 시작하기 전에 isPreparing이 true인 상태를 보낸
 
 // 상품 수정이 순회 시작 상태를 보내고 끝나게 한다.
 const mockStartedUpdate = (): void => {
-  mockUpdateTargetProducts.mockImplementation(
-    async (_settings: Settings, { sendState }: StateSender) => {
-      sendState({
-        invalidProductRows: [{ name: '상품C', errorMessages: ['productPrice: 에러'] }],
-        currentIndex: 0,
-        isPreparing: false,
-        isRunning: true,
-      });
-    },
-  );
+  mockUpdateTargetProducts.mockImplementation(async (_settings: Settings, sendState: SendState) => {
+    sendState({
+      invalidProductRows: [{ name: '상품C', errorMessages: ['productPrice: 에러'] }],
+      currentIndex: 0,
+      isPreparing: false,
+      isRunning: true,
+    });
+  });
 };
 
 it('받은 설정과 창으로 상태를 보내는 함수를 상품 수정에 넘긴다', async () => {
@@ -91,7 +89,7 @@ it('받은 설정과 창으로 상태를 보내는 함수를 상품 수정에 �
 
   await runUpdate();
 
-  expect(mockUpdateTargetProducts).toHaveBeenCalledWith(settings, expect.any(Object));
+  expect(mockUpdateTargetProducts).toHaveBeenCalledWith(settings, expect.any(Function));
   expect(mockSend).toHaveBeenNthCalledWith(
     2,
     'updateState',

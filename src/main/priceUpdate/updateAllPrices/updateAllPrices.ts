@@ -8,8 +8,7 @@ import type { Settings } from '../../../common/types/settings';
 
 // 상품 전체의 가격을 한 번 수정한다. 실패해도 throw하지 않고 errorMessage를 담은 끝난 상태를 보낸다.
 const updateAllPrices = async (settings: Settings, sender: WebContents): Promise<JobResult> => {
-  const stateSender = createStateSender(sender);
-  const { sendState } = stateSender;
+  const sendState = createStateSender(sender);
   const notifyRestartTime = (restartTime: number | null): void =>
     sendState({ nextRunAt: restartTime });
 
@@ -20,7 +19,7 @@ const updateAllPrices = async (settings: Settings, sender: WebContents): Promise
 
   sendState({ isPreparing: true });
 
-  const { error } = await tryCatch(updateTargetProducts(settings, stateSender));
+  const { error } = await tryCatch(updateTargetProducts(settings, sendState));
 
   if (error) {
     console.error(error);

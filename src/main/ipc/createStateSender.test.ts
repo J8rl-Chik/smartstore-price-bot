@@ -14,16 +14,16 @@ afterEach(() => {
 
 const getSentStates = (): UpdateState[] => mockSend.mock.calls.map(([, state]) => state);
 
-it('sendState는 만들 때 넘긴 sender의 updateState 채널로 상태를 보낸다', () => {
-  const { sendState } = createStateSender(fakeSender);
+it('만들 때 넘긴 sender의 updateState 채널로 상태를 보낸다', () => {
+  const sendState = createStateSender(fakeSender);
 
   sendState({});
 
   expect(mockSend).toHaveBeenCalledWith('updateState', expect.any(Object));
 });
 
-it('sendState를 처음 호출하면 빈 초기 상태에 넘긴 값만 덮어쓴 상태 전체를 보낸다', () => {
-  const { sendState } = createStateSender(fakeSender);
+it('처음 호출하면 빈 초기 상태에 넘긴 값만 덮어쓴 상태 전체를 보낸다', () => {
+  const sendState = createStateSender(fakeSender);
 
   sendState({ isPreparing: true });
 
@@ -55,8 +55,8 @@ const productA: TargetProductWithUpdate = {
   update: { status: 'wait' },
 };
 
-it('sendState는 넘기지 않은 값을 이전에 보낸 상태의 값으로 유지한다', () => {
-  const { sendState } = createStateSender(fakeSender);
+it('넘기지 않은 값은 이전에 보낸 상태의 값으로 유지한다', () => {
+  const sendState = createStateSender(fakeSender);
 
   sendState({ targetProducts: [productA], isRunning: true });
   sendState({ currentIndex: 0 });
@@ -72,8 +72,8 @@ it('sendState는 넘기지 않은 값을 이전에 보낸 상태의 값으로 �
   });
 });
 
-it('sendState는 이전에 보낸 상태 객체를 바꾸지 않는다', () => {
-  const { sendState } = createStateSender(fakeSender);
+it('이전에 보낸 상태 객체를 바꾸지 않는다', () => {
+  const sendState = createStateSender(fakeSender);
 
   sendState({ isRunning: true });
   sendState({ isRunning: false });
@@ -84,9 +84,9 @@ it('sendState는 이전에 보낸 상태 객체를 바꾸지 않는다', () => {
 });
 
 it('새로 만들면 이전에 만든 sender의 상태를 이어받지 않고 빈 초기 상태에서 시작한다', () => {
-  createStateSender(fakeSender).sendState({ targetProducts: [productA], isRunning: true });
+  createStateSender(fakeSender)({ targetProducts: [productA], isRunning: true });
 
-  createStateSender(fakeSender).sendState({ isPreparing: true });
+  createStateSender(fakeSender)({ isPreparing: true });
 
   expect(getSentStates().at(-1)).toEqual({
     targetProducts: [],
@@ -99,56 +99,38 @@ it('새로 만들면 이전에 만든 sender의 상태를 이어받지 않고 �
   });
 });
 
-const productB: TargetProductWithUpdate = { ...productA, name: '상품B', originProductNo: 222 };
-const errorUpdate = { status: 'error', message: '가격 수정 실패', time: 1700000000000 } as const;
-const completeUpdate = {
-  status: 'complete',
-  price: 39990,
-  baseFee: 3000,
-  time: 1700000000000,
-} as const;
+it('함수를 넘기면 마지막으로 보낸 상태를 인자로 호출한다', () => {
+  const sendState = createStateSender(fakeSender);
+  const createNextState = vi.fn().mockReturnValue({});
 
-it('sendUpdate는 index 위치의 상품만 수정 결과를 바꾼 상태를 보낸다', () => {
-  const { sendState, sendUpdate } = createStateSender(fakeSender);
+  sendState({ targetProducts: [productA], isRunning: true });
+  sendState({ currentIndex: 0 });
+  sendState(createNextState);
 
-  sendState({ targetProducts: [productA, productB] });
-  sendUpdate(1, errorUpdate);
-
-  expect(getSentStates().at(-1)?.targetProducts).toEqual([
-    productA,
-    { ...productB, update: errorUpdate },
-  ]);
+  expect(createNextState).toHaveBeenCalledWith({
+    targetProducts: [productA],
+    invalidProductRows: [],
+    currentIndex: 0,
+    isPreparing: false,
+    isRunning: true,
+    errorMessage: null,
+    nextRunAt: null,
+  });
 });
 
-it('sendUpdate는 앞에서 반영한 다른 상품의 수정 결과를 유지한다', () => {
-  const { sendState, sendUpdate } = createStateSender(fakeSender);
+it('함수를 넘기면 함수가 반환한 값만 덮어쓰고 나머지는 유지한 상태를 보낸다', () => {
+  const sendState = createStateSender(fakeSender);
 
-  sendState({ targetProducts: [productA, productB] });
-  sendUpdate(0, errorUpdate);
-  sendUpdate(1, completeUpdate);
+  sendState({ targetProducts: [productA], isRunning: true });
+  sendState(() => ({ currentIndex: 0 }));
 
-  expect(getSentStates().at(-1)?.targetProducts).toEqual([
-    { ...productA, update: errorUpdate },
-    { ...productB, update: completeUpdate },
-  ]);
-});
-
-it('sendUpdate는 상품 목록 외의 값은 기존 상태를 유지한다', () => {
-  const { sendState, sendUpdate } = createStateSender(fakeSender);
-
-  sendState({ targetProducts: [productA], currentIndex: 0, isRunning: true });
-  sendUpdate(0, errorUpdate);
-
-  expect(getSentStates().at(-1)).toMatchObject({ currentIndex: 0, isRunning: true });
-});
-
-it('sendUpdate는 이전에 보낸 상품 목록을 바꾸지 않는다', () => {
-  const { sendState, sendUpdate } = createStateSender(fakeSender);
-
-  sendState({ targetProducts: [productA] });
-  sendUpdate(0, errorUpdate);
-
-  const [firstState] = getSentStates();
-
-  expect(firstState.targetProducts[0].update).toEqual({ status: 'wait' });
+  expect(getSentStates().at(-1)).toEqual({
+    targetProducts: [productA],
+    invalidProductRows: [],
+    currentIndex: 0,
+    isPreparing: false,
+    isRunning: true,
+    errorMessage: null,
+    nextRunAt: null,
+  });
 });

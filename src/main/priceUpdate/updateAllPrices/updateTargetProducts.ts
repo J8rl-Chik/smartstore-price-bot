@@ -5,13 +5,10 @@ import createRequestPriceUpdate from '../createRequestPriceUpdate/createRequestP
 import updateTargetProductPrice from './updateTargetProductPrice';
 import getUpdateResult from './getUpdateResult';
 import { getLoggedInPage, isPageClosed } from '../browserSession/browserSession';
-import type { StateSender } from '../../ipc/createStateSender';
+import type { SendState } from '../../ipc/createStateSender';
 import type { Settings } from '../../../common/types/settings';
 
-const updateTargetProducts = async (
-  settings: Settings,
-  { sendState, sendUpdate }: StateSender,
-): Promise<void> => {
+const updateTargetProducts = async (settings: Settings, sendState: SendState): Promise<void> => {
   const { naverAccount, commerceAPICredentials, googleSheetConfig } =
     await createUpdateConfig(settings);
 
@@ -52,7 +49,11 @@ const updateTargetProducts = async (
       updateTargetProductPrice(page, targetProduct, settings.storeName, requestPriceUpdate),
     );
 
-    sendUpdate(index, update);
+    sendState((state) => ({
+      targetProducts: state.targetProducts.map((product, productIndex) =>
+        productIndex === index ? { ...product, update } : product,
+      ),
+    }));
 
     if (fatalError) {
       throw fatalError;
