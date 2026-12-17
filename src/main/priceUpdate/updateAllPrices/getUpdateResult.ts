@@ -1,6 +1,6 @@
 import { UnexpectedCatalogPageError } from '../getSellersInPuppeteer/getSellersInPuppeteer';
 import tryCatch from '../../../common/tryCatch';
-import findErrorInCause from '../common/findErrorInCause';
+import findErrorInCause from './findErrorInCause';
 import type { TargetProductUpdate } from '../../../common/types/product';
 
 interface UpdateResult {
