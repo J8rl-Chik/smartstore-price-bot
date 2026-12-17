@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type { WebContents } from 'electron';
 import updateAllPrices from './updateAllPrices';
-import type { JobResult } from '../scheduler';
+import type { JobResult } from '../Scheduler';
 import type { SendState } from '../../ipc/createStateSender';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 import type { UpdateState } from '../../../common/types/product';

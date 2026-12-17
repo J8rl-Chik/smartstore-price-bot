@@ -12,7 +12,7 @@ import {
 } from '../../common/ipc/ipcChannel';
 import encryptSecret from '../secret/encryptSecret';
 import { isOpenAtLoginEnabled, isOpenedAtLogin, setOpenAtLogin } from '../os/openAtLogin';
-import scheduler from '../priceUpdate/scheduler';
+import Scheduler from '../priceUpdate/Scheduler';
 import updateAllPrices from '../priceUpdate/updateAllPrices/updateAllPrices';
 
 /**
@@ -45,9 +45,9 @@ const handleIPC = <E extends keyof IPCInvoke>(
 
 const registerIPCHandlers = (): void => {
   handleIPC(START_UPDATE_CHANNEL, (settings, sender) =>
-    scheduler.startJob(() => updateAllPrices(settings, sender), settings.restartDelayMinutes),
+    Scheduler.startJob(() => updateAllPrices(settings, sender), settings.restartDelayMinutes),
   );
-  handleIPC(STOP_UPDATE_CHANNEL, scheduler.cancelRestart);
+  handleIPC(STOP_UPDATE_CHANNEL, Scheduler.cancelRestart);
   handleIPC(ENCRYPT_SECRET_CHANNEL, encryptSecret);
 
   // openAtLogin의 함수는 동기 함수라, 채널 응답 타입(Promise)에 맞게 async로 감싼다.

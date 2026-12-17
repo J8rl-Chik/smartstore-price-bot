@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type scheduler from './scheduler';
-import type { JobResult } from './scheduler';
+import type Scheduler from './Scheduler';
+import type { JobResult } from './Scheduler';
 
 const mockJob = vi.fn<() => Promise<JobResult>>();
 const mockNotifyRestartTime = vi.fn();
 
-let freshScheduler: typeof scheduler;
+let freshScheduler: typeof Scheduler;
 
-// scheduler의 상태는 모듈에 남으므로, 앞 테스트의 잠금과 예약이 이어지지 않도록 매번 모듈을 새로 불러온다.
+// Scheduler의 상태는 모듈에 남으므로, 앞 테스트의 잠금과 예약이 이어지지 않도록 매번 모듈을 새로 불러온다.
 beforeEach(async () => {
   vi.resetModules();
-  ({ default: freshScheduler } = await import('./scheduler'));
+  ({ default: freshScheduler } = await import('./Scheduler'));
 
   mockJob.mockResolvedValue({ isSucceeded: true, notifyRestartTime: mockNotifyRestartTime });
 });

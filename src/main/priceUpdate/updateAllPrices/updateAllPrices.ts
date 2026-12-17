@@ -3,7 +3,7 @@ import tryCatch from '../../../common/tryCatch';
 import updateTargetProducts from './updateTargetProducts';
 import createStateSender from '../../ipc/createStateSender';
 import { closeBrowser } from '../browserSession/browserSession';
-import type { JobResult } from '../scheduler';
+import type { JobResult } from '../Scheduler';
 import type { Settings } from '../../../common/types/settings';
 
 // 상품 전체의 가격을 한 번 수정한다. 실패해도 throw하지 않고 errorMessage를 담은 끝난 상태를 보낸다.

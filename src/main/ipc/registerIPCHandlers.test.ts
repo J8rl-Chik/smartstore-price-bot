@@ -15,7 +15,7 @@ vi.mock('electron', () => ({
   ipcMain: { handle: (...args: unknown[]) => mockHandle(...args) },
 }));
 
-vi.mock(import('../priceUpdate/scheduler'), () => ({
+vi.mock(import('../priceUpdate/Scheduler'), () => ({
   default: {
     startJob: (...args: unknown[]) => mockStartJob(...args),
     cancelRestart: () => mockCancelRestart(),

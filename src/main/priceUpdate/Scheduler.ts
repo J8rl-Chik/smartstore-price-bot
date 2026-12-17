@@ -8,7 +8,7 @@ type Job = () => Promise<JobResult>;
 let isJobRunning = false;
 let cancelScheduledRestart: (() => void) | null = null;
 
-const scheduler = {
+const Scheduler = {
   startJob: async (job: Job, restartDelayMinutes: number | null): Promise<void> => {
     // 실행 중이거나 재실행 대기 중이면 새로 시작하지 않는다.
     if (isJobRunning || cancelScheduledRestart !== null) {
@@ -45,7 +45,7 @@ const scheduleRestart = (job: Job, restartDelayMinutes: number, onCancel: () => 
   const restartTimer = setTimeout(() => {
     cancelScheduledRestart = null;
 
-    void scheduler.startJob(job, restartDelayMinutes);
+    void Scheduler.startJob(job, restartDelayMinutes);
   }, delayMilliseconds);
 
   cancelScheduledRestart = () => {
@@ -58,4 +58,4 @@ const scheduleRestart = (job: Job, restartDelayMinutes: number, onCancel: () => 
   return Date.now() + delayMilliseconds;
 };
 
-export default scheduler;
+export default Scheduler;
