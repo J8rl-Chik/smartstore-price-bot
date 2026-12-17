@@ -7,7 +7,7 @@ const ERROR_MESSAGE = {
   // Error가 아닌 값이 던져져 메시지를 알 수 없을 때 (common/tryCatch)
   unknownError: '알 수 없는 에러가 발생했습니다.',
 
-  // 환경 설정 (main/priceUpdate/common/validateEnv)
+  // 환경 설정 (main/priceUpdate/test/validateEnv)
   envNotSet: '환경 변수가 설정되지 않았습니다.',
 
   /**

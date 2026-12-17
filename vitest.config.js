@@ -9,6 +9,8 @@ export default defineConfig({
       include: [
         'src/common/**/*.ts',
         'src/main/priceUpdate/common/**/*.ts',
+        'src/main/priceUpdate/test/isManualTestRun.ts',
+        'src/main/priceUpdate/test/validateEnv.ts',
         'src/main/priceUpdate/scheduler.ts',
         'src/main/priceUpdate/createUpdateConfig.ts',
         'src/main/priceUpdate/generateAccessToken.ts',
