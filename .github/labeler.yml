@@ -21,12 +21,9 @@
 'area: main':
   - changed-files:
       - any-glob-to-any-file: ['src/main/**', 'src/preload/**']
-'area: domain':
+'area: common':
   - changed-files:
-      - any-glob-to-any-file: src/domain/**
-'area: integrations':
-  - changed-files:
-      - any-glob-to-any-file: src/integrations/**
+      - any-glob-to-any-file: src/common/**
 'area: ci':
   - changed-files:
       - any-glob-to-any-file: .github/**
