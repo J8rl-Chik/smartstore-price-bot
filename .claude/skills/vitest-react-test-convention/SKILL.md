@@ -128,7 +128,7 @@ expect(getLastSentState()).toMatchObject({
 
 ### 이 테스트는 browser 프로젝트로 실행된다
 
-`vitest.config.js`의 `test.projects` 중 `browser` 프로젝트(Playwright/chromium)가 `src/renderer/src/**/*.test.tsx`를 담당한다. 대상이 React 컴포넌트가 아니라 `src/domain`/`src/utils`/`src/integrations`/`src/main`/`src/preload`에서 다루는 함수라면 아래 React 전용 내용은 해당하지 않는다 (`unit` 프로젝트, `.test.ts`). 위의 공통 규칙은 그대로 적용한다.
+`vitest.config.js`의 `test.projects` 중 `browser` 프로젝트(Playwright/chromium)가 `src/renderer/src/**/*.test.tsx`를 담당한다. 대상이 React 컴포넌트가 아니라 `src/common`/`src/main`/`src/preload`에서 다루는 함수라면 아래 React 전용 내용은 해당하지 않는다 (`unit` 프로젝트, `.test.ts`). 위의 공통 규칙은 그대로 적용한다.
 
 ### 테스트 파일 위치와 이름
 
