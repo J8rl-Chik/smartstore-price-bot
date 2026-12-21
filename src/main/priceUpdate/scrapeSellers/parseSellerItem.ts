@@ -2,24 +2,24 @@ import type { Seller } from '../common/types/seller';
 import parseToNumberFromKRW from '../common/functions/parseToNumberFromKRW';
 import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
 import { DeliveryFeeType } from '../../../common/types/delivery';
-import type { SellerItemTexts } from './getSellerItemTexts';
+import type { RawSellerItem } from './getRawSellerItems';
 
 interface DeliveryFeeAndType {
   fee: number;
   type: Exclude<DeliveryFeeType, '수량별'>;
 }
 
-const parseSellerItem = (texts: SellerItemTexts): Seller[] => {
+const parseSellerItem = (rawSellerItem: RawSellerItem): Seller[] => {
   try {
-    const delivery = parseDelivery(texts);
+    const delivery = parseDelivery(rawSellerItem);
     const seller: Seller = {
-      name: getRequiredText(texts, 'name'),
-      price: parseToNumberFromKRW(getRequiredText(texts, 'price')),
+      name: getRequiredText(rawSellerItem, 'name'),
+      price: parseToNumberFromKRW(getRequiredText(rawSellerItem, 'price')),
       deliveryFee: delivery.fee,
       deliveryFeeType: delivery.type,
     };
 
-    const discountPrice = parseDiscountPrice(texts);
+    const discountPrice = parseDiscountPrice(rawSellerItem);
 
     if (discountPrice !== null) {
       return [seller, { ...seller, price: discountPrice }];
@@ -31,8 +31,8 @@ const parseSellerItem = (texts: SellerItemTexts): Seller[] => {
   }
 };
 
-const parseDelivery = (texts: SellerItemTexts): DeliveryFeeAndType => {
-  const deliveryText = getRequiredText(texts, 'delivery');
+const parseDelivery = (rawSellerItem: RawSellerItem): DeliveryFeeAndType => {
+  const deliveryText = getRequiredText(rawSellerItem, 'delivery');
 
   // 실제 배송비가 표시되는 경우 "2,500원 포함"처럼 "포함"이 붙는다.
   if (deliveryText.includes('포함')) {
@@ -45,8 +45,8 @@ const parseDelivery = (texts: SellerItemTexts): DeliveryFeeAndType => {
   return { fee: 0, type: DELIVERY_FEE_TYPE.free };
 };
 
-const getRequiredText = (texts: SellerItemTexts, field: keyof SellerItemTexts): string => {
-  const text = texts[field];
+const getRequiredText = (rawSellerItem: RawSellerItem, field: keyof RawSellerItem): string => {
+  const text = rawSellerItem[field];
 
   if (text === null || text === '') {
     throw new Error(`판매처 항목에서 "${field}"에 해당하는 요소를 찾지 못했습니다.`);
@@ -55,12 +55,12 @@ const getRequiredText = (texts: SellerItemTexts, field: keyof SellerItemTexts): 
   return text;
 };
 
-const parseDiscountPrice = (texts: SellerItemTexts): number | null => {
-  if (texts.discountPrice === null || texts.discountPrice === '') {
+const parseDiscountPrice = (rawSellerItem: RawSellerItem): number | null => {
+  if (rawSellerItem.discountPrice === null || rawSellerItem.discountPrice === '') {
     return null;
   }
 
-  return parseToNumberFromKRW(texts.discountPrice);
+  return parseToNumberFromKRW(rawSellerItem.discountPrice);
 };
 
 export default parseSellerItem;
