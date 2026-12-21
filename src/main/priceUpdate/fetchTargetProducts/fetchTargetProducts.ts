@@ -1,5 +1,5 @@
 import getSaleProducts from './getSaleProducts/getSaleProducts';
-import getProductRows from './getProductRows/getProductRows';
+import fetchProductRows from './fetchProductRows/fetchProductRows';
 import { excludeNewlyRegisteredProducts, getProductName } from './saleProduct';
 import parseProductRow from './parseProductRow/parseProductRow';
 import createTargetProducts from './createTargetProducts';
@@ -18,7 +18,7 @@ const fetchTargetProducts = async (
 }> => {
   const [saleProducts, rawProductRows] = await Promise.all([
     getSaleProducts(commerceAPICredentials),
-    getProductRows(googleSheetConfig),
+    fetchProductRows(googleSheetConfig),
   ]);
 
   const shuffledSaleProducts = shuffleArray(excludeNewlyRegisteredProducts(saleProducts));

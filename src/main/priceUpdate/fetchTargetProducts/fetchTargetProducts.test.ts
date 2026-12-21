@@ -14,7 +14,7 @@ vi.mock(import('./getSaleProducts/getSaleProducts'), () => ({
   default: (...args: unknown[]) => mockGetSaleProducts(...args),
 }));
 
-vi.mock(import('./getProductRows/getProductRows'), () => ({
+vi.mock(import('./fetchProductRows/fetchProductRows'), () => ({
   default: (...args: unknown[]) => mockGetProductRows(...args),
 }));
 

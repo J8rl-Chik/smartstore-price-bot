@@ -4,7 +4,7 @@ import type { RowValues } from './types';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 import type { GoogleSheetConfig } from '../../common/types/updateConfig';
 
-const getProductRows = async ({
+const fetchProductRows = async ({
   sheetId,
   sheetName,
   auth,
@@ -59,4 +59,4 @@ const fillEmptyCell = (row: string[]): RowValues => {
   return filledRowValues as RowValues;
 };
 
-export default getProductRows;
+export default fetchProductRows;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import parseProductRow from './parseProductRow';
-import COLUMN from '../getProductRows/COLUMN';
-import type { RowValues } from '../getProductRows/types';
+import COLUMN from '../fetchProductRows/COLUMN';
+import type { RowValues } from '../fetchProductRows/types';
 import type { ColumnKey } from './types';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 
