@@ -11,7 +11,7 @@ interface DeliveryFeeAndType {
 
 const parseSellerItem = (texts: SellerItemTexts): Seller[] => {
   try {
-    const delivery = getDelivery(texts);
+    const delivery = parseDelivery(texts);
     const seller: Seller = {
       name: getRequiredText(texts, 'name'),
       price: parseToNumberFromKRW(getRequiredText(texts, 'price')),
@@ -19,7 +19,7 @@ const parseSellerItem = (texts: SellerItemTexts): Seller[] => {
       deliveryFeeType: delivery.type,
     };
 
-    const discountPrice = getDiscountPrice(texts);
+    const discountPrice = parseDiscountPrice(texts);
 
     if (discountPrice !== null) {
       return [seller, { ...seller, price: discountPrice }];
@@ -31,7 +31,7 @@ const parseSellerItem = (texts: SellerItemTexts): Seller[] => {
   }
 };
 
-const getDelivery = (texts: SellerItemTexts): DeliveryFeeAndType => {
+const parseDelivery = (texts: SellerItemTexts): DeliveryFeeAndType => {
   const deliveryText = getRequiredText(texts, 'delivery');
 
   // 실제 배송비가 표시되는 경우 "2,500원 포함"처럼 "포함"이 붙는다.
@@ -55,7 +55,7 @@ const getRequiredText = (texts: SellerItemTexts, field: keyof SellerItemTexts): 
   return text;
 };
 
-const getDiscountPrice = (texts: SellerItemTexts): number | null => {
+const parseDiscountPrice = (texts: SellerItemTexts): number | null => {
   if (texts.discountPrice === null || texts.discountPrice === '') {
     return null;
   }
