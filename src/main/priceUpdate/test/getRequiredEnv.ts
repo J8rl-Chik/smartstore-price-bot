@@ -1,6 +1,6 @@
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
-const validateEnv = (key: string): string => {
+const getRequiredEnv = (key: string): string => {
   // eslint-disable-next-line security/detect-object-injection
   const value = process.env[key];
 
@@ -11,4 +11,4 @@ const validateEnv = (key: string): string => {
   return value;
 };
 
-export default validateEnv;
+export default getRequiredEnv;
