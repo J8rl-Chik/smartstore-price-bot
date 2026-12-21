@@ -33,7 +33,12 @@ const updateTargetProductPrice = async (
     originProductNo: targetProduct.originProductNo,
   });
 
-  return { ...updatedPrice, status: 'complete', time: Date.now() };
+  return {
+    status: 'complete',
+    price: updatedPrice.salePrice,
+    baseFee: updatedPrice.baseFee,
+    time: Date.now(),
+  };
 };
 
 export default updateTargetProductPrice;

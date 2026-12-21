@@ -4,7 +4,7 @@ import type { CommerceAPICredentials } from '../common/types/updateConfig';
 
 export type RequestPriceUpdate = (
   param: Omit<UpdatePriceParam, 'commerceAPICredentials'>,
-) => Promise<{ price: number; baseFee: number }>;
+) => Promise<{ salePrice: number; baseFee: number }>;
 
 interface RequestPriceUpdateOptions {
   commerceAPICredentials: CommerceAPICredentials;
@@ -26,7 +26,7 @@ const requestDryRunPriceUpdate: RequestPriceUpdate = ({
     `[테스트 모드] ${originProductNo}번 상품의 가격 수정을 건너뜁니다. (판매가 ${salePrice})`,
   );
 
-  return Promise.resolve({ price: salePrice, baseFee: getBaseFee(deliveryFee) });
+  return Promise.resolve({ salePrice, baseFee: getBaseFee(deliveryFee) });
 };
 
 const createRequestStorePriceUpdate =
@@ -35,7 +35,7 @@ const createRequestStorePriceUpdate =
     const { originProduct } = await updatePrice({ commerceAPICredentials, ...param });
 
     return {
-      price: originProduct.salePrice,
+      salePrice: originProduct.salePrice,
       baseFee: originProduct.deliveryInfo.deliveryFee.baseFee,
     };
   };

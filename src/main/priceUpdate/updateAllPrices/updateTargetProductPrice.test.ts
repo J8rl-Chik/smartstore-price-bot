@@ -34,7 +34,7 @@ beforeEach(() => {
     deliveryFee: { deliveryFeeType: 'PAID', deliveryFeePayType: 'PREPAID', baseFee: 3000 },
     salePrice: 39990,
   });
-  mockRequestPriceUpdate.mockResolvedValue({ price: 39990, baseFee: 3000 });
+  mockRequestPriceUpdate.mockResolvedValue({ salePrice: 39990, baseFee: 3000 });
 });
 
 afterEach(() => {
@@ -108,7 +108,7 @@ it('계산한 판매가와 배송비로 가격 수정을 요청한다', async ()
 });
 
 it('가격 수정에 성공하면 요청 결과의 판매가와 기본 배송비로 complete 상태를 반환한다', async () => {
-  mockRequestPriceUpdate.mockResolvedValue({ price: 38990, baseFee: 2500 });
+  mockRequestPriceUpdate.mockResolvedValue({ salePrice: 38990, baseFee: 2500 });
 
   expect(await run()).toEqual({
     status: 'complete',
