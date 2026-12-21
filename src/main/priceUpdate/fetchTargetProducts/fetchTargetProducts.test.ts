@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import fetchTargetProducts from './fetchTargetProducts';
 
-const mockGetSaleProducts = vi.fn();
-const mockGetProductRows = vi.fn();
+const mockFetchSaleProducts = vi.fn();
+const mockFetchProductRows = vi.fn();
 const mockExcludeNewlyRegisteredProducts = vi.fn();
 const mockGetProductName = vi.fn();
 const mockParseProductRow = vi.fn();
@@ -11,11 +11,11 @@ const mockCreateTargetProducts = vi.fn();
 const mockShuffleArray = vi.fn();
 
 vi.mock(import('./fetchSaleProducts/fetchSaleProducts'), () => ({
-  default: (...args: unknown[]) => mockGetSaleProducts(...args),
+  default: (...args: unknown[]) => mockFetchSaleProducts(...args),
 }));
 
 vi.mock(import('./fetchProductRows/fetchProductRows'), () => ({
-  default: (...args: unknown[]) => mockGetProductRows(...args),
+  default: (...args: unknown[]) => mockFetchProductRows(...args),
 }));
 
 vi.mock(import('./saleProduct'), () => ({
@@ -41,8 +41,8 @@ vi.mock(import('./shuffleArray'), () => ({
 }));
 
 afterEach(() => {
-  mockGetSaleProducts.mockReset();
-  mockGetProductRows.mockReset();
+  mockFetchSaleProducts.mockReset();
+  mockFetchProductRows.mockReset();
   mockExcludeNewlyRegisteredProducts.mockReset();
   mockGetProductName.mockReset();
   mockParseProductRow.mockReset();
@@ -66,10 +66,10 @@ it('판매 상품과 시트 행을 가공해 합친 목록과 중복된 상품�
   const productRow = { name: '상품A' };
   const targetProduct = { name: '상품A', originProductNo: 111 };
 
-  mockGetSaleProducts.mockResolvedValue(rawSaleProducts);
+  mockFetchSaleProducts.mockResolvedValue(rawSaleProducts);
   mockExcludeNewlyRegisteredProducts.mockReturnValue(filteredSaleProducts);
   mockShuffleArray.mockReturnValue(shuffledSaleProducts);
-  mockGetProductRows.mockResolvedValue(rawProductRows);
+  mockFetchProductRows.mockResolvedValue(rawProductRows);
   mockParseProductRow.mockReturnValueOnce({ productRow, status: 'ok' }).mockReturnValueOnce({
     status: 'error',
     productRow: { name: '상품B' },
@@ -102,13 +102,13 @@ it('판매 상품과 시트 행을 동시에 요청한다', () => {
    * 순서대로 요청(await를 두 번 나눠 씀)하면 앞의 조회에서 멈춰 뒤의 함수는 호출되지 않는다.
    * 결과는 기다리지 않으므로 void로 호출한다.
    */
-  mockGetSaleProducts.mockReturnValue(new Promise(() => {}));
-  mockGetProductRows.mockReturnValue(new Promise(() => {}));
+  mockFetchSaleProducts.mockReturnValue(new Promise(() => {}));
+  mockFetchProductRows.mockReturnValue(new Promise(() => {}));
 
   void fetchTargetProducts(commerceAPICredentials, googleSheetConfig);
 
-  expect(mockGetSaleProducts).toHaveBeenCalledWith(commerceAPICredentials);
-  expect(mockGetProductRows).toHaveBeenCalledWith(googleSheetConfig);
+  expect(mockFetchSaleProducts).toHaveBeenCalledWith(commerceAPICredentials);
+  expect(mockFetchProductRows).toHaveBeenCalledWith(googleSheetConfig);
 });
 
 /**
@@ -116,11 +116,11 @@ it('판매 상품과 시트 행을 동시에 요청한다', () => {
  * 시트 행 하나(상품C)를 변환에 실패한 결과로 정한다.
  */
 const mockSaleProductNamesWithInvalidRow = (names: string[]): void => {
-  mockGetSaleProducts.mockResolvedValue([]);
+  mockFetchSaleProducts.mockResolvedValue([]);
   mockExcludeNewlyRegisteredProducts.mockReturnValue([]);
   mockShuffleArray.mockReturnValue(names.map((name) => ({ name })));
   mockGetProductName.mockImplementation(({ name }: { name: string }) => name);
-  mockGetProductRows.mockResolvedValue([['상품C']]);
+  mockFetchProductRows.mockResolvedValue([['상품C']]);
   mockParseProductRow.mockReturnValue({
     status: 'error',
     productRow: { name: '상품C', feeType: '유료' },
