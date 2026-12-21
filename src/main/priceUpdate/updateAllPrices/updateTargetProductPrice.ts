@@ -30,7 +30,7 @@ const updateTargetProductPrice = async (
   const updatedPrice = await requestPriceUpdate({
     deliveryFee,
     salePrice,
-    productNo: targetProduct.originProductNo,
+    originProductNo: targetProduct.originProductNo,
   });
 
   return { ...updatedPrice, status: 'complete', time: Date.now() };

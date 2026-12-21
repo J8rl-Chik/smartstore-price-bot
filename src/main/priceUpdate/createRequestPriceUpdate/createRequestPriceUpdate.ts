@@ -17,8 +17,14 @@ const createRequestPriceUpdate = ({
 }: RequestPriceUpdateOptions): RequestPriceUpdate =>
   isDryRun ? requestDryRunPriceUpdate : createRequestStorePriceUpdate(commerceAPICredentials);
 
-const requestDryRunPriceUpdate: RequestPriceUpdate = ({ productNo, deliveryFee, salePrice }) => {
-  console.log(`[테스트 모드] ${productNo}번 상품의 가격 수정을 건너뜁니다. (판매가 ${salePrice})`);
+const requestDryRunPriceUpdate: RequestPriceUpdate = ({
+  originProductNo,
+  deliveryFee,
+  salePrice,
+}) => {
+  console.log(
+    `[테스트 모드] ${originProductNo}번 상품의 가격 수정을 건너뜁니다. (판매가 ${salePrice})`,
+  );
 
   return Promise.resolve({ price: salePrice, baseFee: getBaseFee(deliveryFee) });
 };

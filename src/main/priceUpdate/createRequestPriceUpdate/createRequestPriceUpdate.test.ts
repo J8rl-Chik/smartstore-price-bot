@@ -22,7 +22,7 @@ afterEach(() => {
 const commerceAPICredentials = { clientId: 'test-client-id', clientSecret: 'test-client-secret' };
 
 const param = {
-  productNo: 111,
+  originProductNo: 111,
   deliveryFee: { deliveryFeeType: 'PAID', deliveryFeePayType: 'PREPAID', baseFee: 3000 },
   salePrice: 39990,
 } as const;
@@ -58,7 +58,7 @@ describe('테스트 모드이면', () => {
 
   it('무료 배송이면 기본 배송비를 0으로 반환한다', async () => {
     const result = await requestPriceUpdate({
-      productNo: 111,
+      originProductNo: 111,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 42990,
     });

@@ -101,7 +101,7 @@ it('계산한 판매가와 배송비로 가격 수정을 요청한다', async ()
   await run();
 
   expect(mockRequestPriceUpdate).toHaveBeenCalledWith({
-    productNo: targetProduct.originProductNo,
+    originProductNo: targetProduct.originProductNo,
     deliveryFee: { deliveryFeeType: 'PAID', deliveryFeePayType: 'PREPAID', baseFee: 3000 },
     salePrice: 39990,
   });

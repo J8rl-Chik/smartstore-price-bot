@@ -10,7 +10,7 @@ import type { CommerceAPICredentials } from '../../common/types/updateConfig';
 
 export interface UpdatePriceParam {
   commerceAPICredentials: CommerceAPICredentials;
-  productNo: number;
+  originProductNo: number;
   deliveryFee: DeliveryFee;
   salePrice: number;
 }
@@ -24,12 +24,12 @@ interface UpdatePriceResult extends SmartStoreAPIResult {
 
 const updatePrice = async ({
   commerceAPICredentials,
-  productNo,
+  originProductNo,
   deliveryFee,
   salePrice,
 }: UpdatePriceParam): Promise<UpdatePriceResult> => {
   try {
-    const productURL = `https://api.commerce.naver.com/external/v2/products/origin-products/${productNo}`;
+    const productURL = `https://api.commerce.naver.com/external/v2/products/origin-products/${originProductNo}`;
     const accessToken = await generateAccessToken(commerceAPICredentials);
     const headers = {
       Authorization: accessToken,
