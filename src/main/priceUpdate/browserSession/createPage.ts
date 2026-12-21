@@ -17,6 +17,8 @@ const stealth = StealthPlugin();
  */
 stealth.enabledEvasions.delete('user-agent-override');
 stealth.enabledEvasions.delete('navigator.languages');
+
+// use()는 중복 등록을 걸러내지 않아, 프로세스당 한 번만 등록하도록 모듈 최상위에 둔다.
 puppeteer.use(stealth);
 
 const createPage = async (
@@ -56,6 +58,7 @@ const createPage = async (
     await blankPage?.close();
 
     if (windowBounds) {
+      // page.windowId()는 experimental이라 puppeteer를 올릴 때 바뀌지 않았는지 확인한다. (#75)
       const windowId = await page.windowId();
       await browser.setWindowBounds(windowId, windowBounds);
     }
