@@ -2,7 +2,7 @@ import generateAccessToken from '../../generateAccessToken';
 import checkSmartStoreAPISucceeded, {
   type SmartStoreAPIResult,
 } from '../../checkSmartStoreAPISucceeded';
-import getProduct from './getProduct';
+import fetchProduct from './fetchProduct';
 import createUpdateRequestBody from './createUpdateRequestBody';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 import type { DeliveryFee } from '../../common/types/deliveryFee';
@@ -36,7 +36,7 @@ const updatePrice = async ({
       'Content-Type': 'application/json',
     };
 
-    const product = await getProduct(productURL, headers);
+    const product = await fetchProduct(productURL, headers);
     const response = await fetch(productURL, {
       headers,
       method: 'PUT',

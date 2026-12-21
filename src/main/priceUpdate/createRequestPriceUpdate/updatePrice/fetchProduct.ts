@@ -15,7 +15,7 @@ export interface ProductResult {
   windowChannelProduct: unknown;
 }
 
-const getProduct = async (
+const fetchProduct = async (
   productURL: string,
   headers: Record<string, string>,
 ): Promise<ProductResult> => {
@@ -24,4 +24,4 @@ const getProduct = async (
   return (await response.json()) as ProductResult;
 };
 
-export default getProduct;
+export default fetchProduct;
