@@ -1,5 +1,5 @@
 import type { Page } from 'puppeteer';
-import getSellersInPuppeteer from '../getSellersInPuppeteer/getSellersInPuppeteer';
+import scrapeSellers from '../scrapeSellers/scrapeSellers';
 import createRivalPrices from '../createRivalPrices/createRivalPrices';
 import calculatePriceWithFee from '../calculatePriceWithFee/calculatePriceWithFee';
 import getBaseFee from '../common/functions/getBaseFee';
@@ -13,11 +13,7 @@ const updateTargetProductPrice = async (
   myStoreName: string,
   requestPriceUpdate: RequestPriceUpdate,
 ): Promise<TargetProductUpdate> => {
-  const sellers = await getSellersInPuppeteer(
-    page,
-    targetProduct.sheet.catalogURL,
-    targetProduct.name,
-  );
+  const sellers = await scrapeSellers(page, targetProduct.sheet.catalogURL, targetProduct.name);
 
   if (sellers.length === 0) {
     throw new Error(`${ERROR_MESSAGE.sellersEmpty} (name: ${targetProduct.name})`);

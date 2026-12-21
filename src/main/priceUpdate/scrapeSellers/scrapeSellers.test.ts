@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
-import getSellersInPuppeteer, {
+import scrapeSellers, {
   createReferer,
   goToCatalog,
   UnexpectedCatalogPageError,
-} from './getSellersInPuppeteer';
+} from './scrapeSellers';
 import type { SellerItemTexts } from './getSellerItemTexts';
 import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
 import type { Seller } from '../common/types/seller';
@@ -66,7 +66,7 @@ describe('goToCatalog', () => {
   });
 });
 
-describe('getSellersInPuppeteer', () => {
+describe('scrapeSellers', () => {
   const catalogURL = 'https://example.com/catalog';
   const productName = '제품';
 
@@ -78,7 +78,7 @@ describe('getSellersInPuppeteer', () => {
   it('제품명으로 만든 referer와 함께 catalogURL로 이동한다', async () => {
     const mockPage = createMockPage();
 
-    await getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName);
+    await scrapeSellers(mockPage as unknown as Page, catalogURL, productName);
 
     expect(mockPage.goto).toHaveBeenCalledWith(catalogURL, {
       referer: createReferer(productName),
@@ -88,7 +88,7 @@ describe('getSellersInPuppeteer', () => {
   it('카탈로그로 이동한 뒤에 접속이 막혔는지 확인한다', async () => {
     const mockPage = createMockPage();
 
-    await getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName);
+    await scrapeSellers(mockPage as unknown as Page, catalogURL, productName);
 
     expect(mockIsCatalogBlocked).toHaveBeenCalledTimes(1);
     expect(mockIsCatalogBlocked).toHaveBeenCalledWith(mockPage);
@@ -105,7 +105,7 @@ describe('getSellersInPuppeteer', () => {
     mockIsCatalogBlocked.mockResolvedValue(true);
 
     await expect(
-      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
+      scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toThrow(ERROR_MESSAGE.sellersFetchFailed);
     expect(mockPage.evaluate).not.toHaveBeenCalled();
   });
@@ -136,11 +136,7 @@ describe('getSellersInPuppeteer', () => {
       .mockReturnValueOnce([seller1])
       .mockReturnValueOnce([seller2, seller2Discounted]);
 
-    const result = await getSellersInPuppeteer(
-      mockPage as unknown as Page,
-      catalogURL,
-      productName,
-    );
+    const result = await scrapeSellers(mockPage as unknown as Page, catalogURL, productName);
 
     expect(mockParseSellerItem.mock.calls[0]?.[0]).toBe(sellerItem1Texts);
     expect(mockParseSellerItem.mock.calls[1]?.[0]).toBe(sellerItem2Texts);
@@ -149,11 +145,7 @@ describe('getSellersInPuppeteer', () => {
 
   it('판매처 항목이 없으면 parseSellerItem을 호출하지 않고 빈 배열을 반환한다', async () => {
     const mockPage = createMockPage([]);
-    const result = await getSellersInPuppeteer(
-      mockPage as unknown as Page,
-      catalogURL,
-      productName,
-    );
+    const result = await scrapeSellers(mockPage as unknown as Page, catalogURL, productName);
 
     expect(result).toEqual([]);
     expect(mockParseSellerItem).not.toHaveBeenCalled();
@@ -165,7 +157,7 @@ describe('getSellersInPuppeteer', () => {
     mockPage.goto.mockRejectedValue(gotoError);
 
     await expect(
-      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
+      scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
       message: ERROR_MESSAGE.sellersFetchFailed,
       cause: gotoError,
@@ -181,7 +173,7 @@ describe('getSellersInPuppeteer', () => {
     });
 
     await expect(
-      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
+      scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
       message: ERROR_MESSAGE.sellersFetchFailed,
       cause: parseError,
@@ -194,11 +186,7 @@ describe('getSellersInPuppeteer', () => {
 
     mockIsCatalogBlocked.mockResolvedValue(true);
 
-    const sellersPromise = getSellersInPuppeteer(
-      mockPage as unknown as Page,
-      catalogURL,
-      productName,
-    );
+    const sellersPromise = scrapeSellers(mockPage as unknown as Page, catalogURL, productName);
 
     await expect(sellersPromise).rejects.toMatchObject({
       message: ERROR_MESSAGE.sellersFetchFailed,
@@ -217,7 +205,7 @@ describe('getSellersInPuppeteer', () => {
     mockIsCatalogBlocked.mockRejectedValue(evaluateError);
 
     await expect(
-      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
+      scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
       message: ERROR_MESSAGE.sellersFetchFailed,
       cause: evaluateError,

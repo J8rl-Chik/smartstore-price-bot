@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import getUpdateResult from './getUpdateResult';
-import { UnexpectedCatalogPageError } from '../getSellersInPuppeteer/getSellersInPuppeteer';
+import { UnexpectedCatalogPageError } from '../scrapeSellers/scrapeSellers';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
 afterEach(() => {

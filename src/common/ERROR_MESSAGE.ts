@@ -34,7 +34,7 @@ const ERROR_MESSAGE = {
   unknownDeliveryFeeType: '알 수 없는 배송비 유형입니다.',
 
   /**
-   * 브라우저·네이버 쇼핑 (main/priceUpdate의 browserSession, getSellersInPuppeteer,
+   * 브라우저·네이버 쇼핑 (main/priceUpdate의 browserSession, scrapeSellers,
    * updateAllPrices)
    */
   browserPageFailed: '브라우저 페이지를 생성하지 못했습니다.',

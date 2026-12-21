@@ -10,7 +10,7 @@ type Referer = `https://search.shopping.naver.com/search/all?query=${string}&ver
 
 export class UnexpectedCatalogPageError extends Error {}
 
-const getSellersInPuppeteer = async (
+const scrapeSellers = async (
   page: Page,
   catalogURL: string,
   productName: string,
@@ -49,4 +49,4 @@ export const goToCatalog = async (
   await page.goto(catalogURL, { referer });
 };
 
-export default getSellersInPuppeteer;
+export default scrapeSellers;

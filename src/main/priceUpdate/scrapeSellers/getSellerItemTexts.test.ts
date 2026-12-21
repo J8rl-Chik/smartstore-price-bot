@@ -61,7 +61,7 @@ describe('collectSellerItemTexts', () => {
 
   /**
    * 네이버 가격비교 페이지에서 실제로 캡처한 HTML(_sellerItemsHTML.fixture.ts)로 검증한다.
-   * getSellersInPuppeteer가 실제로 하는 것과 같은 순서(collectSellerItemTexts → parseSellerItem)로
+   * scrapeSellers가 실제로 하는 것과 같은 순서(collectSellerItemTexts → parseSellerItem)로
    * 변환해서, 합성 데이터만으로는 놓칠 수 있는 실제 마크업과의 불일치를 잡아낸다.
    */
   describe('실제 캡처된 페이지 HTML이면', () => {
