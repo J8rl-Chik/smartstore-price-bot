@@ -8,6 +8,64 @@ import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 // 카탈로그 주소 검사(validateCatalogURL)를 통과하는 네이버 쇼핑 카탈로그 주소.
 const naverCatalogURL = 'https://search.shopping.naver.com/catalog/111';
 
+it('프로퍼티의 문자열 값들을 사용에 알맞은 형태로 변환한다.', () => {
+  const rowValues: RowValues = [
+    '테스트 상품',
+    naverCatalogURL,
+    'TRUE',
+    '',
+    '',
+    '',
+    '무료',
+    '₩10,000',
+    '₩15,000',
+    '₩3,000',
+    '₩2,000',
+    '판매처A,  판매처B,',
+  ];
+
+  expect(parseProductRow(rowValues)).toEqual({
+    status: 'ok',
+    productRow: {
+      name: '테스트 상품',
+      catalogURL: naverCatalogURL,
+      feeType: '무료',
+      freeDeliveryPrice: 10_000,
+      productPrice: 10_000,
+      baseFee: 0,
+      virtualPrice: 2_000,
+      excludedSellerNames: ['판매처A', '판매처B', ''],
+    },
+  });
+});
+
+it('가격(KRW) 문자열을 숫자로 변환한다', () => {
+  const result = parseProductRow([
+    '테스트 상품',
+    naverCatalogURL,
+    'TRUE',
+    '',
+    '',
+    '',
+    '유료',
+    '₩10,000',
+    '15,000',
+    '2,500',
+    '1,000',
+    '판매처A,  판매처B,',
+  ]);
+
+  expect(result).toMatchObject({
+    status: 'ok',
+    productRow: {
+      freeDeliveryPrice: 17500,
+      productPrice: 15000,
+      baseFee: 2500,
+      virtualPrice: 1000,
+    },
+  });
+});
+
 const createProductRow = ({
   name = '테스트 상품',
   catalogURL = naverCatalogURL,
@@ -30,66 +88,6 @@ const createProductRow = ({
 
   return row as unknown as RowValues;
 };
-
-describe('parseProductRow', () => {
-  it('프로퍼티의 문자열 값들을 사용에 알맞은 형태로 변환한다.', () => {
-    const rowValues: RowValues = [
-      '테스트 상품',
-      naverCatalogURL,
-      'TRUE',
-      '',
-      '',
-      '',
-      '무료',
-      '₩10,000',
-      '₩15,000',
-      '₩3,000',
-      '₩2,000',
-      '판매처A,  판매처B,',
-    ];
-
-    expect(parseProductRow(rowValues)).toEqual({
-      status: 'ok',
-      productRow: {
-        name: '테스트 상품',
-        catalogURL: naverCatalogURL,
-        feeType: '무료',
-        freeDeliveryPrice: 10_000,
-        productPrice: 10_000,
-        baseFee: 0,
-        virtualPrice: 2_000,
-        excludedSellerNames: ['판매처A', '판매처B', ''],
-      },
-    });
-  });
-
-  it('가격(KRW) 문자열을 숫자로 변환한다', () => {
-    const result = parseProductRow([
-      '테스트 상품',
-      naverCatalogURL,
-      'TRUE',
-      '',
-      '',
-      '',
-      '유료',
-      '₩10,000',
-      '15,000',
-      '2,500',
-      '1,000',
-      '판매처A,  판매처B,',
-    ]);
-
-    expect(result).toMatchObject({
-      status: 'ok',
-      productRow: {
-        freeDeliveryPrice: 17500,
-        productPrice: 15000,
-        baseFee: 2500,
-        virtualPrice: 1000,
-      },
-    });
-  });
-});
 
 describe('parseProductRow 에러', () => {
   it('변환에 실패한 칸이 있으면 성공한 값과 실패한 칸의 에러 메시지를 함께 반환한다', () => {
