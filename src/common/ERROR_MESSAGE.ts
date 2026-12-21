@@ -40,7 +40,7 @@ const ERROR_MESSAGE = {
   browserPageFailed: '브라우저 페이지를 생성하지 못했습니다.',
   naverLoginFailed: '네이버 로그인에 실패했습니다.',
   catalogBlocked: '네이버 쇼핑 접속이 일시적으로 제한되었습니다.',
-  sellersFetchFailed: '네이버 판매처 목록을 가져오지 못했습니다.',
+  sellersScrapeFailed: '네이버 판매처 목록을 가져오지 못했습니다.',
   sellersEmpty: '가격 목록이 없습니다.',
 
   // 재실행 간격 입력 (renderer/domain/parseRestartDelay). 최솟값은 MIN_RESTART_DELAY_MINUTES와 맞춘다.

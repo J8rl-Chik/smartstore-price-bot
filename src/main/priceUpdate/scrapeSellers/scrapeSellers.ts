@@ -29,7 +29,7 @@ const scrapeSellers = async (
     // 할인가가 있는 판매처는 정가·할인가 2개의 Seller가 되므로, flatMap으로 한 배열에 펼친다.
     return sellerItemTexts.flatMap(parseSellerItem);
   } catch (error) {
-    throw new Error(ERROR_MESSAGE.sellersFetchFailed, { cause: error });
+    throw new Error(ERROR_MESSAGE.sellersScrapeFailed, { cause: error });
   }
 };
 

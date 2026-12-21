@@ -106,7 +106,7 @@ describe('scrapeSellers', () => {
 
     await expect(
       scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
-    ).rejects.toThrow(ERROR_MESSAGE.sellersFetchFailed);
+    ).rejects.toThrow(ERROR_MESSAGE.sellersScrapeFailed);
     expect(mockPage.evaluate).not.toHaveBeenCalled();
   });
 
@@ -159,7 +159,7 @@ describe('scrapeSellers', () => {
     await expect(
       scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.sellersFetchFailed,
+      message: ERROR_MESSAGE.sellersScrapeFailed,
       cause: gotoError,
     });
   });
@@ -175,7 +175,7 @@ describe('scrapeSellers', () => {
     await expect(
       scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.sellersFetchFailed,
+      message: ERROR_MESSAGE.sellersScrapeFailed,
       cause: parseError,
     });
   });
@@ -189,7 +189,7 @@ describe('scrapeSellers', () => {
     const sellersPromise = scrapeSellers(mockPage as unknown as Page, catalogURL, productName);
 
     await expect(sellersPromise).rejects.toMatchObject({
-      message: ERROR_MESSAGE.sellersFetchFailed,
+      message: ERROR_MESSAGE.sellersScrapeFailed,
       cause: expect.any(UnexpectedCatalogPageError),
     });
     await expect(sellersPromise).rejects.toHaveProperty(
@@ -207,7 +207,7 @@ describe('scrapeSellers', () => {
     await expect(
       scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.sellersFetchFailed,
+      message: ERROR_MESSAGE.sellersScrapeFailed,
       cause: evaluateError,
     });
   });
