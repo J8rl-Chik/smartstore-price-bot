@@ -7,7 +7,6 @@ import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 import type { RequestPriceUpdate } from '../createRequestPriceUpdate/createRequestPriceUpdate';
 import type { TargetProduct, TargetProductUpdate } from '../../../common/types/product';
 
-// 판매처 조회부터 가격 수정까지 상품 하나를 처리하고, 수정 결과를 complete 상태로 반환한다.
 const updateTargetProductPrice = async (
   page: Page,
   targetProduct: TargetProduct,
@@ -28,10 +27,6 @@ const updateTargetProductPrice = async (
   const { deliveryFee, salePrice } = calculatePriceWithFee(prices, targetProduct.sheet);
   const baseFee = getBaseFee(deliveryFee);
 
-  /**
-   * 커머스 API 요청 수를 줄이도록, 계산한 판매가와 배송비가 순회를 시작할 때 받아 온 스토어의 값과 같으면 수정 요청을 보내지 않는다.
-   * 스토어 값에는 배송비 유형이 없어 금액만 비교한다.
-   */
   if (targetProduct.store.salePrice === salePrice && targetProduct.store.deliveryFee === baseFee) {
     return { baseFee, status: 'complete', price: salePrice, time: Date.now() };
   }

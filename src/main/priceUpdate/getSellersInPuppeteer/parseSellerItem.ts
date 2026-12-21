@@ -9,10 +9,6 @@ interface DeliveryFeeAndType {
   type: Exclude<DeliveryFeeType, '수량별'>;
 }
 
-/**
- * 네이버 가격비교 판매처 한 항목의 텍스트를 Seller로 변환한다.
- * 할인가가 있으면 정가/할인가 둘 다 유효한 구매 옵션이라 두 개의 Seller로 분리해 반환한다.
- */
 const parseSellerItem = (texts: SellerItemTexts): Seller[] => {
   try {
     const delivery = getDelivery(texts);
@@ -59,7 +55,6 @@ const getRequiredText = (texts: SellerItemTexts, field: keyof SellerItemTexts): 
   return text;
 };
 
-// 할인가가 없는 판매처도 많아서, 이 값이 없는 건 에러가 아니라 정상 상황이다.
 const getDiscountPrice = (texts: SellerItemTexts): number | null => {
   if (texts.discountPrice === null || texts.discountPrice === '') {
     return null;

@@ -8,7 +8,6 @@ interface UpdateResult {
   fatalError?: UnexpectedCatalogPageError;
 }
 
-// 가격 수정이 실패하면 error 상태로 바꾸고, 순회를 멈춰야 하는 에러는 fatalError로 함께 반환한다.
 const getUpdateResult = async (
   updatePromise: Promise<TargetProductUpdate>,
 ): Promise<UpdateResult> => {

@@ -28,7 +28,6 @@ const buildPriceWithDeliveryFee = (
   }
 
   if (delivery.feeType === DELIVERY_FEE_TYPE.unitQuantityPaid) {
-    // TODO: 시트에 '수량별' 칼럼 추가하기
     return {
       deliveryFee: {
         deliveryFeePayType: 'PREPAID',

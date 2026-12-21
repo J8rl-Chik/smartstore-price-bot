@@ -17,20 +17,8 @@ const stealth = StealthPlugin();
  */
 stealth.enabledEvasions.delete('user-agent-override');
 stealth.enabledEvasions.delete('navigator.languages');
-
-/**
- * puppeteer-extra의 use()는 중복 등록을 걸러내지 않아 createPage 안에 두면 호출마다 플러그인이 누적된다.
- * 플러그인 등록은 프로세스당 한 번이면 되므로 모듈 최상위에서 등록한다.
- * 대신 import 시점에 실행되니, 테스트에서는 목을 vi.hoisted로 import보다 먼저 초기화해야 한다.
- */
 puppeteer.use(stealth);
 
-/**
- * userDataDir은 네이버 로그인 쿠키가 저장되는 Chrome 프로필 폴더다.
- * 생략하면 CLI용 config/userData를 쓴다. CLI는 프로젝트 폴더에서 실행하므로 작업 폴더 기준 상대 경로로 둔다.
- * Electron은 앱의 사용자 데이터 폴더를 넘긴다.
- * windowBounds를 생략하면 Chrome이 프로필에 기억해 둔 위치와 크기로 창을 연다.
- */
 const createPage = async (
   userDataDir = 'config/userData',
   windowBounds?: WindowBounds,
@@ -68,11 +56,6 @@ const createPage = async (
     await blankPage?.close();
 
     if (windowBounds) {
-      /**
-       * windowState를 생략하면 CDP 기본값인 normal이라, 프로필에 최대화 상태가 남아 있어도 풀고 옮긴다.
-       * page.windowId()는 experimental이라 puppeteer를 올릴 때 바뀌지 않았는지 확인한다.
-       * 창을 옮기지 못하면 다른 실패처럼 browserPageFailed로 던진다. 띄운 Chrome이 남는 문제는 #75에서 다룬다.
-       */
       const windowId = await page.windowId();
       await browser.setWindowBounds(windowId, windowBounds);
     }

@@ -8,10 +8,6 @@ import {
 import type { ProductRow, TargetProduct } from '../../../common/types/product';
 import type { SaleProduct } from './getSaleProducts/types';
 
-/**
- * saleProducts마다 이름이 같은 첫 번째 productRow를 찾아 TargetProduct로 만든다.
- * 일치하는 productRow가 없는 saleProduct는 결과에서 제외하고, saleProducts의 순서를 유지한다.
- */
 const createTargetProducts = (
   saleProducts: SaleProduct[],
   productRows: ProductRow[],
@@ -43,8 +39,6 @@ const createTargetProducts = (
         },
       };
     })
-
-    // 일치하는 productRow가 없어 null이 된 saleProduct를 뺀다.
     .filter((targetProduct) => targetProduct !== null);
 
 export default createTargetProducts;
