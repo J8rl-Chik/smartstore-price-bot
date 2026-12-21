@@ -1,5 +1,5 @@
 import parseToNumberFromKRW from '../../common/functions/parseToNumberFromKRW';
-import CellParser from './CellParser';
+import type CellParser from './CellParser';
 import parseFeeType from './parseFeeType';
 import type { ProductRow } from '../../../../common/types/product';
 import type { ColumnKey } from './types';
@@ -20,16 +20,22 @@ interface PriceWithFeeParseResult {
   price: Price;
 }
 
-// 배송 유형 칸을 읽고, 그 유형에 맞는 가격 칸을 읽는다.
-const parsePriceWithFee = (cells: PriceWithFeeCells): PriceWithFeeParseResult => {
-  const feeType = CellParser.parseCell('feeType', () => parseFeeType(cells.feeType));
+/**
+ * 배송 유형 칸을 읽고, 그 유형에 맞는 가격 칸을 읽는다.
+ * 실패한 칸의 에러 메시지는 cellParser에 쌓인다.
+ */
+const parsePriceWithFee = (
+  cells: PriceWithFeeCells,
+  cellParser: typeof CellParser,
+): PriceWithFeeParseResult => {
+  const feeType = cellParser.parseCell('feeType', () => parseFeeType(cells.feeType));
 
   // 배송 유형을 모르면 어느 가격 칸을 읽을지 정할 수 없어 가격을 비워 둔다.
   if (feeType === undefined) {
     return { feeType, price: {} };
   }
 
-  return { feeType, price: parsePriceByFeeType(feeType, cells) };
+  return { feeType, price: parsePriceByFeeType(feeType, cells, cellParser) };
 };
 
 /**
@@ -37,10 +43,14 @@ const parsePriceWithFee = (cells: PriceWithFeeCells): PriceWithFeeParseResult =>
  * 무료는 무료배송가 칸만 읽고 상품가를 같은 값으로, 배송비를 0으로 둔다.
  * 유료·수량별은 상품가와 배송비 칸만 읽고 무료배송가를 둘을 더한 값으로 둔다.
  */
-const parsePriceByFeeType = (feeType: DeliveryFeeType, cells: PriceWithFeeCells): Price => {
+const parsePriceByFeeType = (
+  feeType: DeliveryFeeType,
+  cells: PriceWithFeeCells,
+  cellParser: typeof CellParser,
+): Price => {
   switch (feeType) {
     case DELIVERY_FEE_TYPE.free: {
-      const freeDeliveryPrice = CellParser.parseCell('freeDeliveryPrice', () =>
+      const freeDeliveryPrice = cellParser.parseCell('freeDeliveryPrice', () =>
         parseToNumberFromKRW(cells.freeDeliveryPrice),
       );
 
@@ -49,11 +59,11 @@ const parsePriceByFeeType = (feeType: DeliveryFeeType, cells: PriceWithFeeCells)
 
     case DELIVERY_FEE_TYPE.paid:
     case DELIVERY_FEE_TYPE.unitQuantityPaid: {
-      const productPrice = CellParser.parseCell('productPrice', () =>
+      const productPrice = cellParser.parseCell('productPrice', () =>
         parseToNumberFromKRW(cells.productPrice),
       );
 
-      const baseFee = CellParser.parseCell('baseFee', () => parseToNumberFromKRW(cells.baseFee));
+      const baseFee = cellParser.parseCell('baseFee', () => parseToNumberFromKRW(cells.baseFee));
 
       const freeDeliveryPrice =
         productPrice !== undefined && baseFee !== undefined ? productPrice + baseFee : undefined;

@@ -14,12 +14,15 @@ const parseProductRow = (rowValues: RowValues): ProductRowParseResult => {
   // 에러 메시지는 칸을 읽는 순서대로 쌓인다.
   CellParser.parseCell('catalogURL', () => parseCatalogURL(rowValues[COLUMN.catalogURL]));
 
-  const priceWithFee = parsePriceWithFee({
-    feeType: rowValues[COLUMN.feeType],
-    freeDeliveryPrice: rowValues[COLUMN.freeDeliveryPrice],
-    productPrice: rowValues[COLUMN.productPrice],
-    baseFee: rowValues[COLUMN.baseFee],
-  });
+  const priceWithFee = parsePriceWithFee(
+    {
+      feeType: rowValues[COLUMN.feeType],
+      freeDeliveryPrice: rowValues[COLUMN.freeDeliveryPrice],
+      productPrice: rowValues[COLUMN.productPrice],
+      baseFee: rowValues[COLUMN.baseFee],
+    },
+    CellParser,
+  );
 
   const virtualPrice = CellParser.parseCell('virtualPrice', () =>
     parseVirtualPrice(rowValues[COLUMN.virtualPrice]),
