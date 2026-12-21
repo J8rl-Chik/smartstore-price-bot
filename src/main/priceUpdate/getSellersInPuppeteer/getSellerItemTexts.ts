@@ -1,13 +1,13 @@
 import type { Page } from 'puppeteer';
 
-export const SELLER_ITEM_SELECTOR = '[class*="_seller_info_wrap"]';
-
 export interface SellerItemTexts {
   name: string | null;
   price: string | null;
   discountPrice: string | null;
   delivery: string | null;
 }
+
+export const SELLER_ITEM_SELECTOR = '[class*="_seller_info_wrap"]';
 
 const getSellerItemTexts = (page: Page): Promise<SellerItemTexts[]> =>
   page.evaluate(collectSellerItemTexts, SELLER_ITEM_SELECTOR);
