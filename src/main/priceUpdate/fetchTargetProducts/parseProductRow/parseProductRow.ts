@@ -2,8 +2,8 @@ import parseCell, { collectErrorMessages } from './parseCell';
 import parseExcludedSellerNames from './parseExcludedSellerNames';
 import parsePriceByFeeType from './parsePriceByFeeType';
 import parseVirtualPrice from './parseVirtualPrice';
-import validateFeeType from './validateFeeType';
-import validateCatalogURL from './validateCatalogURL';
+import parseFeeType from './parseFeeType';
+import parseCatalogURL from './parseCatalogURL';
 import COLUMN from '../getProductRows/COLUMN';
 import type { ProductRow } from '../../../../common/types/product';
 import type { RowValues } from '../getProductRows/types';
@@ -20,10 +20,10 @@ const parseProductRow = (rowValues: RowValues): ProductRowParseResult => {
    * 실패해도 어떤 행인지 화면에서 알아볼 수 있도록 productRow에는 시트 값을 그대로 둔다.
    */
   const catalogURLCell = parseCell('catalogURL', () =>
-    validateCatalogURL(rowValues[COLUMN.catalogURL]),
+    parseCatalogURL(rowValues[COLUMN.catalogURL]),
   );
 
-  const feeTypeCell = parseCell('feeType', () => validateFeeType(rowValues[COLUMN.feeType]));
+  const feeTypeCell = parseCell('feeType', () => parseFeeType(rowValues[COLUMN.feeType]));
   const { price, errorMessages: priceErrorMessages } = parsePriceByFeeType(
     feeTypeCell.value,
     rowValues,

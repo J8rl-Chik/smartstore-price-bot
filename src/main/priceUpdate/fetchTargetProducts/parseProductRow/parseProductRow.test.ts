@@ -5,7 +5,7 @@ import type { RowValues } from '../getProductRows/types';
 import type { ColumnKey } from './types';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 
-// 카탈로그 주소 검사(validateCatalogURL)를 통과하는 네이버 쇼핑 카탈로그 주소.
+// 카탈로그 주소 검사(parseCatalogURL)를 통과하는 네이버 쇼핑 카탈로그 주소.
 const naverCatalogURL = 'https://search.shopping.naver.com/catalog/111';
 
 it('프로퍼티의 문자열 값들을 사용에 알맞은 형태로 변환한다.', () => {
