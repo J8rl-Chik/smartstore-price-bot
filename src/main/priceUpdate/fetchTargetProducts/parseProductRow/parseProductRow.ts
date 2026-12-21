@@ -1,8 +1,7 @@
 import parseCell, { collectErrorMessages } from './parseCell';
+import parsePriceWithFee from './parsePriceWithFee';
 import parseExcludedSellerNames from './parseExcludedSellerNames';
-import parsePriceByFeeType from './parsePriceByFeeType';
 import parseVirtualPrice from './parseVirtualPrice';
-import parseFeeType from './parseFeeType';
 import parseCatalogURL from './parseCatalogURL';
 import COLUMN from '../getProductRows/COLUMN';
 import type { ProductRow } from '../../../../common/types/product';
@@ -14,11 +13,12 @@ const parseProductRow = (rowValues: RowValues): ProductRowParseResult => {
     parseCatalogURL(rowValues[COLUMN.catalogURL]),
   );
 
-  const feeTypeCell = parseCell('feeType', () => parseFeeType(rowValues[COLUMN.feeType]));
-  const { price, errorMessages: priceErrorMessages } = parsePriceByFeeType(
-    feeTypeCell.value,
-    rowValues,
-  );
+  const priceWithFee = parsePriceWithFee({
+    feeType: rowValues[COLUMN.feeType],
+    freeDeliveryPrice: rowValues[COLUMN.freeDeliveryPrice],
+    productPrice: rowValues[COLUMN.productPrice],
+    baseFee: rowValues[COLUMN.baseFee],
+  });
 
   const virtualPriceCell = parseCell('virtualPrice', () =>
     parseVirtualPrice(rowValues[COLUMN.virtualPrice]),
@@ -30,18 +30,18 @@ const parseProductRow = (rowValues: RowValues): ProductRowParseResult => {
 
   // 에러 메시지는 시트 칸을 읽는 순서대로 둔다.
   const errorMessages = [
-    ...collectErrorMessages(catalogURLCell, feeTypeCell),
-    ...priceErrorMessages,
+    ...collectErrorMessages(catalogURLCell),
+    ...priceWithFee.errorMessages,
     ...collectErrorMessages(virtualPriceCell, excludedSellerNamesCell),
   ];
 
   const productRow = {
     name: rowValues[COLUMN.name],
     catalogURL: rowValues[COLUMN.catalogURL],
-    feeType: feeTypeCell.value,
+    feeType: priceWithFee.feeType,
     virtualPrice: virtualPriceCell.value,
     excludedSellerNames: excludedSellerNamesCell.value,
-    ...price,
+    ...priceWithFee.price,
   };
 
   if (errorMessages.length > 0) {
