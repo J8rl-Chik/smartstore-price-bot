@@ -3,15 +3,12 @@ import type { DeliveryFee } from '../common/types/deliveryFee';
 import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
-export interface PriceWithDeliveryFee {
+export interface PriceWithFee {
   deliveryFee: DeliveryFee;
   salePrice: number;
 }
 
-const buildPriceWithDeliveryFee = (
-  delivery: Delivery,
-  targetPrice: number,
-): PriceWithDeliveryFee => {
+const createPriceWithFee = (delivery: Delivery, targetPrice: number): PriceWithFee => {
   if (delivery.feeType === DELIVERY_FEE_TYPE.free) {
     return { deliveryFee: { deliveryFeeType: 'FREE' }, salePrice: targetPrice };
   }
@@ -44,4 +41,4 @@ const buildPriceWithDeliveryFee = (
   );
 };
 
-export default buildPriceWithDeliveryFee;
+export default createPriceWithFee;
