@@ -9,16 +9,7 @@ import type { ProductRow } from '../../../../common/types/product';
 import type { RowValues } from '../getProductRows/types';
 import type { ProductRowParseResult } from './types';
 
-/**
- * 구글 시트 행 하나를 사용하기 편리한 형태(ProductRow)로 변환한다.
- * 빈 셀 채우기와 활성화된 행 걸러내기는 getProductRows에서 이미 끝난 상태다.
- * 변환에 실패한 칸이 있어도 에러를 던지지 않고 에러 결과로 반환해, 어떤 행을 고쳐야 하는지 UI에서 볼 수 있게 한다.
- */
 const parseProductRow = (rowValues: RowValues): ProductRowParseResult => {
-  /**
-   * 카탈로그 주소는 네이버에 로그인된 브라우저로 열기 때문에 네이버 쇼핑 카탈로그 주소만 받는다.
-   * 실패해도 어떤 행인지 화면에서 알아볼 수 있도록 productRow에는 시트 값을 그대로 둔다.
-   */
   const catalogURLCell = parseCell('catalogURL', () =>
     parseCatalogURL(rowValues[COLUMN.catalogURL]),
   );
