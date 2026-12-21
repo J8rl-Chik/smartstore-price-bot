@@ -10,7 +10,6 @@ let cancelScheduledRestart: (() => void) | null = null;
 
 const Scheduler = {
   startJob: async (job: Job, restartDelayMinutes: number | null): Promise<void> => {
-    // 실행 중이거나 재실행 대기 중이면 새로 시작하지 않는다.
     if (isJobRunning || cancelScheduledRestart !== null) {
       return;
     }

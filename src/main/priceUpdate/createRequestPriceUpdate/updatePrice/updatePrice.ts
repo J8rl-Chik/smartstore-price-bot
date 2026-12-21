@@ -15,7 +15,6 @@ export interface UpdatePriceParam {
   salePrice: number;
 }
 
-// 수정 결과는 응답 최상위가 아니라 originProduct 안에 담겨 온다.
 interface UpdatePriceResult extends SmartStoreAPIResult {
   originProduct: {
     salePrice: number;

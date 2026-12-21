@@ -29,16 +29,12 @@ const getSellersInPuppeteer = async (
     // 할인가가 있는 판매처는 정가·할인가 2개의 Seller가 되므로, flatMap으로 한 배열에 펼친다.
     return sellerItemTexts.flatMap(parseSellerItem);
   } catch (error) {
-    /**
-     * 카탈로그 접속 제한(UnexpectedCatalogPageError)도 같이 감싼다.
-     * 호출하는 쪽은 findErrorInCause로 cause를 따라가 이 에러를 구분한다.
-     */
     throw new Error(ERROR_MESSAGE.sellersFetchFailed, { cause: error });
   }
 };
 
 export const createReferer = (productName: string): Referer => {
-  // 제품명에 괄호가 포함된 경우 요청 에러가 나서 별도로 인코딩한다.
+  // 제품명에 괄호가 포함된 경우 요청 에러가 나서 별도로 변환한다.
   const encodedName = encodeURIComponent(productName).replaceAll('(', '%28').replaceAll(')', '%29');
   const referer = `https://search.shopping.naver.com/search/all?query=${encodedName}&vertical=search`;
 
