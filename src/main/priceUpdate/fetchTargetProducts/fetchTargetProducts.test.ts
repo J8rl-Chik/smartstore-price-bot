@@ -25,7 +25,7 @@ vi.mock(import('./saleProduct'), () => ({
 }));
 
 vi.mock(import('./parseProductRow/parseProductRow'), () => ({
-  parseProductRow: (...args: unknown[]) => mockParseProductRow(...args),
+  default: (...args: unknown[]) => mockParseProductRow(...args),
 }));
 
 vi.mock(import('./findDuplicateProductNames'), () => ({
