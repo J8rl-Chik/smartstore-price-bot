@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  parseCell,
   parseExcludedSellerNames,
   parsePriceByFeeType,
   parseProductRow,
@@ -36,28 +35,6 @@ const createProductRow = ({
 
   return row as unknown as RowValues;
 };
-
-describe('parseCell', () => {
-  it('변환에 성공하면 결과를 value로, errorMessage는 null로 반환한다', () => {
-    expect(parseCell('virtualPrice', () => 1_000)).toEqual({ value: 1_000, errorMessage: null });
-  });
-
-  it('변환에 실패하면 value는 undefined, errorMessage는 칸 이름을 붙인 에러 메시지로 반환한다', () => {
-    expect(
-      parseCell('productPrice', () => {
-        throw new Error('변환 실패');
-      }),
-    ).toEqual({ value: undefined, errorMessage: 'productPrice: 변환 실패' });
-  });
-
-  it('Error가 아닌 값을 던지면 문자열로 바꿔 에러 메시지를 만든다', () => {
-    const { errorMessage } = parseCell('baseFee', () => {
-      throw '변환 실패';
-    });
-
-    expect(errorMessage).toBe('baseFee: 변환 실패');
-  });
-});
 
 describe('parsePriceByFeeType', () => {
   it('배송 유형이 undefined면 가격 칸을 읽지 않고 빈 가격과 빈 에러 메시지를 반환한다', () => {

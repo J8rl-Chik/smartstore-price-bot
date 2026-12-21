@@ -1,37 +1,21 @@
 import parseToNumberFromKRW from '../../common/functions/parseToNumberFromKRW';
+import parseCell, { collectErrorMessages } from './parseCell';
 import validateFeeType from './validateFeeType';
 import validateCatalogURL from './validateCatalogURL';
 import COLUMN from '../getProductRows/COLUMN';
 import type { ProductRow } from '../../../../common/types/product';
 import type { RowValues } from '../getProductRows/types';
-import type { ColumnKey, ProductRowParseResult } from './types';
+import type { ProductRowParseResult } from './types';
 import DELIVERY_FEE_TYPE from '../../../../common/DELIVERY_FEE_TYPE';
 import type { DeliveryFeeType } from '../../../../common/types/delivery';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 
 type Price = Partial<Pick<ProductRow, 'freeDeliveryPrice' | 'productPrice' | 'baseFee'>>;
 
-type CellResult<T> = { value: T; errorMessage: null } | { value: undefined; errorMessage: string };
-
 interface PriceParseResult {
   price: Price;
   errorMessages: string[];
 }
-
-// 칸 하나를 변환하고, 실패하면 값 대신 칸 이름을 붙인 에러 메시지를 반환한다.
-export const parseCell = <T>(columnKey: ColumnKey, parse: () => T): CellResult<T> => {
-  try {
-    return { value: parse(), errorMessage: null };
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-
-    return { value: undefined, errorMessage: `${columnKey}: ${reason}` };
-  }
-};
-
-// 칸 변환 결과에서 실패한 칸의 에러 메시지만 넘긴 순서대로 모은다.
-const collectErrorMessages = (...cellResults: CellResult<unknown>[]): string[] =>
-  cellResults.flatMap(({ errorMessage }) => (errorMessage === null ? [] : [errorMessage]));
 
 /**
  * 배송 유형에 필요한 가격 칸만 읽고, 나머지 가격은 계산한다.
