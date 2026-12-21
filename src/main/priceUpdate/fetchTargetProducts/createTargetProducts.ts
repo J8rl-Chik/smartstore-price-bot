@@ -6,7 +6,7 @@ import {
   getStockQuantity,
 } from './saleProduct';
 import type { ProductRow, TargetProduct } from '../../../common/types/product';
-import type { SaleProduct } from './getSaleProducts/types';
+import type { SaleProduct } from './fetchSaleProducts/types';
 
 const createTargetProducts = (
   saleProducts: SaleProduct[],

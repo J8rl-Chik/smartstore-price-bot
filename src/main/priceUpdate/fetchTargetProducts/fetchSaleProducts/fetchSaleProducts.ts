@@ -10,7 +10,7 @@ interface SaleProductsResult extends SmartStoreAPIResult {
   contents: SaleProduct[];
 }
 
-const getSaleProducts = async (
+const fetchSaleProducts = async (
   commerceAPICredentials: CommerceAPICredentials,
 ): Promise<SaleProduct[]> => {
   try {
@@ -37,4 +37,4 @@ const getSaleProducts = async (
   }
 };
 
-export default getSaleProducts;
+export default fetchSaleProducts;

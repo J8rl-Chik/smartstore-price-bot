@@ -10,7 +10,7 @@ const mockFindDuplicateProductNames = vi.fn();
 const mockCreateTargetProducts = vi.fn();
 const mockShuffleArray = vi.fn();
 
-vi.mock(import('./getSaleProducts/getSaleProducts'), () => ({
+vi.mock(import('./fetchSaleProducts/fetchSaleProducts'), () => ({
   default: (...args: unknown[]) => mockGetSaleProducts(...args),
 }));
 

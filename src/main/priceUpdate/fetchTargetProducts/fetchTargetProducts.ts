@@ -1,4 +1,4 @@
-import getSaleProducts from './getSaleProducts/getSaleProducts';
+import fetchSaleProducts from './fetchSaleProducts/fetchSaleProducts';
 import fetchProductRows from './fetchProductRows/fetchProductRows';
 import { excludeNewlyRegisteredProducts, getProductName } from './saleProduct';
 import parseProductRow from './parseProductRow/parseProductRow';
@@ -17,7 +17,7 @@ const fetchTargetProducts = async (
   invalidProductRows: InvalidProductRow[];
 }> => {
   const [saleProducts, rawProductRows] = await Promise.all([
-    getSaleProducts(commerceAPICredentials),
+    fetchSaleProducts(commerceAPICredentials),
     fetchProductRows(googleSheetConfig),
   ]);
 
