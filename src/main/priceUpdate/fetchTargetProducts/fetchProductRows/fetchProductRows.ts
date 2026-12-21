@@ -13,7 +13,7 @@ const fetchProductRows = async ({
   const range = '!A2:L';
 
   try {
-    const sheetsResource = getSheetsResource(auth);
+    const sheetsResource = createSheetsResource(auth);
     const { data } = await getSheetValues(sheetsResource, sheetId, `${sheetName}${range}`);
 
     if (!data.values) {
@@ -26,7 +26,7 @@ const fetchProductRows = async ({
   }
 };
 
-const getSheetsResource = (
+const createSheetsResource = (
   sheetAuth: GoogleSheetConfig['auth'],
 ): sheets_v4.Resource$Spreadsheets => {
   const googleAuth = new auth.GoogleAuth({
