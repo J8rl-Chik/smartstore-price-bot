@@ -7,7 +7,7 @@ import DELIVERY_FEE_TYPE from '../../../../common/DELIVERY_FEE_TYPE';
 import type { DeliveryFeeType } from '../../../../common/types/delivery';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 
-type PriceWithFeeCells = Record<
+type PriceWithFeeCellGroup = Record<
   Extract<ColumnKey, 'feeType' | 'freeDeliveryPrice' | 'productPrice' | 'baseFee'>,
   string
 >;
@@ -20,28 +20,28 @@ interface PriceWithFeeParseResult {
 }
 
 const parsePriceWithFee = (
-  cells: PriceWithFeeCells,
+  cellGroup: PriceWithFeeCellGroup,
   cellParser: typeof CellParser,
 ): PriceWithFeeParseResult => {
-  const feeType = cellParser.parseCell('feeType', () => parseFeeType(cells.feeType));
+  const feeType = cellParser.parseCell('feeType', () => parseFeeType(cellGroup.feeType));
 
   // 배송 유형을 모르면 어느 가격 칸을 읽을지 정할 수 없어 가격을 비워 둔다.
   if (feeType === undefined) {
     return { feeType, price: {} };
   }
 
-  return { feeType, price: parsePriceByFeeType(feeType, cells, cellParser) };
+  return { feeType, price: parsePriceByFeeType(feeType, cellGroup, cellParser) };
 };
 
 const parsePriceByFeeType = (
   feeType: DeliveryFeeType,
-  cells: PriceWithFeeCells,
+  cellGroup: PriceWithFeeCellGroup,
   cellParser: typeof CellParser,
 ): Price => {
   switch (feeType) {
     case DELIVERY_FEE_TYPE.free: {
       const freeDeliveryPrice = cellParser.parseCell('freeDeliveryPrice', () =>
-        parseToNumberFromKRW(cells.freeDeliveryPrice),
+        parseToNumberFromKRW(cellGroup.freeDeliveryPrice),
       );
 
       return { freeDeliveryPrice, productPrice: freeDeliveryPrice, baseFee: 0 };
@@ -50,10 +50,12 @@ const parsePriceByFeeType = (
     case DELIVERY_FEE_TYPE.paid:
     case DELIVERY_FEE_TYPE.unitQuantityPaid: {
       const productPrice = cellParser.parseCell('productPrice', () =>
-        parseToNumberFromKRW(cells.productPrice),
+        parseToNumberFromKRW(cellGroup.productPrice),
       );
 
-      const baseFee = cellParser.parseCell('baseFee', () => parseToNumberFromKRW(cells.baseFee));
+      const baseFee = cellParser.parseCell('baseFee', () =>
+        parseToNumberFromKRW(cellGroup.baseFee),
+      );
 
       const freeDeliveryPrice =
         productPrice !== undefined && baseFee !== undefined ? productPrice + baseFee : undefined;

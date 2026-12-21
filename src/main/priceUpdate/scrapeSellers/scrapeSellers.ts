@@ -1,6 +1,6 @@
 import type { Page } from 'puppeteer';
 
-import getSellerItemTexts from './getSellerItemTexts';
+import getRawSellerItems from './getRawSellerItems';
 import parseSellerItem from './parseSellerItem';
 import isCatalogBlocked from './isCatalogBlocked';
 import type { Seller } from '../common/types/seller';
@@ -10,7 +10,7 @@ type Referer = `https://search.shopping.naver.com/search/all?query=${string}&ver
 
 export class UnexpectedCatalogPageError extends Error {}
 
-const getSellersInPuppeteer = async (
+const scrapeSellers = async (
   page: Page,
   catalogURL: string,
   productName: string,
@@ -24,12 +24,12 @@ const getSellersInPuppeteer = async (
       throw new UnexpectedCatalogPageError(ERROR_MESSAGE.catalogBlocked);
     }
 
-    const sellerItemTexts = await getSellerItemTexts(page);
+    const rawSellerItems = await getRawSellerItems(page);
 
     // 할인가가 있는 판매처는 정가·할인가 2개의 Seller가 되므로, flatMap으로 한 배열에 펼친다.
-    return sellerItemTexts.flatMap(parseSellerItem);
+    return rawSellerItems.flatMap(parseSellerItem);
   } catch (error) {
-    throw new Error(ERROR_MESSAGE.sellersFetchFailed, { cause: error });
+    throw new Error(ERROR_MESSAGE.sellersScrapeFailed, { cause: error });
   }
 };
 
@@ -49,4 +49,4 @@ export const goToCatalog = async (
   await page.goto(catalogURL, { referer });
 };
 
-export default getSellersInPuppeteer;
+export default scrapeSellers;

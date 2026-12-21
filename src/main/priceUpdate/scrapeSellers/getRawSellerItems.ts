@@ -1,6 +1,6 @@
 import type { Page } from 'puppeteer';
 
-export interface SellerItemTexts {
+export interface RawSellerItem {
   name: string | null;
   price: string | null;
   discountPrice: string | null;
@@ -9,10 +9,10 @@ export interface SellerItemTexts {
 
 export const SELLER_ITEM_SELECTOR = '[class*="_seller_info_wrap"]';
 
-const getSellerItemTexts = (page: Page): Promise<SellerItemTexts[]> =>
-  page.evaluate(collectSellerItemTexts, SELLER_ITEM_SELECTOR);
+const getRawSellerItems = (page: Page): Promise<RawSellerItem[]> =>
+  page.evaluate(collectRawSellerItems, SELLER_ITEM_SELECTOR);
 
-export const collectSellerItemTexts = (selector: string): SellerItemTexts[] =>
+export const collectRawSellerItems = (selector: string): RawSellerItem[] =>
   Array.from(document.querySelectorAll(selector), (sellerItem) => ({
     name: sellerItem.querySelector('[class*="_mall_info"] > [class*="_name"]')?.textContent ?? null,
     price:
@@ -24,4 +24,4 @@ export const collectSellerItemTexts = (selector: string): SellerItemTexts[] =>
       )?.textContent ?? null,
   }));
 
-export default getSellerItemTexts;
+export default getRawSellerItems;

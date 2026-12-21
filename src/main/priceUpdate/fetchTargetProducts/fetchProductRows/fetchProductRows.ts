@@ -4,7 +4,7 @@ import type { RowValues } from './types';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 import type { GoogleSheetConfig } from '../../common/types/updateConfig';
 
-const getProductRows = async ({
+const fetchProductRows = async ({
   sheetId,
   sheetName,
   auth,
@@ -13,7 +13,7 @@ const getProductRows = async ({
   const range = '!A2:L';
 
   try {
-    const sheetsResource = getSheetsResource(auth);
+    const sheetsResource = createSheetsResource(auth);
     const { data } = await getSheetValues(sheetsResource, sheetId, `${sheetName}${range}`);
 
     if (!data.values) {
@@ -26,7 +26,7 @@ const getProductRows = async ({
   }
 };
 
-const getSheetsResource = (
+const createSheetsResource = (
   sheetAuth: GoogleSheetConfig['auth'],
 ): sheets_v4.Resource$Spreadsheets => {
   const googleAuth = new auth.GoogleAuth({
@@ -59,4 +59,4 @@ const fillEmptyCell = (row: string[]): RowValues => {
   return filledRowValues as RowValues;
 };
 
-export default getProductRows;
+export default fetchProductRows;

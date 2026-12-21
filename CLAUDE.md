@@ -34,7 +34,7 @@
 
 - 함수 이름은 첫 단어를 동사로 짓는다. (예: `createTargetProducts`, `parseToProductTableRow`) `toPriceWithFee`처럼 동사 없이 전치사로 시작하는 이름은 쓰지 않는다. 동작이 아니라 결과만 드러나 함수인지 값인지 구분이 어렵기 때문이다. 동사 하나로만 짓지 않고 무엇을 대상으로 하는지 붙인다. (`start` → `startUpdate`, `fetch` → `fetchTargetProducts`) 동사만 있으면 호출하는 쪽에서 무엇을 하는지 알 수 없기 때문이다. React 컴포넌트는 함수여도 이 규칙을 적용하지 않고 PascalCase 명사로 짓는다.
 
-- 파일의 진입 함수(다른 파일이 호출하는 함수)를 보조 함수보다 위에 두고, 보조 함수는 진입 함수에서 호출하는 순서대로 그 아래에 둔다. (예: `getProductRows.ts`) 파일을 열었을 때 전체 흐름부터 읽고 세부 구현은 필요할 때 내려가서 보기 위해서다. 타입과 상수는 그대로 import 바로 아래에 둔다. 함수는 호이스팅하려고 `function` 선언으로 바꾸지 않고 `const` 화살표 함수로 쓴다. 파일 최상단에서 바로 호출하는 함수가 쓰는 보조 함수는 그 호출보다 위에 둔다. 아래에 두면 `ReferenceError`가 나는데 ESLint가 잡지 못하기 때문이다. 테스트 파일의 헬퍼 위치는 `vitest-react-test-convention` 스킬을 따른다.
+- 파일의 진입 함수(다른 파일이 호출하는 함수)를 보조 함수보다 위에 두고, 보조 함수는 진입 함수에서 호출하는 순서대로 그 아래에 둔다. (예: `fetchProductRows.ts`) 파일을 열었을 때 전체 흐름부터 읽고 세부 구현은 필요할 때 내려가서 보기 위해서다. 타입과 상수는 그대로 import 바로 아래에 둔다. 함수는 호이스팅하려고 `function` 선언으로 바꾸지 않고 `const` 화살표 함수로 쓴다. 파일 최상단에서 바로 호출하는 함수가 쓰는 보조 함수는 그 호출보다 위에 둔다. 아래에 두면 `ReferenceError`가 나는데 ESLint가 잡지 못하기 때문이다. 테스트 파일의 헬퍼 위치는 `vitest-react-test-convention` 스킬을 따른다.
 
 - `UPPER_SNAKE_CASE`(예: `DELIVERY_FEE_TYPE`)는 파일 최상단에서 export(default export 포함)하는 상수에만 쓴다. export하지 않는 상수는 테스트 파일의 고정 데이터를 포함해 camelCase로 짓는다. (예: `initialUpdateState`, `firstProduct`) 이름만 보고 다른 파일에서 가져다 쓰는 공용 값인지 구분하기 위해서다.
 

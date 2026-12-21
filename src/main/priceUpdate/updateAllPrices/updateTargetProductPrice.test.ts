@@ -4,13 +4,13 @@ import updateTargetProductPrice from './updateTargetProductPrice';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 import type { TargetProduct, TargetProductUpdate } from '../../../common/types/product';
 
-const mockGetSellersInPuppeteer = vi.fn();
+const mockScrapeSellers = vi.fn();
 const mockCreateRivalPrices = vi.fn();
 const mockCalculatePriceWithFee = vi.fn();
 const mockRequestPriceUpdate = vi.fn();
 
-vi.mock(import('../getSellersInPuppeteer/getSellersInPuppeteer'), () => ({
-  default: (...args: unknown[]) => mockGetSellersInPuppeteer(...args),
+vi.mock(import('../scrapeSellers/scrapeSellers'), () => ({
+  default: (...args: unknown[]) => mockScrapeSellers(...args),
 }));
 
 vi.mock(import('../createRivalPrices/createRivalPrices'), () => ({
@@ -26,7 +26,7 @@ const updateTime = 1700000000000;
 beforeEach(() => {
   vi.spyOn(Date, 'now').mockReturnValue(updateTime);
 
-  mockGetSellersInPuppeteer.mockResolvedValue([
+  mockScrapeSellers.mockResolvedValue([
     { name: '다른 스토어', price: 43000, deliveryFee: 0, deliveryFeeType: '무료' },
   ]);
   mockCreateRivalPrices.mockReturnValue([43000, 44000]);
@@ -34,12 +34,12 @@ beforeEach(() => {
     deliveryFee: { deliveryFeeType: 'PAID', deliveryFeePayType: 'PREPAID', baseFee: 3000 },
     salePrice: 39990,
   });
-  mockRequestPriceUpdate.mockResolvedValue({ price: 39990, baseFee: 3000 });
+  mockRequestPriceUpdate.mockResolvedValue({ salePrice: 39990, baseFee: 3000 });
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
-  mockGetSellersInPuppeteer.mockReset();
+  mockScrapeSellers.mockReset();
   mockCreateRivalPrices.mockReset();
   mockCalculatePriceWithFee.mockReset();
   mockRequestPriceUpdate.mockReset();
@@ -68,7 +68,7 @@ const run = (product = targetProduct): Promise<TargetProductUpdate> =>
 it('상품의 카탈로그 URL과 상품명으로 판매처를 조회한다', async () => {
   await run();
 
-  expect(mockGetSellersInPuppeteer).toHaveBeenCalledWith(
+  expect(mockScrapeSellers).toHaveBeenCalledWith(
     page,
     targetProduct.sheet.catalogURL,
     targetProduct.name,
@@ -76,7 +76,7 @@ it('상품의 카탈로그 URL과 상품명으로 판매처를 조회한다', as
 });
 
 it('판매처가 없으면 가격을 수정하지 않고 에러를 던진다', async () => {
-  mockGetSellersInPuppeteer.mockResolvedValue([]);
+  mockScrapeSellers.mockResolvedValue([]);
 
   await expect(run()).rejects.toThrow(`${ERROR_MESSAGE.sellersEmpty} (name: 상품A)`);
   expect(mockRequestPriceUpdate).not.toHaveBeenCalled();
@@ -84,7 +84,7 @@ it('판매처가 없으면 가격을 수정하지 않고 에러를 던진다', a
 
 it('조회한 판매처와 시트 설정, 내 스토어 이름으로 경쟁 가격 목록을 만든다', async () => {
   const sellers = [{ name: '다른 스토어', price: 43000, deliveryFee: 0, deliveryFeeType: '무료' }];
-  mockGetSellersInPuppeteer.mockResolvedValue(sellers);
+  mockScrapeSellers.mockResolvedValue(sellers);
 
   await run();
 
@@ -101,14 +101,14 @@ it('계산한 판매가와 배송비로 가격 수정을 요청한다', async ()
   await run();
 
   expect(mockRequestPriceUpdate).toHaveBeenCalledWith({
-    productNo: targetProduct.originProductNo,
+    originProductNo: targetProduct.originProductNo,
     deliveryFee: { deliveryFeeType: 'PAID', deliveryFeePayType: 'PREPAID', baseFee: 3000 },
     salePrice: 39990,
   });
 });
 
 it('가격 수정에 성공하면 요청 결과의 판매가와 기본 배송비로 complete 상태를 반환한다', async () => {
-  mockRequestPriceUpdate.mockResolvedValue({ price: 38990, baseFee: 2500 });
+  mockRequestPriceUpdate.mockResolvedValue({ salePrice: 38990, baseFee: 2500 });
 
   expect(await run()).toEqual({
     status: 'complete',

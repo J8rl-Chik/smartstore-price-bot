@@ -1,31 +1,31 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
-import getSellerItemTexts, {
-  collectSellerItemTexts,
+import getRawSellerItems, {
+  collectRawSellerItems,
   SELLER_ITEM_SELECTOR,
-  type SellerItemTexts,
-} from './getSellerItemTexts';
+  type RawSellerItem,
+} from './getRawSellerItems';
 import parseSellerItem from './parseSellerItem';
 import sellerItemsHTML from './_sellerItemsHTML.fixture';
 
-describe('getSellerItemTexts', () => {
-  const sellerItemTexts: SellerItemTexts[] = [
+describe('getRawSellerItems', () => {
+  const rawSellerItems: RawSellerItem[] = [
     { name: '판매처1', price: '1,000', discountPrice: null, delivery: '무료배송' },
     { name: '판매처2', price: '2,000', discountPrice: '1,800', delivery: '2,500원 포함' },
   ];
 
-  it('SELLER_ITEM_SELECTOR로 collectSellerItemTexts를 브라우저에서 실행해 그 결과를 반환한다', async () => {
-    const mockPage = { evaluate: vi.fn().mockResolvedValue(sellerItemTexts) };
-    const result = await getSellerItemTexts(mockPage as unknown as Page);
+  it('SELLER_ITEM_SELECTOR로 collectRawSellerItems를 브라우저에서 실행해 그 결과를 반환한다', async () => {
+    const mockPage = { evaluate: vi.fn().mockResolvedValue(rawSellerItems) };
+    const result = await getRawSellerItems(mockPage as unknown as Page);
 
     expect(mockPage.evaluate).toHaveBeenCalledTimes(1);
-    expect(mockPage.evaluate).toHaveBeenCalledWith(collectSellerItemTexts, SELLER_ITEM_SELECTOR);
-    expect(result).toEqual(sellerItemTexts);
+    expect(mockPage.evaluate).toHaveBeenCalledWith(collectRawSellerItems, SELLER_ITEM_SELECTOR);
+    expect(result).toEqual(rawSellerItems);
   });
 });
 
-describe('collectSellerItemTexts', () => {
+describe('collectRawSellerItems', () => {
   it('판매처 항목마다 판매처명, 가격, 할인가, 배송비 텍스트를 꺼낸다', () => {
     document.body.innerHTML = `
       <div class="YRMdEq_seller_info_wrap">
@@ -40,7 +40,7 @@ describe('collectSellerItemTexts', () => {
       </div>
     `;
 
-    expect(collectSellerItemTexts(SELLER_ITEM_SELECTOR)).toEqual([
+    expect(collectRawSellerItems(SELLER_ITEM_SELECTOR)).toEqual([
       { name: '쿠팡', price: '30,000', discountPrice: '27,000', delivery: '배송비2,500원 포함' },
     ]);
   });
@@ -48,7 +48,7 @@ describe('collectSellerItemTexts', () => {
   it('항목 안에 해당 요소가 없으면 그 텍스트는 null이다', () => {
     document.body.innerHTML = '<div class="YRMdEq_seller_info_wrap"></div>';
 
-    expect(collectSellerItemTexts(SELLER_ITEM_SELECTOR)).toEqual([
+    expect(collectRawSellerItems(SELLER_ITEM_SELECTOR)).toEqual([
       { name: null, price: null, discountPrice: null, delivery: null },
     ]);
   });
@@ -56,19 +56,19 @@ describe('collectSellerItemTexts', () => {
   it('판매처 항목이 없으면 빈 배열을 반환한다', () => {
     document.body.innerHTML = '<div>판매처 없음</div>';
 
-    expect(collectSellerItemTexts(SELLER_ITEM_SELECTOR)).toEqual([]);
+    expect(collectRawSellerItems(SELLER_ITEM_SELECTOR)).toEqual([]);
   });
 
   /**
    * 네이버 가격비교 페이지에서 실제로 캡처한 HTML(_sellerItemsHTML.fixture.ts)로 검증한다.
-   * getSellersInPuppeteer가 실제로 하는 것과 같은 순서(collectSellerItemTexts → parseSellerItem)로
+   * scrapeSellers가 실제로 하는 것과 같은 순서(collectRawSellerItems → parseSellerItem)로
    * 변환해서, 합성 데이터만으로는 놓칠 수 있는 실제 마크업과의 불일치를 잡아낸다.
    */
   describe('실제 캡처된 페이지 HTML이면', () => {
     const collectSellers = () => {
       document.body.innerHTML = sellerItemsHTML;
 
-      return collectSellerItemTexts(SELLER_ITEM_SELECTOR).flatMap(parseSellerItem);
+      return collectRawSellerItems(SELLER_ITEM_SELECTOR).flatMap(parseSellerItem);
     };
 
     it('실제 페이지에 있는 10개 판매처를 모두 파싱한다', () => {

@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import updatePrice from './updatePrice';
-import type { ProductResult } from './getProduct';
+import type { ProductResult } from './fetchProduct';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 
 const mockFetch = vi.fn();
@@ -42,7 +42,7 @@ it('가격 수정 API의 응답을 그대로 반환한다', async () => {
   await expect(
     updatePrice({
       commerceAPICredentials,
-      productNo: 123,
+      originProductNo: 123,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 50000,
     }),
@@ -59,7 +59,7 @@ it('상품 조회는 GET, 가격 수정은 PUT으로 같은 상품 URL에 인증
 
   await updatePrice({
     commerceAPICredentials,
-    productNo: 123,
+    originProductNo: 123,
     deliveryFee: { deliveryFeeType: 'FREE' },
     salePrice: 50000,
   });
@@ -92,7 +92,7 @@ it('조회한 상품에 전달받은 판매가와 배송비를 반영해 수정 
 
   await updatePrice({
     commerceAPICredentials,
-    productNo: 123,
+    originProductNo: 123,
     deliveryFee: { deliveryFeeType: 'FREE' },
     salePrice: 50000,
   });
@@ -113,7 +113,7 @@ it('accessToken 발급이 실패하면 원인을 보존한 채 에러를 던진�
   await expect(
     updatePrice({
       commerceAPICredentials,
-      productNo: 123,
+      originProductNo: 123,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 50000,
     }),
@@ -131,7 +131,7 @@ it('원본 상품 조회(GET)가 실패하면 원인을 보존한 채 에러를 
   await expect(
     updatePrice({
       commerceAPICredentials,
-      productNo: 123,
+      originProductNo: 123,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 50000,
     }),
@@ -151,7 +151,7 @@ it('가격 수정(PUT) 요청이 실패하면 원인을 보존한 채 에러를 
   await expect(
     updatePrice({
       commerceAPICredentials,
-      productNo: 123,
+      originProductNo: 123,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 50000,
     }),
@@ -172,7 +172,7 @@ it('수정 응답에 message가 있으면(네이버 쪽 업데이트 실패) 원
   await expect(
     updatePrice({
       commerceAPICredentials,
-      productNo: 123,
+      originProductNo: 123,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 50000,
     }),
@@ -194,7 +194,7 @@ it('응답 파싱이 실패해도 원인을 보존한 채 에러를 던진다', 
   await expect(
     updatePrice({
       commerceAPICredentials,
-      productNo: 123,
+      originProductNo: 123,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 50000,
     }),
@@ -212,7 +212,7 @@ it('전달받은 인증 정보로 토큰을 발급받는다', async () => {
 
   await updatePrice({
     commerceAPICredentials,
-    productNo: 123,
+    originProductNo: 123,
     deliveryFee: { deliveryFeeType: 'FREE' },
     salePrice: 50000,
   });

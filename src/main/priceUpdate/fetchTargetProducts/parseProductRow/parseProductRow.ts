@@ -3,9 +3,9 @@ import parsePriceWithFee from './parsePriceWithFee';
 import parseExcludedSellerNames from './parseExcludedSellerNames';
 import parseVirtualPrice from './parseVirtualPrice';
 import parseCatalogURL from './parseCatalogURL';
-import COLUMN from '../getProductRows/COLUMN';
+import COLUMN from '../fetchProductRows/COLUMN';
 import type { ProductRow } from '../../../../common/types/product';
-import type { RowValues } from '../getProductRows/types';
+import type { RowValues } from '../fetchProductRows/types';
 import type { ProductRowParseResult } from './types';
 
 const parseProductRow = (rowValues: RowValues): ProductRowParseResult => {

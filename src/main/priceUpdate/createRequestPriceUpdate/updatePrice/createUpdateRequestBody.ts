@@ -1,4 +1,4 @@
-import type { OriginProduct, ProductResult } from './getProduct';
+import type { OriginProduct, ProductResult } from './fetchProduct';
 import type { DeliveryFee } from '../../common/types/deliveryFee';
 
 const createUpdateRequestBody = (

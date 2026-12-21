@@ -7,7 +7,7 @@ const ERROR_MESSAGE = {
   // Error가 아닌 값이 던져져 메시지를 알 수 없을 때 (common/tryCatch)
   unknownError: '알 수 없는 에러가 발생했습니다.',
 
-  // 환경 설정 (main/priceUpdate/test/validateEnv)
+  // 환경 설정 (main/priceUpdate/test/getRequiredEnv)
   envNotSet: '환경 변수가 설정되지 않았습니다.',
 
   /**
@@ -34,13 +34,13 @@ const ERROR_MESSAGE = {
   unknownDeliveryFeeType: '알 수 없는 배송비 유형입니다.',
 
   /**
-   * 브라우저·네이버 쇼핑 (main/priceUpdate의 browserSession, getSellersInPuppeteer,
+   * 브라우저·네이버 쇼핑 (main/priceUpdate의 browserSession, scrapeSellers,
    * updateAllPrices)
    */
   browserPageFailed: '브라우저 페이지를 생성하지 못했습니다.',
   naverLoginFailed: '네이버 로그인에 실패했습니다.',
   catalogBlocked: '네이버 쇼핑 접속이 일시적으로 제한되었습니다.',
-  sellersFetchFailed: '네이버 판매처 목록을 가져오지 못했습니다.',
+  sellersScrapeFailed: '네이버 판매처 목록을 가져오지 못했습니다.',
   sellersEmpty: '가격 목록이 없습니다.',
 
   // 재실행 간격 입력 (renderer/domain/parseRestartDelay). 최솟값은 MIN_RESTART_DELAY_MINUTES와 맞춘다.

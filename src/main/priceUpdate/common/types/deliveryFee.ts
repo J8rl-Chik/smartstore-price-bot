@@ -1,3 +1,5 @@
+export type DeliveryFee = FreeDeliveryFee | PaidDeliveryFee | UnitQuantityPaidDeliveryFee;
+
 interface FreeDeliveryFee {
   deliveryFeeType: 'FREE';
 }
@@ -14,5 +16,3 @@ interface UnitQuantityPaidDeliveryFee {
   repeatQuantity: number | undefined;
   baseFee: number;
 }
-
-export type DeliveryFee = FreeDeliveryFee | PaidDeliveryFee | UnitQuantityPaidDeliveryFee;

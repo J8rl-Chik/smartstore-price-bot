@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Page } from 'puppeteer';
-import getSellersInPuppeteer, {
+import scrapeSellers, {
   createReferer,
   goToCatalog,
   UnexpectedCatalogPageError,
-} from './getSellersInPuppeteer';
-import type { SellerItemTexts } from './getSellerItemTexts';
+} from './scrapeSellers';
+import type { RawSellerItem } from './getRawSellerItems';
 import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
 import type { Seller } from '../common/types/seller';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
@@ -66,19 +66,19 @@ describe('goToCatalog', () => {
   });
 });
 
-describe('getSellersInPuppeteer', () => {
+describe('scrapeSellers', () => {
   const catalogURL = 'https://example.com/catalog';
   const productName = '제품';
 
-  const createMockPage = (sellerItemTexts: SellerItemTexts[] = []) => ({
+  const createMockPage = (rawSellerItems: RawSellerItem[] = []) => ({
     goto: vi.fn(),
-    evaluate: vi.fn().mockResolvedValue(sellerItemTexts),
+    evaluate: vi.fn().mockResolvedValue(rawSellerItems),
   });
 
   it('제품명으로 만든 referer와 함께 catalogURL로 이동한다', async () => {
     const mockPage = createMockPage();
 
-    await getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName);
+    await scrapeSellers(mockPage as unknown as Page, catalogURL, productName);
 
     expect(mockPage.goto).toHaveBeenCalledWith(catalogURL, {
       referer: createReferer(productName),
@@ -88,7 +88,7 @@ describe('getSellersInPuppeteer', () => {
   it('카탈로그로 이동한 뒤에 접속이 막혔는지 확인한다', async () => {
     const mockPage = createMockPage();
 
-    await getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName);
+    await scrapeSellers(mockPage as unknown as Page, catalogURL, productName);
 
     expect(mockIsCatalogBlocked).toHaveBeenCalledTimes(1);
     expect(mockIsCatalogBlocked).toHaveBeenCalledWith(mockPage);
@@ -105,12 +105,12 @@ describe('getSellersInPuppeteer', () => {
     mockIsCatalogBlocked.mockResolvedValue(true);
 
     await expect(
-      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
-    ).rejects.toThrow(ERROR_MESSAGE.sellersFetchFailed);
+      scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
+    ).rejects.toThrow(ERROR_MESSAGE.sellersScrapeFailed);
     expect(mockPage.evaluate).not.toHaveBeenCalled();
   });
 
-  const createSellerItemTexts = (name: string): SellerItemTexts => ({
+  const createRawSellerItem = (name: string): RawSellerItem => ({
     name,
     price: '1,000',
     discountPrice: null,
@@ -125,9 +125,9 @@ describe('getSellersInPuppeteer', () => {
   });
 
   it('수집한 텍스트를 parseSellerItem으로 변환한 뒤 하나의 배열로 합친다', async () => {
-    const sellerItem1Texts = createSellerItemTexts('판매처1');
-    const sellerItem2Texts = createSellerItemTexts('판매처2');
-    const mockPage = createMockPage([sellerItem1Texts, sellerItem2Texts]);
+    const rawSellerItem1 = createRawSellerItem('판매처1');
+    const rawSellerItem2 = createRawSellerItem('판매처2');
+    const mockPage = createMockPage([rawSellerItem1, rawSellerItem2]);
     const seller1 = createSeller('판매처1');
     const seller2 = createSeller('판매처2');
     const seller2Discounted = createSeller('판매처2');
@@ -136,24 +136,16 @@ describe('getSellersInPuppeteer', () => {
       .mockReturnValueOnce([seller1])
       .mockReturnValueOnce([seller2, seller2Discounted]);
 
-    const result = await getSellersInPuppeteer(
-      mockPage as unknown as Page,
-      catalogURL,
-      productName,
-    );
+    const result = await scrapeSellers(mockPage as unknown as Page, catalogURL, productName);
 
-    expect(mockParseSellerItem.mock.calls[0]?.[0]).toBe(sellerItem1Texts);
-    expect(mockParseSellerItem.mock.calls[1]?.[0]).toBe(sellerItem2Texts);
+    expect(mockParseSellerItem.mock.calls[0]?.[0]).toBe(rawSellerItem1);
+    expect(mockParseSellerItem.mock.calls[1]?.[0]).toBe(rawSellerItem2);
     expect(result).toEqual([seller1, seller2, seller2Discounted]);
   });
 
   it('판매처 항목이 없으면 parseSellerItem을 호출하지 않고 빈 배열을 반환한다', async () => {
     const mockPage = createMockPage([]);
-    const result = await getSellersInPuppeteer(
-      mockPage as unknown as Page,
-      catalogURL,
-      productName,
-    );
+    const result = await scrapeSellers(mockPage as unknown as Page, catalogURL, productName);
 
     expect(result).toEqual([]);
     expect(mockParseSellerItem).not.toHaveBeenCalled();
@@ -165,15 +157,15 @@ describe('getSellersInPuppeteer', () => {
     mockPage.goto.mockRejectedValue(gotoError);
 
     await expect(
-      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
+      scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.sellersFetchFailed,
+      message: ERROR_MESSAGE.sellersScrapeFailed,
       cause: gotoError,
     });
   });
 
   it('parseSellerItem이 실패하면 원인을 보존한 채 에러를 던진다', async () => {
-    const mockPage = createMockPage([createSellerItemTexts('판매처1')]);
+    const mockPage = createMockPage([createRawSellerItem('판매처1')]);
     const parseError = new Error('파싱 실패');
 
     mockParseSellerItem.mockImplementation(() => {
@@ -181,9 +173,9 @@ describe('getSellersInPuppeteer', () => {
     });
 
     await expect(
-      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
+      scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.sellersFetchFailed,
+      message: ERROR_MESSAGE.sellersScrapeFailed,
       cause: parseError,
     });
   });
@@ -194,14 +186,10 @@ describe('getSellersInPuppeteer', () => {
 
     mockIsCatalogBlocked.mockResolvedValue(true);
 
-    const sellersPromise = getSellersInPuppeteer(
-      mockPage as unknown as Page,
-      catalogURL,
-      productName,
-    );
+    const sellersPromise = scrapeSellers(mockPage as unknown as Page, catalogURL, productName);
 
     await expect(sellersPromise).rejects.toMatchObject({
-      message: ERROR_MESSAGE.sellersFetchFailed,
+      message: ERROR_MESSAGE.sellersScrapeFailed,
       cause: expect.any(UnexpectedCatalogPageError),
     });
     await expect(sellersPromise).rejects.toHaveProperty(
@@ -217,9 +205,9 @@ describe('getSellersInPuppeteer', () => {
     mockIsCatalogBlocked.mockRejectedValue(evaluateError);
 
     await expect(
-      getSellersInPuppeteer(mockPage as unknown as Page, catalogURL, productName),
+      scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toMatchObject({
-      message: ERROR_MESSAGE.sellersFetchFailed,
+      message: ERROR_MESSAGE.sellersScrapeFailed,
       cause: evaluateError,
     });
   });

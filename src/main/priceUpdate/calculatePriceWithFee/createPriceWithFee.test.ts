@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
-import buildPriceWithDeliveryFee from './buildPriceWithDeliveryFee';
+import createPriceWithFee from './createPriceWithFee';
 import type { Delivery } from '../../../common/types/delivery';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
 it('무료 배송이면 deliveryFeeType만 FREE로 설정하고 salePrice는 targetPrice 그대로다', () => {
-  const result = buildPriceWithDeliveryFee({ feeType: '무료' }, 10000);
+  const result = createPriceWithFee({ feeType: '무료' }, 10000);
 
   expect(result).toEqual({
     deliveryFee: { deliveryFeeType: 'FREE' },
@@ -15,7 +15,7 @@ it('무료 배송이면 deliveryFeeType만 FREE로 설정하고 salePrice는 tar
 it('무료 배송에 baseFee가 0원으로 들어와도 baseFee 없이 FREE로 설정하고 salePrice는 targetPrice 그대로다', () => {
   const freeDeliveryWithZeroBaseFee = { feeType: '무료', baseFee: 0 } as const;
 
-  const result = buildPriceWithDeliveryFee(freeDeliveryWithZeroBaseFee, 10000);
+  const result = createPriceWithFee(freeDeliveryWithZeroBaseFee, 10000);
 
   expect(result).toEqual({
     deliveryFee: { deliveryFeeType: 'FREE' },
@@ -24,7 +24,7 @@ it('무료 배송에 baseFee가 0원으로 들어와도 baseFee 없이 FREE로 �
 });
 
 it('유료 배송이면 baseFee를 포함하고 salePrice에서 baseFee를 뺀다', () => {
-  const result = buildPriceWithDeliveryFee({ feeType: '유료', baseFee: 3000 }, 10000);
+  const result = createPriceWithFee({ feeType: '유료', baseFee: 3000 }, 10000);
 
   expect(result).toEqual({
     deliveryFee: {
@@ -37,10 +37,7 @@ it('유료 배송이면 baseFee를 포함하고 salePrice에서 baseFee를 뺀�
 });
 
 it('수량별 배송이면 repeatQuantity와 baseFee를 포함하고 salePrice에서 baseFee를 뺀다', () => {
-  const result = buildPriceWithDeliveryFee(
-    { feeType: '수량별', baseFee: 2500, repeatQuantity: 2 },
-    10000,
-  );
+  const result = createPriceWithFee({ feeType: '수량별', baseFee: 2500, repeatQuantity: 2 }, 10000);
 
   expect(result).toEqual({
     deliveryFee: {
@@ -56,7 +53,7 @@ it('수량별 배송이면 repeatQuantity와 baseFee를 포함하고 salePrice�
 it('알 수 없는 feeType이면 에러를 던진다', () => {
   const invalidDelivery = { feeType: '착불' } as unknown as Delivery;
 
-  expect(() => buildPriceWithDeliveryFee(invalidDelivery, 10000)).toThrow(
+  expect(() => createPriceWithFee(invalidDelivery, 10000)).toThrow(
     `${ERROR_MESSAGE.unknownDeliveryFeeType} (feeType: 착불)`,
   );
 });

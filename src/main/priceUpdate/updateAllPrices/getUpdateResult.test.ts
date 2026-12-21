@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import getUpdateResult from './getUpdateResult';
-import { UnexpectedCatalogPageError } from '../getSellersInPuppeteer/getSellersInPuppeteer';
+import { UnexpectedCatalogPageError } from '../scrapeSellers/scrapeSellers';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
 
 afterEach(() => {
@@ -71,7 +71,7 @@ it('UnexpectedCatalogPageError가 나면 그 에러를 fatalError로 함께 반�
 
 it('cause로 감싼 UnexpectedCatalogPageError가 나면 원인 에러의 메시지를 담고 원인 에러를 fatalError로 반환한다', async () => {
   const cause = new UnexpectedCatalogPageError(ERROR_MESSAGE.catalogBlocked);
-  const error = new Error(ERROR_MESSAGE.sellersFetchFailed, { cause });
+  const error = new Error(ERROR_MESSAGE.sellersScrapeFailed, { cause });
   vi.spyOn(Date, 'now').mockReturnValue(updateTime);
   vi.spyOn(console, 'error').mockImplementation(() => {});
 

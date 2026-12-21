@@ -22,7 +22,7 @@ afterEach(() => {
 const commerceAPICredentials = { clientId: 'test-client-id', clientSecret: 'test-client-secret' };
 
 const param = {
-  productNo: 111,
+  originProductNo: 111,
   deliveryFee: { deliveryFeeType: 'PAID', deliveryFeePayType: 'PREPAID', baseFee: 3000 },
   salePrice: 39990,
 } as const;
@@ -37,7 +37,7 @@ describe('테스트 모드가 아니면', () => {
   });
 
   it('응답 originProduct의 판매가와 기본 배송비를 반환한다', async () => {
-    expect(await requestPriceUpdate(param)).toEqual({ price: 38990, baseFee: 2500 });
+    expect(await requestPriceUpdate(param)).toEqual({ salePrice: 38990, baseFee: 2500 });
   });
 
   it('가격 수정 요청이 실패하면 에러를 그대로 던진다', async () => {
@@ -52,18 +52,18 @@ describe('테스트 모드이면', () => {
   const requestPriceUpdate = createRequestPriceUpdate({ commerceAPICredentials, isDryRun: true });
 
   it('가격 수정을 요청하지 않고 계산한 판매가와 기본 배송비를 수정 결과처럼 반환한다', async () => {
-    expect(await requestPriceUpdate(param)).toEqual({ price: 39990, baseFee: 3000 });
+    expect(await requestPriceUpdate(param)).toEqual({ salePrice: 39990, baseFee: 3000 });
     expect(mockUpdatePrice).not.toHaveBeenCalled();
   });
 
   it('무료 배송이면 기본 배송비를 0으로 반환한다', async () => {
     const result = await requestPriceUpdate({
-      productNo: 111,
+      originProductNo: 111,
       deliveryFee: { deliveryFeeType: 'FREE' },
       salePrice: 42990,
     });
 
-    expect(result).toEqual({ price: 42990, baseFee: 0 });
+    expect(result).toEqual({ salePrice: 42990, baseFee: 0 });
   });
 
   it('가격 수정을 건너뛴 상품 번호와 판매가를 로그로 남긴다', async () => {
