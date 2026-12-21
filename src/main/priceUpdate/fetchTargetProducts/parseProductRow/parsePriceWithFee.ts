@@ -7,7 +7,6 @@ import DELIVERY_FEE_TYPE from '../../../../common/DELIVERY_FEE_TYPE';
 import type { DeliveryFeeType } from '../../../../common/types/delivery';
 import ERROR_MESSAGE from '../../../../common/ERROR_MESSAGE';
 
-// 시트에서 읽은 배송 유형과 가격 칸의 값
 type PriceWithFeeCells = Record<
   Extract<ColumnKey, 'feeType' | 'freeDeliveryPrice' | 'productPrice' | 'baseFee'>,
   string
@@ -20,10 +19,6 @@ interface PriceWithFeeParseResult {
   price: Price;
 }
 
-/**
- * 배송 유형 칸을 읽고, 그 유형에 맞는 가격 칸을 읽는다.
- * 실패한 칸의 에러 메시지는 cellParser에 쌓인다.
- */
 const parsePriceWithFee = (
   cells: PriceWithFeeCells,
   cellParser: typeof CellParser,
@@ -38,11 +33,6 @@ const parsePriceWithFee = (
   return { feeType, price: parsePriceByFeeType(feeType, cells, cellParser) };
 };
 
-/**
- * 배송 유형에 필요한 가격 칸만 읽고, 나머지 가격은 계산한다.
- * 무료는 무료배송가 칸만 읽고 상품가를 같은 값으로, 배송비를 0으로 둔다.
- * 유료·수량별은 상품가와 배송비 칸만 읽고 무료배송가를 둘을 더한 값으로 둔다.
- */
 const parsePriceByFeeType = (
   feeType: DeliveryFeeType,
   cells: PriceWithFeeCells,

@@ -11,7 +11,7 @@ import type { ProductRowParseResult } from './types';
 const parseProductRow = (rowValues: RowValues): ProductRowParseResult => {
   CellParser.resetErrorMessages();
 
-  // 에러 메시지는 칸을 읽는 순서대로 쌓인다.
+  // 에러 메시지는 칸을 읽는 순서대로 쌓는다.
   CellParser.parseCell('catalogURL', () => parseCatalogURL(rowValues[COLUMN.catalogURL]));
 
   const priceWithFee = parsePriceWithFee(
