@@ -6,7 +6,7 @@ export type RequestPriceUpdate = (
   param: Omit<UpdatePriceParam, 'commerceAPICredentials'>,
 ) => Promise<{ salePrice: number; baseFee: number }>;
 
-interface RequestPriceUpdateOptions {
+interface RequestPriceUpdateParam {
   commerceAPICredentials: CommerceAPICredentials;
   isDryRun: boolean;
 }
@@ -14,7 +14,7 @@ interface RequestPriceUpdateOptions {
 const createRequestPriceUpdate = ({
   commerceAPICredentials,
   isDryRun,
-}: RequestPriceUpdateOptions): RequestPriceUpdate =>
+}: RequestPriceUpdateParam): RequestPriceUpdate =>
   isDryRun ? requestDryRunPriceUpdate : createRequestStorePriceUpdate(commerceAPICredentials);
 
 const requestDryRunPriceUpdate: RequestPriceUpdate = ({
