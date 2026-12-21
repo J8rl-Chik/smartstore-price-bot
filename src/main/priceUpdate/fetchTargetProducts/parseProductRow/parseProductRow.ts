@@ -1,20 +1,12 @@
-import parseToNumberFromKRW from '../../common/functions/parseToNumberFromKRW';
 import parseCell, { collectErrorMessages } from './parseCell';
 import parsePriceByFeeType from './parsePriceByFeeType';
+import parseVirtualPrice from './parseVirtualPrice';
 import validateFeeType from './validateFeeType';
 import validateCatalogURL from './validateCatalogURL';
 import COLUMN from '../getProductRows/COLUMN';
 import type { ProductRow } from '../../../../common/types/product';
 import type { RowValues } from '../getProductRows/types';
 import type { ProductRowParseResult } from './types';
-
-export const parseVirtualPrice = (virtualPrice: string): number | null => {
-  if (virtualPrice === '') {
-    return null;
-  }
-
-  return parseToNumberFromKRW(virtualPrice);
-};
 
 export const parseExcludedSellerNames = (excludedSellerName: string): string[] =>
   excludedSellerName.split(',').map((sellerName) => sellerName.trim());
