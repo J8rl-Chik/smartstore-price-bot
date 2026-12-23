@@ -536,22 +536,26 @@ throw new Error(`${ERROR_MESSAGE.unknownDeliveryFeeType} (feeType: ${feeType})`)
 
 행 하나의 에러가 전체를 멈추지 않도록, `parseProductRow`가 칸마다 `parseCell`로 변환해 실패한 칸의 이유를 모두 모아 결과로 반환하게 했습니다. 정상 행은 그대로 가격 수정에 쓰고, 실패한 행은 renderer로 보냅니다.
 
-`try/catch`를 쓰면 들여쓰기가 늘어나 구조가 복잡해져서, `try/catch`를 감싼 `parseCell` 함수를 만들어 썼습니다.
+`try/catch`를 쓰면 들여쓰기가 늘어나 구조가 복잡해져서, `try/catch`를 감싼 `parseCell`을 가진 `CellParser` 객체를 만들어 썼습니다.
 
 ```ts
 // 칸 하나를 변환하고, 실패하면 이유를 errorMessages에 모은 뒤 undefined를 반환한다.
-const parseCell = <T>(errorMessages: string[], columnKey: ColumnKey, parse: () => T) => {
-  try {
-    return parse();
-  } catch (error) {
-    errorMessages.push(`${columnKey}: ${error.message}`);
-    return undefined;
-  }
+const CellParser = {
+  parseCell: <T>(columnKey: ColumnKey, parse: () => T): T | undefined => {
+    try {
+      return parse();
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+
+      errorMessages.push(`${columnKey}: ${reason}`);
+
+      return undefined;
+    }
+  },
+  // getErrorMessages, resetErrorMessages
 };
 
-const feeType = parseCell(errorMessages, 'feeType', () =>
-  validateFeeType(rowValues[COLUMN.feeType]),
-);
+const feeType = cellParser.parseCell('feeType', () => parseFeeType(cellGroup.feeType));
 ```
 
 가격 수정 순회에서도 같은 이유로, Promise의 결과를 `[에러, 값]`으로 돌려주는 `tryCatch` 함수를 만들어 썼습니다. 제품 하나가 실패해도 그 제품만 실패로 표시하고 다음 제품으로 넘어갑니다.
