@@ -555,7 +555,7 @@ const CellParser = {
   // getErrorMessages, resetErrorMessages
 };
 
-const feeType = cellParser.parseCell('feeType', () => parseFeeType(cellGroup.feeType));
+const feeType = CellParser.parseCell('feeType', () => parseFeeType(cellGroup.feeType));
 ```
 
 가격 수정 순회에서도 같은 이유로, Promise의 결과를 `[에러, 값]`으로 돌려주는 `tryCatch` 함수를 만들어 썼습니다. 제품 하나가 실패해도 그 제품만 실패로 표시하고 다음 제품으로 넘어갑니다.
