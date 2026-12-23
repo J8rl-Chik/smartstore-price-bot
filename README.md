@@ -540,6 +540,8 @@ throw new Error(`${ERROR_MESSAGE.unknownDeliveryFeeType} (feeType: ${feeType})`)
 
 ```ts
 // 칸 하나를 변환하고, 실패하면 이유를 errorMessages에 모은 뒤 undefined를 반환한다.
+let errorMessages: string[] = [];
+
 const CellParser = {
   parseCell: <T>(columnKey: ColumnKey, parse: () => T): T | undefined => {
     try {
