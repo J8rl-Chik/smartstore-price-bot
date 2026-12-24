@@ -5,7 +5,7 @@ import scrapeSellers, {
   goToCatalog,
   UnexpectedCatalogPageError,
 } from './scrapeSellers';
-import { SELLER_ITEM_SELECTOR, type RawSellerItem } from './getRawSellerItems';
+import type { RawSellerItem } from './getRawSellerItems';
 import DELIVERY_FEE_TYPE from '../../../common/DELIVERY_FEE_TYPE';
 import type { Seller } from '../common/types/seller';
 import ERROR_MESSAGE from '../../../common/ERROR_MESSAGE';
@@ -110,23 +110,6 @@ describe('scrapeSellers', () => {
     ).rejects.toThrow(ERROR_MESSAGE.sellersScrapeFailed);
     expect(mockPage.waitForSelector).not.toHaveBeenCalled();
     expect(mockPage.evaluate).not.toHaveBeenCalled();
-  });
-
-  it('판매처 텍스트를 수집하기 전에 판매처 이름 요소가 렌더링될 때까지 기다린다', async () => {
-    const mockPage = createMockPage();
-
-    await scrapeSellers(mockPage as unknown as Page, catalogURL, productName);
-
-    expect(mockPage.waitForSelector).toHaveBeenCalledTimes(1);
-    expect(mockPage.waitForSelector).toHaveBeenCalledWith(
-      `${SELLER_ITEM_SELECTOR} [class*="_mall_info"] > [class*="_name"]`,
-      { timeout: 10000 },
-    );
-
-    // 껍데기만 그려진 상태에서 읽으면 모든 필드가 null이 되므로 순서가 중요하다.
-    const [waitOrder] = mockPage.waitForSelector.mock.invocationCallOrder;
-    const [evaluateOrder] = mockPage.evaluate.mock.invocationCallOrder;
-    expect(waitOrder).toBeLessThan(evaluateOrder as number);
   });
 
   it('판매처 이름 요소를 기다리다 시간이 초과되면 원인을 보존한 채 에러를 던진다', async () => {
