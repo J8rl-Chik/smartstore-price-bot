@@ -1,6 +1,6 @@
 import type { Page } from 'puppeteer';
 
-import getRawSellerItems from './getRawSellerItems';
+import getRawSellerItems, { SELLER_ITEM_SELECTOR } from './getRawSellerItems';
 import parseSellerItem from './parseSellerItem';
 import isCatalogBlocked from './isCatalogBlocked';
 import type { Seller } from '../common/types/seller';
@@ -23,6 +23,14 @@ const scrapeSellers = async (
     if (await isCatalogBlocked(page)) {
       throw new UnexpectedCatalogPageError(ERROR_MESSAGE.catalogBlocked);
     }
+
+    /**
+     * 판매처 항목의 껍데기가 먼저 그려지고 내용은 나중에 채워져, 바로 읽으면 모든 필드가 null로 나온다.
+     * 껍데기는 이미 있어 SELLER_ITEM_SELECTOR만 기다리면 바로 통과하므로, 안쪽 판매처 이름이 채워질 때까지 기다린다.
+     */
+    await page.waitForSelector(`${SELLER_ITEM_SELECTOR} [class*="_mall_info"] > [class*="_name"]`, {
+      timeout: 10000,
+    });
 
     const rawSellerItems = await getRawSellerItems(page);
 
