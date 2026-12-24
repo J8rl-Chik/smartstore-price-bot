@@ -23,10 +23,6 @@ const getRawSellerItems = async (page: Page): Promise<RawSellerItem[]> => {
   return page.evaluate(collectRawSellerItems, SELLER_ITEM_SELECTOR, SELLER_NAME_SELECTOR);
 };
 
-/**
- * page.evaluate가 이 함수를 문자열로 바꿔 브라우저에서 실행하므로 모듈 상수를 직접 쓸 수 없다.
- * 그래서 셀렉터를 인자로 받는다.
- */
 export const collectRawSellerItems = (selector: string, nameSelector: string): RawSellerItem[] =>
   Array.from(document.querySelectorAll(selector), (sellerItem) => ({
     name: sellerItem.querySelector(nameSelector)?.textContent ?? null,
