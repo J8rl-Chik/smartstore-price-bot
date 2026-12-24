@@ -72,6 +72,7 @@ describe('scrapeSellers', () => {
 
   const createMockPage = (rawSellerItems: RawSellerItem[] = []) => ({
     goto: vi.fn(),
+    waitForSelector: vi.fn(),
     evaluate: vi.fn().mockResolvedValue(rawSellerItems),
   });
 
@@ -107,6 +108,22 @@ describe('scrapeSellers', () => {
     await expect(
       scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
     ).rejects.toThrow(ERROR_MESSAGE.sellersScrapeFailed);
+    expect(mockPage.waitForSelector).not.toHaveBeenCalled();
+    expect(mockPage.evaluate).not.toHaveBeenCalled();
+  });
+
+  it('판매처 이름 요소를 기다리다 시간이 초과되면 원인을 보존한 채 에러를 던진다', async () => {
+    const mockPage = createMockPage();
+    const timeoutError = new Error('Waiting for selector failed');
+
+    mockPage.waitForSelector.mockRejectedValue(timeoutError);
+
+    await expect(
+      scrapeSellers(mockPage as unknown as Page, catalogURL, productName),
+    ).rejects.toMatchObject({
+      message: ERROR_MESSAGE.sellersScrapeFailed,
+      cause: timeoutError,
+    });
     expect(mockPage.evaluate).not.toHaveBeenCalled();
   });
 

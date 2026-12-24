@@ -4,6 +4,8 @@ import type { Page } from 'puppeteer';
 import getRawSellerItems, {
   collectRawSellerItems,
   SELLER_ITEM_SELECTOR,
+  SELLER_NAME_SELECTOR,
+  SELLER_RENDER_TIMEOUT_MS,
   type RawSellerItem,
 } from './getRawSellerItems';
 import parseSellerItem from './parseSellerItem';
@@ -15,13 +17,49 @@ describe('getRawSellerItems', () => {
     { name: '판매처2', price: '2,000', discountPrice: '1,800', delivery: '2,500원 포함' },
   ];
 
-  it('SELLER_ITEM_SELECTOR로 collectRawSellerItems를 브라우저에서 실행해 그 결과를 반환한다', async () => {
-    const mockPage = { evaluate: vi.fn().mockResolvedValue(rawSellerItems) };
+  const createMockPage = () => ({
+    waitForSelector: vi.fn(),
+    evaluate: vi.fn().mockResolvedValue(rawSellerItems),
+  });
+
+  it('판매처 셀렉터로 collectRawSellerItems를 브라우저에서 실행해 그 결과를 반환한다', async () => {
+    const mockPage = createMockPage();
     const result = await getRawSellerItems(mockPage as unknown as Page);
 
     expect(mockPage.evaluate).toHaveBeenCalledTimes(1);
-    expect(mockPage.evaluate).toHaveBeenCalledWith(collectRawSellerItems, SELLER_ITEM_SELECTOR);
+    expect(mockPage.evaluate).toHaveBeenCalledWith(
+      collectRawSellerItems,
+      SELLER_ITEM_SELECTOR,
+      SELLER_NAME_SELECTOR,
+    );
     expect(result).toEqual(rawSellerItems);
+  });
+
+  it('판매처 텍스트를 수집하기 전에 판매처 이름 요소가 렌더링될 때까지 기다린다', async () => {
+    const mockPage = createMockPage();
+
+    await getRawSellerItems(mockPage as unknown as Page);
+
+    expect(mockPage.waitForSelector).toHaveBeenCalledTimes(1);
+    expect(mockPage.waitForSelector).toHaveBeenCalledWith(
+      `${SELLER_ITEM_SELECTOR} ${SELLER_NAME_SELECTOR}`,
+      { timeout: SELLER_RENDER_TIMEOUT_MS },
+    );
+
+    // 껍데기만 그려진 상태에서 읽으면 모든 필드가 null이 되므로 순서가 중요하다.
+    const [waitOrder] = mockPage.waitForSelector.mock.invocationCallOrder;
+    const [evaluateOrder] = mockPage.evaluate.mock.invocationCallOrder;
+    expect(waitOrder).toBeLessThan(evaluateOrder as number);
+  });
+
+  it('판매처 이름 요소를 기다리다 실패하면 텍스트를 수집하지 않고 에러를 그대로 전파한다', async () => {
+    const mockPage = createMockPage();
+    const timeoutError = new Error('Waiting for selector failed');
+
+    mockPage.waitForSelector.mockRejectedValue(timeoutError);
+
+    await expect(getRawSellerItems(mockPage as unknown as Page)).rejects.toThrow(timeoutError);
+    expect(mockPage.evaluate).not.toHaveBeenCalled();
   });
 });
 
@@ -40,7 +78,7 @@ describe('collectRawSellerItems', () => {
       </div>
     `;
 
-    expect(collectRawSellerItems(SELLER_ITEM_SELECTOR)).toEqual([
+    expect(collectRawSellerItems(SELLER_ITEM_SELECTOR, SELLER_NAME_SELECTOR)).toEqual([
       { name: '쿠팡', price: '30,000', discountPrice: '27,000', delivery: '배송비2,500원 포함' },
     ]);
   });
@@ -48,7 +86,7 @@ describe('collectRawSellerItems', () => {
   it('항목 안에 해당 요소가 없으면 그 텍스트는 null이다', () => {
     document.body.innerHTML = '<div class="YRMdEq_seller_info_wrap"></div>';
 
-    expect(collectRawSellerItems(SELLER_ITEM_SELECTOR)).toEqual([
+    expect(collectRawSellerItems(SELLER_ITEM_SELECTOR, SELLER_NAME_SELECTOR)).toEqual([
       { name: null, price: null, discountPrice: null, delivery: null },
     ]);
   });
@@ -56,7 +94,7 @@ describe('collectRawSellerItems', () => {
   it('판매처 항목이 없으면 빈 배열을 반환한다', () => {
     document.body.innerHTML = '<div>판매처 없음</div>';
 
-    expect(collectRawSellerItems(SELLER_ITEM_SELECTOR)).toEqual([]);
+    expect(collectRawSellerItems(SELLER_ITEM_SELECTOR, SELLER_NAME_SELECTOR)).toEqual([]);
   });
 
   /**
@@ -68,7 +106,9 @@ describe('collectRawSellerItems', () => {
     const collectSellers = () => {
       document.body.innerHTML = sellerItemsHTML;
 
-      return collectRawSellerItems(SELLER_ITEM_SELECTOR).flatMap(parseSellerItem);
+      return collectRawSellerItems(SELLER_ITEM_SELECTOR, SELLER_NAME_SELECTOR).flatMap(
+        parseSellerItem,
+      );
     };
 
     it('실제 페이지에 있는 10개 판매처를 모두 파싱한다', () => {

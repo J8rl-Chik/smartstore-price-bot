@@ -8,13 +8,24 @@ export interface RawSellerItem {
 }
 
 export const SELLER_ITEM_SELECTOR = '[class*="_seller_info_wrap"]';
+export const SELLER_NAME_SELECTOR = '[class*="_mall_info"] > [class*="_name"]';
+export const SELLER_RENDER_TIMEOUT_MS = 10000;
 
-const getRawSellerItems = (page: Page): Promise<RawSellerItem[]> =>
-  page.evaluate(collectRawSellerItems, SELLER_ITEM_SELECTOR);
+const getRawSellerItems = async (page: Page): Promise<RawSellerItem[]> => {
+  /**
+   * 판매처 항목의 껍데기가 먼저 그려지고 내용은 나중에 채워져, 바로 읽으면 모든 필드가 null로 나온다.
+   * 껍데기는 이미 있어 SELLER_ITEM_SELECTOR만 기다리면 바로 통과하므로, 안쪽 판매처 이름을 기다린다.
+   */
+  await page.waitForSelector(`${SELLER_ITEM_SELECTOR} ${SELLER_NAME_SELECTOR}`, {
+    timeout: SELLER_RENDER_TIMEOUT_MS,
+  });
 
-export const collectRawSellerItems = (selector: string): RawSellerItem[] =>
+  return page.evaluate(collectRawSellerItems, SELLER_ITEM_SELECTOR, SELLER_NAME_SELECTOR);
+};
+
+export const collectRawSellerItems = (selector: string, nameSelector: string): RawSellerItem[] =>
   Array.from(document.querySelectorAll(selector), (sellerItem) => ({
-    name: sellerItem.querySelector('[class*="_mall_info"] > [class*="_name"]')?.textContent ?? null,
+    name: sellerItem.querySelector(nameSelector)?.textContent ?? null,
     price:
       sellerItem.querySelector('[class*="_price_area"] strong[class*="_num"]')?.textContent ?? null,
     discountPrice: sellerItem.querySelector('[class*="_discount_price"] b')?.textContent ?? null,
