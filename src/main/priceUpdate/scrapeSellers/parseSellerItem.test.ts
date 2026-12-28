@@ -52,6 +52,15 @@ it('착불이면 실제 배송비를 알 수 없으므로 deliveryFee 0, deliver
   });
 });
 
+it('배송비 표시가 없으면 실제 배송비를 알 수 없으므로 deliveryFee 0, deliveryFeeType "무료"로 취급한다', () => {
+  const rawSellerItem = createRawSellerItem({ delivery: null });
+
+  expect(parseSellerItem(rawSellerItem)[0]).toMatchObject({
+    deliveryFee: 0,
+    deliveryFeeType: '무료',
+  });
+});
+
 it('"포함"이 있으면 유료배송으로 보고 배송비 금액을 파싱해 deliveryFee에 담는다', () => {
   const rawSellerItem = createRawSellerItem({ delivery: '2,500원 포함' });
 
