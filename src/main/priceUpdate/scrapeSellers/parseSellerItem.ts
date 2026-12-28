@@ -32,16 +32,16 @@ const parseSellerItem = (rawSellerItem: RawSellerItem): Seller[] => {
 };
 
 const parseDelivery = (rawSellerItem: RawSellerItem): DeliveryFeeAndType => {
-  const deliveryText = getRequiredText(rawSellerItem, 'delivery');
+  const deliveryText = rawSellerItem.delivery;
 
   // 실제 배송비가 표시되는 경우 "2,500원 포함"처럼 "포함"이 붙는다.
-  if (deliveryText.includes('포함')) {
+  if (deliveryText?.includes('포함')) {
     const fee = deliveryText.match(/[\d,]+/)?.[0] ?? '';
 
     return { fee: parseToNumberFromKRW(fee), type: DELIVERY_FEE_TYPE.paid };
   }
 
-  // '무료'/'착불'은 둘 다 실제로 청구되는 배송비를 알 수 없어 무료로 취급한다.
+  // '착불'이거나 배송비 표시가 없는 판매처(null)는 실제 배송비를 알 수 없어 '무료'와 같게 취급한다.
   return { fee: 0, type: DELIVERY_FEE_TYPE.free };
 };
 
